@@ -215,7 +215,8 @@ export function BoardComplete({ from, to, record, still = false, onLanded, onDon
         if (tk.skip || !rg) return;
         rg.style.left = `${cx}px`;
         rg.style.top = `${(cy - hTrophy * (134 / 160 - 0.42)).toFixed(1)}px`;
-        void animate(rg, [{ transform: 'scale(.5)', opacity: 0.9 }, { transform: 'scale(2.4)', opacity: 0 }], { d: 700, e: 'cubic-bezier(.2,.8,.3,1)' });
+        // (It starts at the trophy's edge, so it opens around it rather than from behind it.)
+        void animate(rg, [{ transform: 'scale(1.1)', opacity: 0.9 }, { transform: 'scale(2.8)', opacity: 0 }], { d: 700, e: 'cubic-bezier(.2,.8,.3,1)' });
       });
       setTimeout(() => {
         if (tk.skip) return;
