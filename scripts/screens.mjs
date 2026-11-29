@@ -2485,6 +2485,13 @@ async function run([W, H], scheme) {
   /** Freeze every running animation at `ms` in (for a mid-transition picture); `go` resumes them. */
   const freezeAt = (ms) => p.evaluate((ms) => document.getAnimations().forEach((a) => (a.pause(), (a.currentTime = ms))), ms);
   const go = () => p.evaluate(() => document.getAnimations().forEach((a) => a.play()));
+  /** Click in the page and freeze what it starts at `ms` in (no round trip between the two). */
+  const clickFreeze = (sel, ms) =>
+    p.evaluate(async ([sel, ms]) => {
+      document.querySelector(sel).click();
+      await new Promise((r) => requestAnimationFrame(r));
+      document.getAnimations().forEach((a) => (a.pause(), (a.currentTime = ms)));
+    }, [sel, ms]);
   if (['review-reveal-300', 'review-reveal-800', 'review-reveal-1800'].some(N)) {
     // A review opening for the first time: Start Review is there at once, the rows are ghosted (never
     // an empty box), Sam's line fades in whole, and it has settled by ~1.8 s.
@@ -2549,9 +2556,7 @@ async function run([W, H], scheme) {
     await home();
     await p.waitForTimeout(1200);
     const h0 = await p.evaluate(() => document.querySelector('[data-testid="play-card"]').getBoundingClientRect().height);
-    await p.locator('[data-testid="play-card"] button[data-value="quick"]').click();
-    await p.waitForFunction(() => (document.querySelector('[data-testid="play-card"] [data-pane]')?.getAnimations({ subtree: true }).length ?? 0) > 0, null, { timeout: 1000 }).catch(() => {});
-    await freezeAt(45);
+    await clickFreeze('[data-testid="play-card"] button[data-value="quick"]', 45);
     const mid = await p.evaluate(() => document.querySelector('[data-testid="play-card"]').getBoundingClientRect().height);
     await shot('home-switch-mid');
     await go();
@@ -2561,6 +2566,109 @@ async function run([W, H], scheme) {
     console.log(`  home-switch-mid: ${Math.round(h0)} → ${Math.round(mid)} → ${Math.round(h1)}`);
     await p.locator('[data-testid="play-card"] button[data-value="characters"]').click();
     await p.waitForTimeout(600);
+  }
+
+  if (N('segmented-mid')) {
+    // The pill slides to the chosen option (frozen 60 ms in), then sits exactly under it; the new
+    // pane slides in from the side it moved toward.
+    await p.evaluate(() => window.__nav.getState().setTab('learn'));
+    await p.waitForTimeout(1200);
+    const seg = '[data-segmented]:has(button[data-value="practice"])';
+    const pill = () => p.evaluate((seg) => {
+      const el = document.querySelector(`${seg} [data-testid="seg-pill"]`).getBoundingClientRect();
+      const on = document.querySelector(`${seg} button[aria-pressed="true"]`).getBoundingClientRect();
+      return { x: Math.round(el.x), w: Math.round(el.width), bx: Math.round(on.x), bw: Math.round(on.width) };
+    }, seg);
+    const a = await pill();
+    await clickFreeze(`${seg} button[data-value="practice"]`, 60);
+    const mid = await pill();
+    await shot('segmented-mid');
+    await go();
+    await p.waitForTimeout(500);
+    const b = await pill();
+    if (!(a.x < mid.x && mid.x < b.x)) errors.push(`segmented-mid: the pill went ${a.x} → ${mid.x} → ${b.x} (no slide)`);
+    if (Math.abs(b.x - b.bx) > 1 || Math.abs(b.w - b.bw) > 1) errors.push(`segmented-mid: the pill (${b.x}+${b.w}) isn't under Practice (${b.bx}+${b.bw})`);
+    console.log(`  segmented-mid: ${a.x} → ${mid.x} → ${b.x}`);
+    await p.locator(`${seg} button[data-value="course"]`).click();
+    await p.waitForTimeout(500);
+    await home();
+    await p.waitForTimeout(600);
+  }
+  if (N('game-end-sheet')) {
+    // The resign confirm is open when the bot mates: the game ending closes it, and only the
+    // results sheet shows. (1.f3 e5 2.a3 Nc6 are already played, so Resign is offered; then 3.g4.)
+    await p.evaluate(() => window.__play.getState().leaveGame?.());
+    await p.evaluate(() => window.__play.getState().newGame('w', 2200, undefined, 'custom', { match: true }));
+    await p.waitForTimeout(800);
+    await p.evaluate(() => window.__play.getState().endIntro());
+    await waitFor(p, ['userTurn'], 60000);
+    await p.evaluate(async () => {
+      const find = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n) && !x.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n));
+      const { tryMove, START_FEN } = await import(find('/src/lib/chess/game.ts'));
+      let fen = START_FEN;
+      const plies = ['f2f3', 'e7e5', 'a2a3', 'b8c6'].map((u, i) => {
+        const r = tryMove(fen, u);
+        const ply = { san: r.move.san, uci: u, fenBefore: fen, fenAfter: r.fen, color: i % 2 ? 'b' : 'w', isUser: i % 2 === 0 };
+        fen = r.fen;
+        return ply;
+      });
+      window.__play.setState((s) => ({ game: { ...s.game, plies } }));
+    });
+    await p.waitForTimeout(500);
+    await p.locator('[data-dock] button:has-text("Resign")').click();
+    await p.waitForTimeout(700);
+    const asked = await p.evaluate(() => document.body.innerText.includes('Resign this game?'));
+    if (!asked) errors.push('game-end-sheet: the resign confirm did not open');
+    await p.evaluate(() => window.__play.getState().userMove({ from: 'g2', to: 'g4' }));
+    const ended = await waitFor(p, ['over'], 30000).then(() => true).catch(() => false);
+    if (!ended) errors.push('game-end-sheet: the bot did not end the game');
+    await p.waitForSelector('[data-testid="results-sheet"]', { timeout: 8000 }).catch(() => errors.push('game-end-sheet: no results sheet'));
+    await p.waitForTimeout(1200);
+    const left = await p.evaluate(() => ({ confirm: document.body.innerText.includes('Resign this game?'), sheets: document.querySelectorAll('[role="dialog"]').length }));
+    if (left.confirm) errors.push('game-end-sheet: "Resign this game?" still shows over the result');
+    console.log(`  game-end-sheet: ${JSON.stringify(left)}`);
+    await shot('game-end-sheet');
+    await p.evaluate(() => (window.__play.getState().closeRewards?.(), window.__play.getState().leaveGame?.()));
+    await home();
+    await p.waitForTimeout(800);
+  }
+  if (N('header-fit')) {
+    // Long titles step down to 17px before they're cut (at 360px the lesson's needs it).
+    const qgd = await p.evaluate(async () => {
+      const find = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n) && !x.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n));
+      return (await import(find('/src/lib/openings/eco.ts') ?? '/src/lib/openings/eco.ts')).ECO.findIndex((o) => o.name === "Queen's Gambit Declined");
+    });
+    for (const [name, sc, want17] of [['lesson', { name: 'lesson', lessonId: 'checkmate' }, W < 380], ['trap', { name: 'trap', trapId: 'blackburne' }, W < 380], ['opening', { name: 'openingPractice', index: qgd }, false]]) {
+      await push(sc);
+      await p.waitForTimeout(1600);
+      const t = await p.evaluate(() => {
+        const h = [...document.querySelectorAll('[data-testid="header-title"]')].pop();
+        return h ? { text: h.textContent, fit: h.dataset.fit, cut: h.scrollWidth > h.clientWidth } : null;
+      });
+      if (!t || t.cut || (want17 && t.fit !== '17')) errors.push(`header-fit-${name}: ${JSON.stringify(t)}`);
+      console.log(`  header-fit-${name}: ${JSON.stringify(t)}`);
+      await shot(`header-fit-${name}`);
+      await p.evaluate(() => window.__nav.getState().pop());
+      await p.waitForTimeout(500);
+    }
+    await home();
+    await p.waitForTimeout(600);
+  }
+  if (N('home-characters-line')) {
+    // Grandpa Tom's one-liner wraps to two lines instead of being cut.
+    await p.evaluate(() => window.__play.getState().leaveGame?.());
+    await p.evaluate(() => window.__settings.getState().set({ playSide: 'characters', opponentId: 'tom' }));
+    await p.evaluate(() => window.__nav.getState().setTab('more'));
+    await p.waitForTimeout(300);
+    await home();
+    await p.waitForTimeout(1200);
+    const t = await p.evaluate(() => {
+      const el = document.querySelector('[data-testid="opp-tagline"]');
+      return { text: el.textContent, lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)), cut: el.scrollHeight > el.clientHeight + 1 };
+    });
+    if (t.cut) errors.push(`home-characters-line: the line is cut (${JSON.stringify(t)})`);
+    console.log(`  home-characters-line: ${JSON.stringify(t)}`);
+    await shot('home-characters-line');
   }
 
   if (want('collection')) {

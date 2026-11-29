@@ -954,19 +954,20 @@ export const usePlay = create<PlayStore>((set, get) => {
 
     async resign() {
       const g = get().game;
-      if (!g) return;
+      // A finished game can't be resigned (a confirm left open when it ended does nothing).
+      if (!g || get().phase === 'over') return;
       await endGame(g.userColor === 'w' ? '0-1' : '1-0', 'resignation');
     },
 
     offerDraw() {
       const g = get().game;
-      if (!g || get().over || !canOfferDraw(g)) return;
+      if (!g || get().phase === 'over' || get().over || !canOfferDraw(g)) return;
       update((gg) => void (gg.draws = { ...gg.draws, pending: 'user', userAt: gg.plies.length }));
     },
 
     async acceptDraw() {
       const g = get().game;
-      if (!g || get().over || g.draws?.pending !== 'bot') return;
+      if (!g || get().phase === 'over' || get().over || g.draws?.pending !== 'bot') return;
       await endGame('1/2-1/2', 'agreement');
     },
 

@@ -130,7 +130,8 @@ export function SetupView() {
               <span className="block truncate text-[22px] leading-tight font-extrabold tracking-[-0.015em]">{opp ? opp.name : sparring ? 'Sparring partner' : 'Custom bot'}</span>
               <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
                 <span className="shrink-0 rounded-[4px] bg-stone-800 px-1.5 py-px text-xs font-bold text-white tabular-nums">{botElo}</span>
-                <span className="truncate text-xs text-stone-600 dark:text-stone-400">{opp ? opp.tagline : sparring ? sparringTagline(spar) : eloLabel(settings.botElo)}</span>
+                {/* Their one-liner is their personality: two lines rather than cut (round 9). */}
+                <span className="line-clamp-2 text-xs leading-snug text-stone-600 dark:text-stone-400" data-testid="opp-tagline">{opp ? opp.tagline : sparring ? sparringTagline(spar) : eloLabel(settings.botElo)}</span>
               </span>
             </span>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" aria-label="Change opponent"><ChevronRight size={18} /></span>

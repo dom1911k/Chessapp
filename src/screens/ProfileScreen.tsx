@@ -7,7 +7,7 @@ import { Pencil } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, Trophy } from 'lucide-react';
 import { BarChart, LineChart } from '../components/Charts';
-import { Header, Segmented, Skeleton } from '../components/ui';
+import { Header, PaneSwap, Segmented, Skeleton } from '../components/ui';
 import { db, kvGet } from '../lib/db';
 import { useNav, type RushMode } from '../lib/nav';
 import { allGames } from '../lib/games';
@@ -49,6 +49,8 @@ interface Data {
   cc: { cls: string; rating: number }[];
   profile: Profile;
 }
+
+const PROFILE_VIEWS = ['stats', 'games', 'puzzles', 'activity'] as const;
 
 export function ProfileScreen() {
   const push = useNav((s) => s.push);
@@ -140,131 +142,133 @@ export function ProfileScreen() {
         <Segmented
           value={view}
           onChange={setView}
-          options={[{ value: 'stats', label: 'Stats' }, { value: 'games', label: 'Games' }, { value: 'puzzles', label: 'Puzzles' }, { value: 'activity', label: 'Activity' }]}
+          options={PROFILE_VIEWS.map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))}
         />
-        {view === 'stats' && (
-          <>
-            <CcRatingStart variant="card" onDone={() => setReload((n) => n + 1)} />
-            <div className="card divide-y divide-stone-100 !p-0 dark:divide-stone-800">
-              <RatingRow label="Bots" sub={d.bots.line} value={d.bots.rating} best={d.bots.peak} onClick={() => push({ name: 'journey' })} seenKey="stats.rating" />
-              {/* No number until there is one: "—" before the first rated puzzle, "Try it" before a Rush. */}
-              <RatingRow label="Puzzles" sub={d.puzzles.total ? `${d.puzzles.solved} of ${d.puzzles.total} solved` : 'No puzzles yet'} value={d.ratings.length > 1 ? d.rating : null} empty="—" best={Math.max(d.rating, ...d.ratings)} />
-              {d.rush || d.survival ? (
-                <RatingRow label="Puzzle Rush" sub={`Survival best ${d.survival}`} value={d.rush} />
-              ) : (
-                <RatingRow label="Puzzle Rush" sub="3 or 5 minutes, or survival" value={null} empty="Try it" onClick={() => push({ name: 'rush' })} />
-              )}
-              {d.cc.map((c) => (
-                <RatingRow key={c.cls} label={`chess.com ${c.cls}`} sub="Latest imported game" value={c.rating} />
-              ))}
-            </div>
-            <div className="card !p-3">
-              <div className="mb-2 flex items-baseline justify-between">
-                <span className="section-title">Record</span>
-                <span className="text-xs text-stone-500 dark:text-stone-400">{scorePct(p.score)}% score</span>
-              </div>
-              <div className="flex h-3 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
-                {total > 0 && (
-                  <>
-                    <div className="bg-brand-500" style={{ width: `${(p.score.w / total) * 100}%` }} />
-                    <div className="bg-stone-400" style={{ width: `${(p.score.d / total) * 100}%` }} />
-                    <div className="bg-danger-500" style={{ width: `${(p.score.l / total) * 100}%` }} />
-                  </>
+        <PaneSwap k={view} order={PROFILE_VIEWS} className="space-y-4">
+          {view === 'stats' && (
+            <>
+              <CcRatingStart variant="card" onDone={() => setReload((n) => n + 1)} />
+              <div className="card divide-y divide-stone-100 !p-0 dark:divide-stone-800">
+                <RatingRow label="Bots" sub={d.bots.line} value={d.bots.rating} best={d.bots.peak} onClick={() => push({ name: 'journey' })} seenKey="stats.rating" />
+                {/* No number until there is one: "—" before the first rated puzzle, "Try it" before a Rush. */}
+                <RatingRow label="Puzzles" sub={d.puzzles.total ? `${d.puzzles.solved} of ${d.puzzles.total} solved` : 'No puzzles yet'} value={d.ratings.length > 1 ? d.rating : null} empty="—" best={Math.max(d.rating, ...d.ratings)} />
+                {d.rush || d.survival ? (
+                  <RatingRow label="Puzzle Rush" sub={`Survival best ${d.survival}`} value={d.rush} />
+                ) : (
+                  <RatingRow label="Puzzle Rush" sub="3 or 5 minutes, or survival" value={null} empty="Try it" onClick={() => push({ name: 'rush' })} />
                 )}
-              </div>
-              <div className="mt-1.5 grid grid-cols-3 text-center text-sm">
-                <span><b className="text-brand-700">{p.score.w}</b> won</span>
-                <span><b>{p.score.d}</b> drawn</span>
-                <span><b className="text-danger-700">{p.score.l}</b> lost</span>
-              </div>
-            </div>
-            <div className="card !p-3">
-              <div className="mb-1 flex items-baseline justify-between">
-                <span className="section-title">Accuracy by week</span>
-                {p.accuracy !== null && <span className="text-xs text-stone-500 dark:text-stone-400">average {p.accuracy}%</span>}
-              </div>
-              {p.accuracyByWeek.length > 1 ? (
-                <LineChart values={p.accuracyByWeek.map((w) => w.accuracy)} labels={[`${p.accuracyByWeek[0].week} wk ago`, 'this week']} color="#3b82f6" height={90} suffix="%" />
-              ) : (
-                <p className="text-xs text-stone-500 dark:text-stone-400">Play over a couple of weeks to see your trend.</p>
-              )}
-            </div>
-            <div className="card !p-0">
-              <div className="flex items-center gap-1.5 px-3 pt-3 pb-1 section-title">
-                <Trophy size={15} className="text-gold-500" /> Best wins
-              </div>
-              {p.bestWins.length === 0 && <p className="px-3 pb-3 text-xs text-stone-500 dark:text-stone-400">Your wins against the strongest opponents show up here.</p>}
-              {p.bestWins.map((b) => (
-                <button key={String(b.gameId)} className="flex w-full items-center gap-3 px-3 py-2 text-left press" onClick={() => push({ name: 'report', gameId: b.gameId })}>
-                  <span className="w-12 text-lg font-black tabular-nums">{b.rating}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{b.opponent}</span>
-                    <span className="block text-xs text-stone-500 dark:text-stone-400">
-                      {b.source === 'chess.com' ? 'chess.com · ' : ''}
-                      {new Date(b.endedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                      {b.accuracy !== null ? ` · ${b.accuracy}% accuracy` : ''}
-                    </span>
-                  </span>
-                  <ChevronRight size={16} className="text-stone-400" />
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {view === 'games' && (
-          <>
-            <GameInsightsCard />
-            <GapCard />
-            <div className="card !p-3">
-              <div className="mb-1 section-title">Game accuracy</div>
-              <LineChart values={d.accuracy} color="#3b82f6" suffix="%" />
-            </div>
-            <div className="card !p-3">
-              <div className="mb-1 section-title">Blunders per game (last {d.blunders.length})</div>
-              <BarChart values={d.blunders} />
-            </div>
-            <button className="btn-secondary w-full" onClick={() => push({ name: 'history' })}>
-              All past games
-            </button>
-          </>
-        )}
-        {view === 'puzzles' && (
-          <>
-            <PathSummary path={d.path} onOpen={() => push({ name: 'puzzlePath' })} />
-            <div className="card !p-3">
-              <div className="mb-1 section-title">Puzzle rating over time</div>
-              <LineChart values={d.ratings} />
-              <div className="text-xs text-stone-500 dark:text-stone-400">{d.puzzles.solved} of {d.puzzles.total} puzzles solved</div>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <ThemeList title="Strongest puzzle themes" list={strong} />
-              <ThemeList title="Work on" list={weak} />
-            </div>
-          </>
-        )}
-        {view === 'activity' && (
-          <>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Stat label="Days in a row" value={d.streak} />
-              <Stat label="Longest streak" value={d.best} />
-            </div>
-            <div className="card !p-3">
-              <div className="mb-1 section-title">Last 14 days</div>
-              <div className="flex h-16 items-end gap-1">
-                {d.days.map((x) => (
-                  <div key={x.day} className="flex-1 rounded-t bg-brand-500" style={{ height: `${Math.max(4, (x.n / maxDay) * 100)}%`, opacity: x.n ? 1 : 0.15 }} title={`${x.day}: ${x.n}`} />
+                {d.cc.map((c) => (
+                  <RatingRow key={c.cls} label={`chess.com ${c.cls}`} sub="Latest imported game" value={c.rating} />
                 ))}
               </div>
-            </div>
-            <WeeklyGoalCard editable />
-            <YourWeekRow />
-            <RewardsCards />
-            <TurningStat />
-            <RematchRecords />
-            <AchievementsPreview />
-            <CareerCard />
-          </>
-        )}
+              <div className="card !p-3">
+                <div className="mb-2 flex items-baseline justify-between">
+                  <span className="section-title">Record</span>
+                  <span className="text-xs text-stone-500 dark:text-stone-400">{scorePct(p.score)}% score</span>
+                </div>
+                <div className="flex h-3 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+                  {total > 0 && (
+                    <>
+                      <div className="bg-brand-500" style={{ width: `${(p.score.w / total) * 100}%` }} />
+                      <div className="bg-stone-400" style={{ width: `${(p.score.d / total) * 100}%` }} />
+                      <div className="bg-danger-500" style={{ width: `${(p.score.l / total) * 100}%` }} />
+                    </>
+                  )}
+                </div>
+                <div className="mt-1.5 grid grid-cols-3 text-center text-sm">
+                  <span><b className="text-brand-700">{p.score.w}</b> won</span>
+                  <span><b>{p.score.d}</b> drawn</span>
+                  <span><b className="text-danger-700">{p.score.l}</b> lost</span>
+                </div>
+              </div>
+              <div className="card !p-3">
+                <div className="mb-1 flex items-baseline justify-between">
+                  <span className="section-title">Accuracy by week</span>
+                  {p.accuracy !== null && <span className="text-xs text-stone-500 dark:text-stone-400">average {p.accuracy}%</span>}
+                </div>
+                {p.accuracyByWeek.length > 1 ? (
+                  <LineChart values={p.accuracyByWeek.map((w) => w.accuracy)} labels={[`${p.accuracyByWeek[0].week} wk ago`, 'this week']} color="#3b82f6" height={90} suffix="%" />
+                ) : (
+                  <p className="text-xs text-stone-500 dark:text-stone-400">Play over a couple of weeks to see your trend.</p>
+                )}
+              </div>
+              <div className="card !p-0">
+                <div className="flex items-center gap-1.5 px-3 pt-3 pb-1 section-title">
+                  <Trophy size={15} className="text-gold-500" /> Best wins
+                </div>
+                {p.bestWins.length === 0 && <p className="px-3 pb-3 text-xs text-stone-500 dark:text-stone-400">Your wins against the strongest opponents show up here.</p>}
+                {p.bestWins.map((b) => (
+                  <button key={String(b.gameId)} className="flex w-full items-center gap-3 px-3 py-2 text-left press" onClick={() => push({ name: 'report', gameId: b.gameId })}>
+                    <span className="w-12 text-lg font-black tabular-nums">{b.rating}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{b.opponent}</span>
+                      <span className="block text-xs text-stone-500 dark:text-stone-400">
+                        {b.source === 'chess.com' ? 'chess.com · ' : ''}
+                        {new Date(b.endedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                        {b.accuracy !== null ? ` · ${b.accuracy}% accuracy` : ''}
+                      </span>
+                    </span>
+                    <ChevronRight size={16} className="text-stone-400" />
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {view === 'games' && (
+            <>
+              <GameInsightsCard />
+              <GapCard />
+              <div className="card !p-3">
+                <div className="mb-1 section-title">Game accuracy</div>
+                <LineChart values={d.accuracy} color="#3b82f6" suffix="%" />
+              </div>
+              <div className="card !p-3">
+                <div className="mb-1 section-title">Blunders per game (last {d.blunders.length})</div>
+                <BarChart values={d.blunders} />
+              </div>
+              <button className="btn-secondary w-full" onClick={() => push({ name: 'history' })}>
+                All past games
+              </button>
+            </>
+          )}
+          {view === 'puzzles' && (
+            <>
+              <PathSummary path={d.path} onOpen={() => push({ name: 'puzzlePath' })} />
+              <div className="card !p-3">
+                <div className="mb-1 section-title">Puzzle rating over time</div>
+                <LineChart values={d.ratings} />
+                <div className="text-xs text-stone-500 dark:text-stone-400">{d.puzzles.solved} of {d.puzzles.total} puzzles solved</div>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <ThemeList title="Strongest puzzle themes" list={strong} />
+                <ThemeList title="Work on" list={weak} />
+              </div>
+            </>
+          )}
+          {view === 'activity' && (
+            <>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Stat label="Days in a row" value={d.streak} />
+                <Stat label="Longest streak" value={d.best} />
+              </div>
+              <div className="card !p-3">
+                <div className="mb-1 section-title">Last 14 days</div>
+                <div className="flex h-16 items-end gap-1">
+                  {d.days.map((x) => (
+                    <div key={x.day} className="flex-1 rounded-t bg-brand-500" style={{ height: `${Math.max(4, (x.n / maxDay) * 100)}%`, opacity: x.n ? 1 : 0.15 }} title={`${x.day}: ${x.n}`} />
+                  ))}
+                </div>
+              </div>
+              <WeeklyGoalCard editable />
+              <YourWeekRow />
+              <RewardsCards />
+              <TurningStat />
+              <RematchRecords />
+              <AchievementsPreview />
+              <CareerCard />
+            </>
+          )}
+        </PaneSwap>
       </div>
     </div>
   );

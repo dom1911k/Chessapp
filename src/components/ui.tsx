@@ -36,12 +36,58 @@ export function Header({ title, back = false, right, subtitle, leading }: { titl
         )}
         {leading && <div className="mr-1 flex shrink-0 items-center">{leading}</div>}
         <div className={`min-w-0 flex-1 ${back || leading ? '' : 'pl-3'}`}>
-          <h1 className="truncate text-[20px] leading-tight font-extrabold tracking-[-0.015em]">{title}</h1>
+          <FitTitle title={title} />
           {subtitle && <div className="truncate text-xs text-stone-500">{subtitle}</div>}
         </div>
         <div className="flex items-center gap-1 pr-1">{right}</div>
       </div>
     </header>
+  );
+}
+
+/**
+ * The header's title (round 9): 20px, or 17px when that doesn't fit ("Check, checkmate &
+ * stalemate"); cut with an ellipsis only if it still doesn't. Measured on mount, when the title
+ * changes, once the fonts are in, and on resize.
+ */
+function FitTitle({ title }: { title: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let alive = true;
+    const fit = () => {
+      if (!alive) return;
+      el.style.fontSize = '';
+      // Any overflow at all shows the ellipsis, so no tolerance.
+      const over = el.scrollWidth > el.clientWidth;
+      el.style.fontSize = over ? '17px' : '';
+      el.dataset.fit = over ? '17' : '20';
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    // The room it has can change without the window resizing (the header's right side filling in).
+    let w = el.clientWidth;
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            if (el.clientWidth === w) return;
+            w = el.clientWidth;
+            fit();
+          })
+        : null;
+    ro?.observe(el);
+    addEventListener('resize', fit);
+    return () => {
+      alive = false;
+      ro?.disconnect();
+      removeEventListener('resize', fit);
+    };
+  }, [title]);
+  return (
+    <h1 ref={ref} className="truncate text-[20px] leading-tight font-extrabold tracking-[-0.015em]" data-testid="header-title">
+      {title}
+    </h1>
   );
 }
 
@@ -90,16 +136,59 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   );
 }
 
-/** `dense`: tighter padding for four or more options on a small phone. */
+/**
+ * `dense`: tighter padding for four or more options on a small phone. One selection pill sits
+ * behind the options and slides to the chosen one (translateX + width, 220 ms, SOFT) while the
+ * labels' colours crossfade (round 9); still, it looks as before: white on light, stone-800 on dark.
+ * Reduced motion: it jumps.
+ */
 export function Segmented<T extends string>({ value, options, onChange, dense = false }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; dense?: boolean }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  const at = useRef<{ x: number; w: number } | null>(null);
+  /** Put the pill under the selected option; `slide` from where it was. */
+  const place = (slide: boolean) => {
+    const w = wrap.current;
+    const pl = pill.current;
+    if (!w || !pl) return;
+    const btn = [...w.querySelectorAll<HTMLElement>('[data-value]')].find((b) => b.dataset.value === value);
+    if (!btn) {
+      pl.style.opacity = '0';
+      at.current = null;
+      return;
+    }
+    const to = { x: btn.offsetLeft, w: btn.offsetWidth };
+    const from = at.current;
+    if (from && from.x === to.x && from.w === to.w) return;
+    pl.style.opacity = '1';
+    pl.style.width = `${to.w}px`;
+    pl.style.transform = `translateX(${to.x}px)`;
+    at.current = to;
+    if (slide && from && !reduced()) void animate(pl, [{ transform: `translateX(${from.x}px)`, width: `${from.w}px` }, { transform: `translateX(${to.x}px)`, width: `${to.w}px` }], { ...SOFT, d: 220, fill: 'none' });
+  };
+  useLayoutEffect(() => place(true)); // after every render: a new value slides, anything else is a no-op
+  useEffect(() => {
+    const w = wrap.current;
+    if (!w || typeof ResizeObserver === 'undefined') return;
+    // A resize (fonts, rotation, a badge count) re-places it without a slide.
+    const ro = new ResizeObserver(() => {
+      at.current = null;
+      place(false);
+    });
+    ro.observe(w);
+    w.querySelectorAll('[data-value]').forEach((b) => ro.observe(b));
+    return () => ro.disconnect();
+  }, [options.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="flex rounded-[8px] bg-stone-200 p-1 dark:bg-stone-900">
+    <div ref={wrap} className="relative flex rounded-[8px] bg-stone-200 p-1 dark:bg-stone-900" data-segmented>
+      <span ref={pill} className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-[6px] bg-white opacity-0 shadow-[0_1px_2px_rgba(0,0,0,0.12)] dark:bg-stone-800 dark:shadow-none" data-testid="seg-pill" />
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
           data-value={o.value}
-          className={`flex min-w-0 flex-1 items-center justify-center rounded-[6px] py-2 text-sm font-bold whitespace-nowrap transition ${dense ? 'gap-1 px-1' : 'gap-1.5 px-3'} ${value === o.value ? 'bg-white text-stone-900 shadow-[0_1px_2px_rgba(0,0,0,0.12)] dark:bg-stone-800 dark:text-white dark:shadow-none' : 'text-stone-500 active:text-stone-700 dark:text-stone-400'}`}
+          aria-pressed={value === o.value}
+          className={`relative flex min-w-0 flex-1 items-center justify-center rounded-[6px] py-2 text-sm font-bold whitespace-nowrap transition-colors duration-200 ${dense ? 'gap-1 px-1' : 'gap-1.5 px-3'} ${value === o.value ? 'text-stone-900 dark:text-white' : 'text-stone-500 active:text-stone-700 dark:text-stone-400'}`}
         >
           {o.label}
         </button>
@@ -109,14 +198,30 @@ export function Segmented<T extends string>({ value, options, onChange, dense = 
 }
 
 /**
- * Content that a segmented control swaps (round 9): when `k` changes, the new pane fades in with a
- * 12px slide from the side the selection moved toward (`order` gives the options' order), 180 ms.
- * With `height`, the box also eases from the old pane's height to the new one's (200 ms, SOFT), so
- * what's below moves rather than jumps. Reduced motion: a cut.
+ * A pane a segmented control swaps (round 9): when `k` changes, the element at the returned ref
+ * (the new pane) fades in with a 12px slide from the side the selection moved toward (`order` is
+ * the options' order), 180 ms. Reduced motion: a cut.
+ */
+export function usePaneSlide<E extends HTMLElement = HTMLDivElement>(k: string, order: readonly string[]) {
+  const ref = useRef<E>(null);
+  const prev = useRef(k);
+  useLayoutEffect(() => {
+    if (prev.current === k) return;
+    const dir = order.indexOf(k) >= order.indexOf(prev.current) ? 1 : -1;
+    prev.current = k;
+    if (!reduced()) void animate(ref.current, [{ opacity: 0, transform: `translateX(${12 * dir}px)` }, { opacity: 1, transform: 'none' }], { d: 180, e: UI_EASE, fill: 'none' });
+  }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
+  return ref;
+}
+
+/**
+ * Content a segmented control swaps, in a box: the new pane slides in (usePaneSlide); with
+ * `height`, the box also eases from the old pane's height to the new one's (200 ms, SOFT), so what's
+ * below moves rather than jumps. Reduced motion: a cut.
  */
 export function PaneSwap({ k, order, height = false, className = '', children }: { k: string; order: readonly string[]; height?: boolean; className?: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
+  const inner = usePaneSlide(k, order);
   const prev = useRef(k);
   // The pane's last laid-out height (an observer keeps it; on a swap it still holds the old pane's).
   const lastH = useRef<number | null>(null);
@@ -127,16 +232,14 @@ export function PaneSwap({ k, order, height = false, className = '', children }:
     const ro = new ResizeObserver(() => (lastH.current = el.offsetHeight));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (prev.current === k) return;
-    const dir = order.indexOf(k) >= order.indexOf(prev.current) ? 1 : -1;
     prev.current = k;
     const from = lastH.current;
-    if (reduced() || !inner.current) return;
-    void animate(inner.current, [{ opacity: 0, transform: `translateX(${12 * dir}px)` }, { opacity: 1, transform: 'none' }], { d: 180, e: UI_EASE, fill: 'none' });
+    if (!height || reduced() || !inner.current || !box.current || from === null) return;
     const to = inner.current.offsetHeight;
-    if (height && box.current && from !== null && Math.abs(from - to) > 1) void animate(box.current, [{ height: `${from}px` }, { height: `${to}px` }], { ...SOFT, d: 200, fill: 'none' });
+    if (Math.abs(from - to) > 1) void animate(box.current, [{ height: `${from}px` }, { height: `${to}px` }], { ...SOFT, d: 200, fill: 'none' });
   }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div ref={box} className={height ? 'overflow-hidden' : undefined} data-pane={k}>

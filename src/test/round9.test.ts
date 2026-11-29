@@ -72,3 +72,20 @@ describe('round 9 · phase 0', () => {
     expect(SOFT.settle).toBeLessThan(1);
   });
 });
+
+describe('round 9 · phase 2', () => {
+  it('2.2 · on a finished game, a resign confirm or draw offer left open does nothing', async () => {
+    const { usePlay } = await import('../lib/store/play');
+    const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const game = { id: 'play', userColor: 'w', elo: 500, opponentId: 'tom', match: true, startFen: START, startedAt: Date.now(), plies: [], takebacks: 0, hintsUsed: 0, told: [] };
+    const ending = { result: '0-1' as const, reason: 'checkmate', at: Date.now() };
+    usePlay.setState({ game: game as never, phase: 'over', ending });
+    await usePlay.getState().resign();
+    usePlay.getState().offerDraw();
+    await usePlay.getState().acceptDraw();
+    // Still the bot's checkmate: no resignation, no draw.
+    expect(usePlay.getState().ending).toEqual(ending);
+    expect(usePlay.getState().game!.draws?.pending).toBeUndefined();
+    usePlay.setState({ game: null, phase: 'setup', ending: null });
+  });
+});

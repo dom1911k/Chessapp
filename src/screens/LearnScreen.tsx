@@ -10,7 +10,7 @@ import { lessonById } from '../lib/lessons/data';
 import { dueLessonIds } from '../lib/lessons/review';
 import { RANKS, STAGES, checkChapters, courseLevel, courseState, stageProgress, type CourseState } from '../lib/course';
 import { LevelBadge } from '../components/PuzzleProgress';
-import { Segmented } from '../components/ui';
+import { Segmented, usePaneSlide } from '../components/ui';
 import { MODEL_GAMES } from '../lib/lessons/games';
 import { ALL_LESSONS } from '../lib/lessons/data';
 import { CoursePath } from '../components/CoursePath';
@@ -42,11 +42,15 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+const LEARN_VIEWS = ['course', 'practice'] as const;
+
 export function LearnScreen() {
   const push = useNav((s) => s.push);
   const tab = useNav((s) => s.tab);
   const stackLen = useNav((s) => s.stack.length);
   const [view, setView] = useState<'course' | 'practice'>('course');
+  // Course ⇄ Practice: the new pane slides in from the side the pill moved toward (round 9).
+  const pane = usePaneSlide(view, LEARN_VIEWS);
   const [progress, setProgress] = useState<Record<string, DrillProgress>>({});
   const [st, setSt] = useState<CourseState | null>(null);
   const [stage, setStage] = useState<number | null>(null);
@@ -85,7 +89,7 @@ export function LearnScreen() {
         <Segmented value={view} onChange={setView} options={[{ value: 'course', label: 'Course' }, { value: 'practice', label: <>Practice{due.length > 0 && <span className="ml-1 rounded-full bg-info-700 px-1.5 text-[10px] font-bold text-white">{due.length}</span>}</> }]} />
       </div>
       {view === 'course' ? (
-        <div className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4 pt-3">
+        <div ref={pane} className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4 pt-3" data-pane="course">
           {/* Where you are: your level, the steps of it you have ticked off, and what is next. */}
           <div className="card overflow-hidden !p-0">
             <div className="flex items-center gap-3.5 bg-brand-700 px-4 py-4 text-white">
@@ -153,7 +157,7 @@ export function LearnScreen() {
           </section>
         </div>
       ) : (
-        <div className="mx-auto w-full max-w-xl flex-1 space-y-5 overflow-y-auto p-4 pt-3">
+        <div ref={pane} className="mx-auto w-full max-w-xl flex-1 space-y-5 overflow-y-auto p-4 pt-3" data-pane="practice">
           {due.length > 0 && (
             <button className="card tile flex w-full items-center gap-3 !p-3 text-left ring-2 ring-info-500 dark:ring-info-500/40" onClick={() => push({ name: 'lesson', lessonId: due[0], mode: 'review' })}>
               <Medallion name="repeat" tint="blue" />

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Lock } from 'lucide-react';
 import { CosmeticPreview } from '../components/CosmeticPreview';
-import { Header, Segmented } from '../components/ui';
+import { Header, Segmented, usePaneSlide } from '../components/ui';
 import { useCelebrate } from '../lib/celebrate';
 import { COSMETICS, equip, isEquipped, isUnlocked, unlockContext, unlockText, type Cosmetic, type CosmeticKind, type UnlockContext } from '../lib/rewards/cosmetics';
 import { useSettings } from '../lib/settings';
@@ -13,6 +13,8 @@ const TAB: Record<CosmeticKind, string> = { board: 'Boards', pieces: 'Pieces', f
 /** Boards, pieces, celebrations, move colours and sounds — unlocked by playing. */
 export function CollectionScreen() {
   const [kind, setKind] = useState<CosmeticKind>('board');
+  // A new tab's tiles slide in from the side the pill moved toward (round 9).
+  const pane = usePaneSlide(kind, KINDS);
   const [ctx, setCtx] = useState<UnlockContext | null>(null);
   const settings = useSettings();
   useEffect(() => void unlockContext().then(setCtx), []);
@@ -38,7 +40,7 @@ export function CollectionScreen() {
           <Segmented value={kind} onChange={setKind} options={KINDS.map((k) => ({ value: k, label: TAB[k] }))} />
         </div>
       </div>
-      <div className="mx-auto grid w-full max-w-xl flex-1 auto-rows-min grid-cols-2 gap-2.5 overflow-y-auto px-4 pb-4 land:max-w-4xl land:grid-cols-4">
+      <div ref={pane} className="mx-auto grid w-full max-w-xl flex-1 auto-rows-min grid-cols-2 gap-2.5 overflow-y-auto px-4 pb-4 land:max-w-4xl land:grid-cols-4" data-pane={kind}>
         {items.map((c) => {
           const open = !!ctx && isUnlocked(c, ctx);
           const on = isEquipped(c, settings);

@@ -105,6 +105,16 @@ export function GameView() {
     return () => [t1, t2, t3].forEach(clearTimeout);
   }, [s.ending?.at]); // eslint-disable-line react-hooks/exhaustive-deps
   const sheetReady = !s.ending || endBeat >= 2;
+  // A game that ends closes what's open (round 9): the menu (and its Offer draw), the resign
+  // confirm, the conversation and the coach's full message, before the results sheet rises.
+  const live = !ended;
+  useEffect(() => {
+    if (live) return;
+    setMenu(false);
+    setConfirmResign(false);
+    setHistory(false);
+    setFull(false);
+  }, [live]);
   // Swipe on the board to step through the game (right = back, left = forward), like Game Review.
   // A gesture that starts on one of your pieces is a drag, a slow one a drawing — both left alone.
   const swipe = useRef<{ x: number; y: number; t: number; fen: string } | null>(null);
@@ -185,9 +195,6 @@ export function GameView() {
   // Before each side has made 2 moves, Resign reads Abort (chess.com): nothing is recorded.
   const abortable = !s.over && canAbort(g);
 
-  useEffect(() => {
-    if (s.over) setMenu(false);
-  }, [s.over]);
   // Android back button: return to the menu (the game stays saved).
   const setAway = s.setAway;
   const goAway = useCallback(() => setAway(true), [setAway]);
@@ -368,8 +375,8 @@ export function GameView() {
           )}
           {g.coach && menuItem(<ShieldCheck size={19} />, 'Safety overlay', () => settings.set({ safetyOverlay: !settings.safetyOverlay }), onOff(settings.safetyOverlay))}
           {menuItem(<ListOrdered size={19} />, 'Move list', () => settings.set({ showMoveList: !settings.showMoveList }), onOff(settings.showMoveList))}
-          {!s.over && !g.coach && !g.cup && drawOk && menuItem(<Handshake size={19} />, 'Offer draw', s.offerDraw)}
-          {!s.over && (abortable ? menuItem(<X size={19} />, 'Abort', () => void s.abort()) : menuItem(<Flag size={19} />, 'Resign', () => (g.coach ? void s.resign() : setConfirmResign(true))))}
+          {live && !g.coach && !g.cup && drawOk && menuItem(<Handshake size={19} />, 'Offer draw', s.offerDraw)}
+          {live && (abortable ? menuItem(<X size={19} />, 'Abort', () => void s.abort()) : menuItem(<Flag size={19} />, 'Resign', () => (g.coach ? void s.resign() : setConfirmResign(true))))}
           {menuItem(<RotateCcw size={19} />, 'New game', () => void (s.over ? s.leaveGame() : s.abandon()))}
         </div>
       </Dialog>
@@ -388,7 +395,7 @@ export function GameView() {
       <Dialog open={confirmResign} onClose={() => setConfirmResign(false)} title="Resign this game?">
         <div className="flex gap-2">
           <button className="btn-secondary flex-1" onClick={() => setConfirmResign(false)}>Keep playing</button>
-          <button className="btn-primary flex-1" onClick={() => (setConfirmResign(false), void s.resign())}>Resign</button>
+          <button className="btn-primary flex-1" disabled={!live} onClick={() => (setConfirmResign(false), live && void s.resign())}>Resign</button>
         </div>
       </Dialog>
       <Dialog open={history} onClose={() => setHistory(false)} title="Conversation">
