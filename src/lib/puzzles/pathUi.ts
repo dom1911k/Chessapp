@@ -16,7 +16,18 @@ export interface PathUi {
   behind: boolean;
   set(p: Partial<Omit<PathUi, 'set'>>): void;
 }
-export const usePathUi = create<PathUi>((set) => ({ points: 0, streak: 0, daily: 0, gain: 0, behind: false, set: (p) => set(p) }));
+/**
+ * Finishing a board (rounds 8 and 9): from the solve until the board-complete moment lands the pawn
+ * on the new board, the header crest and the path card stay on the old board, its bar full ("Wood ·
+ * Level 20", "190 / 190"). `cap` is the old board's last point: while the hold is on, nothing shown
+ * passes it (the store clamps `points`, the bar clamps its numbers), whatever the tally or the
+ * moments are filling.
+ */
+export const boardHold = { on: false, cap: Infinity };
+/** A points value as the header and card may show it right now. */
+export const heldPoints = (points: number) => (boardHold.on ? Math.min(points, boardHold.cap) : points);
+
+export const usePathUi = create<PathUi>((set) => ({ points: 0, streak: 0, daily: 0, gain: 0, behind: false, set: (p) => set(p.points === undefined ? p : { ...p, points: heldPoints(p.points) }) }));
 
 /** Elements the tally drives directly (registered by PathCard and the puzzle header). */
 export const pathEls: Partial<Record<'total' | 'gain' | 'fill' | 'track' | 'sweep' | 'tonext' | 'crest' | 'endBadge' | 'flame' | 'cardFlame' | 'dots', HTMLElement | null>> = {};

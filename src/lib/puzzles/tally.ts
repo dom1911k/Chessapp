@@ -8,7 +8,9 @@ import { BOUNCE, POP, animate, buzz, eback, eo3, reduced, sleep, tween, type Tok
 import { BLUES, GOLDS, GREENS, GREYS, ORANGES, centre, emit } from '../fx';
 import { sfx } from '../sfx';
 import { levelAt, type Part, type PathAward } from './path';
-import { odo, pathEls, usePathUi } from './pathUi';
+import { boardHold, odo, pathEls, usePathUi } from './pathUi';
+
+export { boardHold } from './pathUi';
 
 export const CHIP_COLOR: Record<string, string> = { base: '#1d9fd8', speed: '#20a97a', clues: '#20a97a', streak: '#f07a2c', gold: '#f2b51c', hint: '#9a9893', flat: '#81b64c', mom: '#81b64c' };
 const kindOf = (p: Part) => (p.gold ? 'gold' : p.kind === 'flat' ? 'flat' : p.kind);
@@ -99,8 +101,11 @@ export function dotFill(i: number) {
 
 /** The bar at a points value (odometer, width, "170 / 175"); the badge/labels follow the UI store. */
 export function barAt(points: number, into?: number) {
+  // Holding the old board: past its last point the bar stays full on it.
+  const held = boardHold.on && points >= boardHold.cap;
+  if (held) points = boardHold.cap;
   const P = levelAt(points);
-  const v = into ?? P.into;
+  const v = held ? P.cost : (into ?? P.into);
   const pct = Math.max(0, Math.min(1, v / P.cost)) * 100;
   if (pathEls.fill) pathEls.fill.style.width = `${Math.max(2, pct)}%`;
   odo(pathEls.total, points);
@@ -132,14 +137,10 @@ async function levelCross(points: number, tk: Token) {
   await sleep(300, tk);
 }
 
-/**
- * Finishing a board (round 8): the header crest and the path card stay on the old board, its bar
- * full ("Wood · Level 20"), until the board-complete moment lands the pawn on the new one.
- */
-export const boardHold = { on: false };
-
 /** Fill the bar from one total to another, flipping the level at every boundary crossed. */
 export async function fillTo(from: number, to: number, tk: Token) {
+  // Holding a finished board and already full: later parts (and the moments) only add to "+N".
+  if (boardHold.on && from >= boardHold.cap) return barAt(boardHold.cap);
   let v = from;
   while (v < to - 1e-6) {
     if (tk.skip) return;

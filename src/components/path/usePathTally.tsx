@@ -233,8 +233,10 @@ export function usePathTally(opts: PathTallyOpts = {}) {
     const tk = token();
     tally.current = tk;
     setTallying(true);
-    // Finishing a board: the bar stops full on its last level (the moment rolls it over).
+    // Finishing a board: the header and card hold the old board for the whole tally, the bar
+    // stopping full on its last level (the board moment's landing rolls them over).
     boardHold.on = a.boardUp !== undefined;
+    boardHold.cap = a.boardUp !== undefined ? pointsAtLevel(a.boardUp, 1) - 1 : Infinity;
     useCelebrate.getState().setHold(true, { queue: true });
     const natural = await runTally(a, b, square, tk, { onMark: () => boardMark(b, square, 'good') });
     if (tally.current === tk) finish(a, saved, square, !natural);

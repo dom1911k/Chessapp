@@ -110,7 +110,7 @@ export function PathCard({ points, gain, streak, rating, ratingDelta, extra }: {
         <PathBadge tier={next.tier} level={next.level} size={34} className="absolute top-1/2 -right-4 -translate-y-1/2" />
       </div>
       <div className="mt-1.5 flex justify-between text-xs">
-        <span>
+        <span data-testid="path-level">
           <b>{boardName(pos.board)}</b> <span className="text-stone-500">· Level {pos.level}</span>
         </span>
         <span className="text-stone-500 tabular-nums">
@@ -210,7 +210,7 @@ export function LivePathCard({ rating, ratingDelta, onTap, extra }: { rating?: n
         </span>
       </div>
       <div className="mt-1.5 flex justify-between text-xs">
-        <span>
+        <span data-testid="path-level">
           <b>{boardName(pos.board)}</b> <span className="text-stone-500">· Level {pos.level}</span>
         </span>
         <span ref={reg('tonext')} className="text-stone-500 tabular-nums" data-testid="path-tonext">

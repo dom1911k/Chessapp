@@ -7,6 +7,8 @@ import { useSettings } from './settings';
 export interface Ease {
   e: string;
   d: number;
+  /** A spring's landing: the fraction of `d` after which it stays within 3% of its target. */
+  settle?: number;
 }
 const LIN = typeof CSS !== 'undefined' && !!CSS.supports?.('animation-timing-function', 'linear(0, 0.5, 1)');
 
@@ -16,6 +18,7 @@ export function spring(k: number, c: number): Ease {
   let v = 0;
   let t = 0;
   let n = 0;
+  let out = 0;
   const dt = 1 / 240;
   const pts = [0];
   while (t < 2.5) {
@@ -23,11 +26,12 @@ export function spring(k: number, c: number): Ease {
     v += a * dt;
     x += v * dt;
     t += dt;
+    if (Math.abs(x - 1) >= 0.03) out = t;
     if (++n % 4 === 0) pts.push(+x.toFixed(4));
     if (t > 0.15 && Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.01) break;
   }
   pts.push(1);
-  return { e: LIN ? `linear(${pts.join(',')})` : 'cubic-bezier(.34,1.56,.64,1)', d: Math.round(t * 1000) };
+  return { e: LIN ? `linear(${pts.join(',')})` : 'cubic-bezier(.34,1.56,.64,1)', d: Math.round(t * 1000), settle: out / t };
 }
 /** Chips, numbers, small badges. */
 export const POP = spring(320, 18);

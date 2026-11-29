@@ -517,6 +517,80 @@ async function run([W, H], scheme) {
     return ok ? Date.now() : null;
   };
   const levelGone = () => p.evaluate(() => !document.querySelector('[data-testid="level-panel"]') && !document.querySelector('[data-testid="level-overlay"]'));
+  // ---- Round 9, Phase 0 ----
+  if (P('levelup-badge-hold')) {
+    // "You Completed Level N!" at full opacity (its own and the overlay's) for 1.2 s or more before
+    // the close begins: sampled every 60 ms from the solve to the close.
+    if (await intoLevelUp({ at: [0, 5, -5] }, 'levelup-badge-hold')) {
+      const samples = await p.evaluate(async () => {
+        const out = [];
+        const t0 = performance.now();
+        while (performance.now() - t0 < 9000) {
+          const el = document.querySelector('[data-testid="level-text"]');
+          if (!el) {
+            out.push([Math.round(performance.now() - t0), -1]);
+            break;
+          }
+          let o = 1;
+          for (let e = el; e && e !== document.body; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+          out.push([Math.round(performance.now() - t0), +o.toFixed(3)]);
+          await new Promise((r) => setTimeout(r, 60));
+        }
+        return out;
+      });
+      let best = 0;
+      let run = null;
+      for (const [t, o] of samples) {
+        if (o >= 0.99) {
+          run ??= t;
+          best = Math.max(best, t - run);
+        } else run = null;
+      }
+      if (best < 1200) errors.push(`levelup-badge-hold: the level text held at full opacity for ${best} ms`);
+      console.log(`  levelup-badge-hold: full opacity for ${best} ms`);
+    }
+    await home();
+    if (await intoLevelUp({ at: [0, 5, -5] }, 'levelup-badge-hold')) {
+      await p.waitForSelector('[data-testid="level-text"]', { timeout: 9000 }).catch(() => {});
+      await p.waitForFunction(() => Number(getComputedStyle(document.querySelector('[data-testid="level-text"]')).opacity) > 0.99, null, { timeout: 9000 }).catch(() => {});
+      await p.waitForTimeout(500);
+      await shot('levelup-badge-hold');
+    }
+    await home();
+  }
+  if (P('levelup-closing')) {
+    // Mid-slide (about half of its 240 ms): the panel goes down behind the dock's edge.
+    if (await intoLevelUp({ at: [0, 5, -5] }, 'levelup-closing')) {
+      await p.waitForFunction(() => Number(getComputedStyle(document.querySelector('[data-testid="level-text"]') ?? document.body).opacity) > 0.99, null, { timeout: 9000 }).catch(() => {});
+      await p.locator('[data-testid="levelup-close"]').click({ timeout: 3000 }).catch(() => errors.push('levelup-closing: no tap layer'));
+      // Freeze the slide about halfway down for the picture (a screenshot takes longer than the
+      // slide's 240 ms): everything paused the moment it starts, the panel's slide set to 45 ms in.
+      await p.evaluate(async () => {
+        const t = performance.now();
+        let a = null;
+        while (!a && performance.now() - t < 2000) {
+          a = document.querySelector('[data-testid="level-panel"]')?.getAnimations().find((x) => String(x.effect?.getKeyframes?.()?.at(-1)?.transform ?? '').includes('105%'));
+          if (!a) await new Promise((r) => requestAnimationFrame(r));
+        }
+        document.getAnimations().forEach((x) => x.pause());
+        if (a) a.currentTime = 45;
+      });
+      const r = await p.evaluate(() => {
+        const d = [...document.querySelectorAll('[data-dock]')].pop()?.getBoundingClientRect();
+        const c = document.querySelector('[data-testid="level-clip"]')?.getBoundingClientRect();
+        const pn = document.querySelector('[data-testid="level-panel"]')?.getBoundingClientRect();
+        return d && c && pn ? { dock: Math.round(d.top), clip: Math.round(c.bottom), panel: Math.round(pn.bottom) } : null;
+      });
+      if (!r) errors.push('levelup-closing: the panel was already gone 110 ms in');
+      else {
+        if (r.clip > r.dock + 1) errors.push(`levelup-closing: the clip ends at ${r.clip}px, below the dock's top (${r.dock}px)`);
+        if (r.panel <= r.dock) errors.push(`levelup-closing: the panel isn't mid-slide (${JSON.stringify(r)})`);
+      }
+      await shot('levelup-closing');
+      await p.evaluate(() => document.getAnimations().forEach((a) => a.play()));
+    }
+    await home();
+  }
   if (P('path-levelup-closed-tap')) {
     if (await intoLevelUp({ at: [0, 5, -5] }, 'path-levelup-closed-tap')) {
       // 1 s into the walk: a tap on the board closes it; the solved board and the coach card are back.
@@ -614,22 +688,70 @@ async function run([W, H], scheme) {
   // ---- Round 8, Phase 4: board complete ----
   const crest = () => p.evaluate(() => document.querySelector('[data-testid="path-crest"] svg[aria-label]')?.getAttribute('aria-label') ?? null);
   /** Solve into the end of Wood (today's tierup setup) and wait for the board moment to start. */
-  const intoBoardDone = async (name) => {
-    await setPath({ at: [1, 1, -5], boards: [{ start: '2026-10-22', solved: 185, bestStreak: 14 }] });
+  const intoBoardDone = async (name, boards = [{ start: '2026-10-22', solved: 185, bestStreak: 14 }], during) => {
+    await setPath({ at: [1, 1, -5], boards });
     await push({ name: 'puzzle', mode: { kind: 'rated' } });
     await p.waitForTimeout(3500);
     if (!(await solveOpen())) return null;
+    if (during) await during();
     const ok = await p.waitForSelector('[data-testid="board-complete"]', { timeout: 20000 }).then(() => true).catch(() => false);
     if (!ok) errors.push(`${name}: no board-complete moment after the solve`);
     return ok ? Date.now() : null;
   };
+  if (P('board-complete-tally-card')) {
+    // Round 9: from the solve to the takeover the card holds Wood · Level 20 (never Stone's numbers).
+    let bad = [];
+    const t0 = await intoBoardDone('board-complete-tally-card', undefined, async () => {
+      const shotAt = Date.now() + 1500;
+      const got = p.evaluate(async () => {
+        const out = [];
+        const t = performance.now();
+        while (!document.querySelector('[data-testid="board-complete"]') && performance.now() - t < 15000) {
+          out.push([document.querySelector('[data-testid="path-level"]')?.textContent ?? '', document.querySelector('[data-testid="path-tonext"]')?.textContent ?? '']);
+          await new Promise((r) => setTimeout(r, 60));
+        }
+        return out;
+      });
+      await p.waitForTimeout(Math.max(0, shotAt - Date.now()));
+      await shot('board-complete-tally-card');
+      const samples = await got;
+      bad = samples.filter(([l, n]) => !/^Wood/.test(l) || !/^[\d,]+ \/ 190$/.test(n.trim()));
+      console.log(`  board-complete-tally-card: ${samples.length} samples, last ${JSON.stringify(samples.at(-1))}`);
+    });
+    if (t0 && bad.length) errors.push(`board-complete-tally-card: the card showed ${JSON.stringify(bad.slice(0, 3))} during the tally`);
+    await home();
+  }
   if (['board-complete-lookback', 'board-complete-trophy', 'board-complete-climb', 'board-complete-card'].some(P)) {
-    const t0 = await intoBoardDone('board-complete');
+    // From a fresh board record (started today, nothing solved): the tiles read "1 puzzle", "1 day".
+    const t0 = await intoBoardDone('board-complete', [{ start: 'TODAY', solved: 0, bestStreak: 0 }]);
     if (t0) {
+      // The ring opens around the trophy once it has landed (round 9).
+      const ringAt = p.evaluate(async () => {
+        const t = performance.now();
+        while (performance.now() - t < 9000) {
+          const rg = document.querySelector('[data-testid="bc-ring"]');
+          if (rg && Number(getComputedStyle(rg).opacity) > 0.05) {
+            const a = rg.getBoundingClientRect();
+            const b = document.querySelector('[data-testid="bc-trophy"]').getBoundingClientRect();
+            return { ring: [Math.round(a.x + a.width / 2), Math.round(a.y + a.height / 2)], trophy: [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)], op: Number(getComputedStyle(document.querySelector('[data-testid="bc-trophy"]')).opacity) };
+          }
+          await new Promise((r) => setTimeout(r, 30));
+        }
+        return null;
+      });
       // The header holds the old board, its bar full, until the pawn lands on the new one.
       const held = await crest();
       if (!/^Wood level 20$/.test(held ?? '')) errors.push(`board-complete: the header crest reads ${held} during the moment`);
       await shotsAt(t0, [[2100, 'board-complete-lookback'], [4500, 'board-complete-trophy']]);
+      const tiles = await p.evaluate(() => [...document.querySelectorAll('[data-testid="bc-stats"] .bc-tile')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+      if (tiles[1] !== '1 puzzle' || tiles[2] !== '1 day') errors.push(`board-complete-trophy: the tiles read ${JSON.stringify(tiles)}`);
+      const rg = await ringAt;
+      if (!rg) errors.push('board-complete: the ring never opened');
+      else {
+        const [x, y, w, h] = rg.trophy;
+        const inside = rg.ring[0] > x && rg.ring[0] < x + w && rg.ring[1] > y && rg.ring[1] < y + h;
+        if (!inside || rg.op < 0.95) errors.push(`board-complete: the ring opened at ${rg.ring} with the trophy at ${rg.trophy} (opacity ${rg.op})`);
+      }
       const midCrest = await crest();
       if (!/^Wood level 20$/.test(midCrest ?? '')) errors.push(`board-complete: the header crest reads ${midCrest} before the landing`);
       await shotsAt(t0, [[6900, 'board-complete-climb']]);

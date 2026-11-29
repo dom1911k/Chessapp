@@ -1,0 +1,74 @@
+import 'fake-indexeddb/auto';
+import { afterEach, describe, expect, it } from 'vitest';
+
+describe('round 9 · phase 0', () => {
+  afterEach(async () => {
+    const { boardHold } = await import('../lib/puzzles/pathUi');
+    const { setSpeedOverride } = await import('../lib/motion');
+    boardHold.on = false;
+    boardHold.cap = Infinity;
+    setSpeedOverride(null);
+  });
+
+  it('0.2 · during a crossing tally the header and card never pass the old board’s last point', async () => {
+    // A fast clock for the tally's tweens (node has no animation frames).
+    (globalThis as { requestAnimationFrame?: (f: (t: number) => void) => number }).requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 1) as unknown as number;
+    const { setSpeedOverride } = await import('../lib/motion');
+    setSpeedOverride(0.01);
+    const P = await import('../lib/puzzles/path');
+    const { boardHold, pathEls, usePathUi } = await import('../lib/puzzles/pathUi');
+    const { fillTo, barAt } = await import('../lib/puzzles/tally');
+    const end = P.pointsAtLevel(1, 1); // Stone's first point
+    const cap = end - 1;
+    const tonext = { textContent: '' } as HTMLElement;
+    const fill = { style: {} } as HTMLElement;
+    pathEls.tonext = tonext;
+    pathEls.fill = fill;
+    pathEls.total = null;
+    const seen: number[] = [];
+    const texts: string[] = [];
+    const unsub = usePathUi.subscribe((s) => seen.push(s.points));
+    usePathUi.getState().set({ points: cap - 20 });
+    boardHold.on = true;
+    boardHold.cap = cap;
+    const tk = { skip: false };
+    // Three chips: the first crosses the board's end, the next two land after it.
+    const watch = setInterval(() => texts.push(tonext.textContent ?? ''), 1);
+    await fillTo(cap - 20, end + 14, tk);
+    await fillTo(end + 14, end + 19, tk);
+    await fillTo(end + 19, end + 20, tk);
+    // The moments path sets the store directly.
+    usePathUi.getState().set({ points: end + 20 });
+    barAt(end + 20);
+    clearInterval(watch);
+    texts.push(tonext.textContent ?? '');
+    unsub();
+    const woodCost = P.levelAt(cap).cost;
+    expect(Math.max(...seen)).toBeLessThanOrEqual(cap);
+    expect(seen.every((p) => P.levelAt(p).board === 0)).toBe(true);
+    // The counter reads the old board's last level (never Stone's "14 / 410").
+    const stoneCost = P.levelAt(end).cost;
+    expect(texts.filter((t) => t.endsWith(`/ ${stoneCost.toLocaleString('en-US')}`) && stoneCost !== woodCost)).toEqual([]);
+    expect(tonext.textContent).toBe(`${woodCost.toLocaleString('en-US')} / ${woodCost.toLocaleString('en-US')}`);
+    expect(fill.style.width).toBe('100%');
+    // The landing lets go: the real points show.
+    boardHold.on = false;
+    usePathUi.getState().set({ points: end + 20 });
+    expect(usePathUi.getState().points).toBe(end + 20);
+  });
+
+  it('0.3 · stat labels follow the number', async () => {
+    const { noun, plural } = await import('../lib/plural');
+    expect([noun(1, 'puzzle'), noun(2, 'puzzle'), noun(0, 'day'), noun(1, 'day')]).toEqual(['puzzle', 'puzzles', 'days', 'day']);
+    expect(plural(1, 'day')).toBe('1 day');
+  });
+
+  it('0.4 · a spring knows when it has landed', async () => {
+    const { BOUNCE, SOFT } = await import('../lib/motion');
+    // The trophy's bounce has settled well before it ends, and before beat 3 (1.8 s).
+    const rise = (BOUNCE.d + 200) * (BOUNCE.settle ?? 1);
+    expect(rise).toBeGreaterThan(400);
+    expect(rise).toBeLessThan(1000);
+    expect(SOFT.settle).toBeLessThan(1);
+  });
+});

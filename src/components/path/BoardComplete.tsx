@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BOUNCE, POP, SOFT, animate, buzz, eios, sleep, token, tween, type Token } from '../../lib/motion';
 import { confettiRain, emit } from '../../lib/fx';
 import { sfx } from '../../lib/sfx';
+import { noun } from '../../lib/plural';
 import { playStep } from '../../lib/sound';
 import { boardName, boardStats, levelAt, type BoardRecord } from '../../lib/puzzles/path';
 import { buildScene, cellPoint, pathTag, setTile, walkTiles, type Scene, type WPos } from '../../lib/puzzles/walk';
@@ -48,10 +49,11 @@ export interface BoardCompleteProps {
 /** The four numbers under the title: levels, puzzles, days, best streak. */
 function Stats({ record, run, instant = false }: { record?: BoardRecord; run: boolean; instant?: boolean }) {
   const st = boardStats(record);
+  const n = (v: number | null, one: string) => noun(v ?? 2, one);
   const tiles: [string, number | null][] = [
     ['levels', 20],
-    ['puzzles', st?.puzzles ?? null],
-    ['days', st?.days ?? null],
+    [n(st?.puzzles ?? null, 'puzzle'), st?.puzzles ?? null],
+    [n(st?.days ?? null, 'day'), st?.days ?? null],
     ['best streak', st?.bestStreak ?? null],
   ];
   return (
@@ -200,13 +202,21 @@ export function BoardComplete({ from, to, record, still = false, onLanded, onDon
       // The prize is anchored at its plinth (134/160 of the way down): rise from beside level 20.
       const at = (x: number, y: number, k: number) => `translate(${(x - TROPHY / 2).toFixed(1)}px,${(y - hTrophy * (134 / 160)).toFixed(1)}px) scale(${k.toFixed(3)})`;
       const pz = prize.current;
+      const rise = { ...BOUNCE, d: BOUNCE.d + 200 };
       if (pz) {
         pz.style.transformOrigin = `${TROPHY / 2}px ${hTrophy * (134 / 160)}px`;
-        void animate(pz, [{ transform: at(start.x, start.y, k0), opacity: 0, filter: 'brightness(3)' }, { transform: at(cx, cy, 1), opacity: 1, filter: 'brightness(1)' }], { ...BOUNCE, d: BOUNCE.d + 200, fill: 'forwards' });
+        void animate(pz, [{ transform: at(start.x, start.y, k0), opacity: 0, filter: 'brightness(3)' }, { transform: at(cx, cy, 1), opacity: 1, filter: 'brightness(1)' }], { ...rise, fill: 'forwards' });
       }
       void animate(rays.current, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { d: 800, e: 'ease-out', delay: 200 });
       void animate(glow.current, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0.6, transform: 'scale(1)' }], { d: 800, e: 'ease-out', delay: 200 });
-      void animate(ring.current, [{ transform: 'scale(.5)', opacity: 0.9 }, { transform: 'scale(2.4)', opacity: 0 }], { d: 700, e: 'cubic-bezier(.2,.8,.3,1)', delay: 380 });
+      // The ring opens once the trophy has landed from its rise (its bounce settled), around it.
+      void sleep(rise.d * (rise.settle ?? 1), tk).then(() => {
+        const rg = ring.current;
+        if (tk.skip || !rg) return;
+        rg.style.left = `${cx}px`;
+        rg.style.top = `${(cy - hTrophy * (134 / 160 - 0.42)).toFixed(1)}px`;
+        void animate(rg, [{ transform: 'scale(.5)', opacity: 0.9 }, { transform: 'scale(2.4)', opacity: 0 }], { d: 700, e: 'cubic-bezier(.2,.8,.3,1)' });
+      });
       setTimeout(() => {
         if (tk.skip) return;
         emit({ x: cx, y: cy - hTrophy * 0.35, n: 40, shape: 'confetti', colors: CHIPS_T[t0], speed: [80, 230], angle: -90, spread: 360, gravity: 50, drag: 0.96, life: [1.2, 2.2], size: [1.8, 3.6] });
@@ -293,7 +303,7 @@ export function BoardComplete({ from, to, record, still = false, onLanded, onDon
       </div>
       <div ref={rays} className="pointer-events-none absolute left-1/2 top-[64%] h-[420px] w-[420px] -translate-x-1/2 -translate-y-[58%] rounded-full opacity-0" style={{ background: 'repeating-conic-gradient(rgba(255,236,190,.22) 0 8deg,transparent 8deg 20deg)', WebkitMask: 'radial-gradient(circle,#000 18%,transparent 66%)', mask: 'radial-gradient(circle,#000 18%,transparent 66%)', animation: 'ppspin 24s linear infinite' }} />
       <div ref={glow} className="pointer-events-none absolute left-1/2 top-[64%] h-[260px] w-[260px] -translate-x-1/2 -translate-y-[62%] rounded-full opacity-0" style={{ background: 'radial-gradient(circle,rgba(255,226,140,.7),rgba(255,226,140,0) 65%)' }} />
-      <div ref={ring} className="pointer-events-none absolute left-1/2 top-[64%] -ml-[60px] -mt-[110px] h-[120px] w-[120px] rounded-full border-[3px] border-white/90 opacity-0" />
+      <div ref={ring} className="pointer-events-none absolute top-[64%] left-1/2 -mt-[60px] -ml-[60px] h-[120px] w-[120px] rounded-full border-[3px] border-white/90 opacity-0" data-testid="bc-ring" />
       <div ref={prize} className="pointer-events-none absolute top-0 left-0 opacity-0" data-testid="bc-trophy">
         <BoardTrophy board={oldBoard} size={TROPHY} />
       </div>

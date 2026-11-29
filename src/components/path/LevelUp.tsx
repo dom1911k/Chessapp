@@ -117,9 +117,12 @@ export function LevelUpPanel({ from, to, board, instant, closing, onClose, onClo
         emit({ x, y, n: 34, shape: 'confetti', colors: CHIPS_T[a.i], speed: [70, 200], angle: -90, spread: 360, gravity: 40, drag: 0.96, life: [1.2, 2.2], size: [1.6, 3.2] });
         emit({ x, y, n: 22, shape: 'glow', colors: ['#ffffff', '#fff4d6'], speed: [40, 160], gravity: 20, drag: 0.96, life: [0.9, 1.6], size: [1.2, 2.4] });
       }
-      void animate(text.current, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { ...SOFT, delay: 140 });
+      const textIn = animate(text.current, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { ...SOFT, delay: 140 });
       sfx('levelUp');
       buzz(28);
+      // The hold starts once "You Completed Level N!" has fully landed (round 9), so the badge and
+      // its line get their full moment before the panel closes.
+      await textIn;
     };
     const seen = () => void markPathSeen(levelAt(to).start);
     void (async () => {
@@ -177,12 +180,14 @@ export function LevelUpPanel({ from, to, board, instant, closing, onClose, onClo
         <div ref={badge} className="absolute top-[46%] left-1/2 opacity-0" style={{ transform: 'translate(-50%,-50%)' }}>
           <PathBadge tier={a.i} level={done} size={86} tilt={-14} />
         </div>
-        <div ref={text} className="absolute inset-x-0 top-[calc(46%+52px)] text-center text-[15px] font-extrabold text-white opacity-0 [text-shadow:0_2px_8px_rgba(0,0,0,.6)]">
+        <div ref={text} className="absolute inset-x-0 top-[calc(46%+52px)] text-center text-[15px] font-extrabold text-white opacity-0 [text-shadow:0_2px_8px_rgba(0,0,0,.6)]" data-testid="level-text">
           You Completed Level {done}!
         </div>
       </div>
-      {/* The path panel under the board */}
-      <div ref={host} className="fixed inset-x-0 z-[55] overflow-hidden" style={{ top: geo.top, bottom, background: ISO.TH[a.i].g[0] }} onClick={onClose} data-testid="level-panel">
+      {/* The path panel under the board, in a clip that ends at the dock's top: closing, it slides
+          down behind the dock's edge rather than over Again and Analyse. */}
+      <div className="pointer-events-none fixed inset-x-0 z-[55] overflow-hidden" style={{ top: geo.top, bottom }} data-testid="level-clip">
+      <div ref={host} className="pointer-events-auto absolute inset-0 overflow-hidden" style={{ background: ISO.TH[a.i].g[0] }} onClick={onClose} data-testid="level-panel">
         <div className="isoIn absolute inset-x-0 top-0 will-change-transform" />
         <div className="wlight" />
         {onOpenPath && (
@@ -200,6 +205,7 @@ export function LevelUpPanel({ from, to, board, instant, closing, onClose, onClo
             </span>
           </button>
         )}
+      </div>
       </div>
     </>
   );
