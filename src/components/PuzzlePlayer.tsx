@@ -410,10 +410,12 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
       )}
       {!fast && (
         <Dock sticky>
-          {state === 'solving' && (
+          {/* While the opponent's first move plays, Hint and Solution are already there (disabled),
+              so the dock never goes blank between puzzles (round 9). */}
+          {(state === 'solving' || state === 'intro') && (
             <>
-              <DockButton label={hintLabel} icon={<Lightbulb size={22} />} primary disabled={hints >= steps.length} onClick={askHint} />
-              <DockMain quiet onClick={showSolution}><Eye size={17} /> Solution</DockMain>
+              <DockButton label={hintLabel} icon={<Lightbulb size={22} />} primary disabled={state === 'intro' || hints >= steps.length} onClick={askHint} />
+              <DockMain quiet disabled={state === 'intro'} onClick={showSolution}><Eye size={17} /> Solution</DockMain>
             </>
           )}
           {state === 'checking' && <DockMain disabled onClick={() => {}}>…</DockMain>}
@@ -459,5 +461,17 @@ function WhyLine({ text, open, onToggle }: { text: string; open: boolean; onTogg
     </button>
   ) : (
     body
+  );
+}
+
+/** The puzzle dock while the next puzzle loads: Hint and Solution, disabled, so it never goes blank. */
+export function PuzzleDockWaiting() {
+  return (
+    <Dock sticky>
+      <DockButton label="Hint" icon={<Lightbulb size={22} />} primary disabled onClick={() => {}} />
+      <DockMain quiet disabled onClick={() => {}}>
+        <Eye size={17} /> Solution
+      </DockMain>
+    </Dock>
   );
 }

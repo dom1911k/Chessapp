@@ -18,7 +18,7 @@ import { usePlay } from '../../lib/store/play';
 import { CoachBubble, Portrait } from '../../components/Coach';
 import { OPPONENTS, opponentById, portraitColors } from '../../lib/people';
 import { getOpponentRecords, type OpponentRecord } from '../../lib/people/record';
-import { Dialog, IconButton, Segmented } from '../../components/ui';
+import { Dialog, IconButton, PaneSwap, Segmented } from '../../components/ui';
 import { badgeCount, challengeOpen } from '../../lib/people/record';
 import { CHALLENGE_BADGES } from '../../lib/people/rivalry';
 import { challengeFor } from '../../lib/people/challenges';
@@ -39,6 +39,8 @@ import { COLOUR_NEWS_KEY, colourChip, getLastColour, nextColour } from '../../li
 import type { Color } from '../../lib/chess/pos';
 
 const sparringTagline = (s: SparringState | null) => (s && s.games ? `Keeps you near 50% · ${s.w}W ${s.d}D ${s.l}L` : 'Its rating follows yours, game by game');
+
+const PLAY_SIDES = ['quick', 'characters'] as const;
 
 export function SetupView() {
   const settings = useSettings();
@@ -111,6 +113,8 @@ export function SetupView() {
           <div className="px-3 pt-3">
             <Segmented value={settings.playSide} onChange={(v) => settings.set({ playSide: v })} options={[{ value: 'quick', label: 'Quick match' }, { value: 'characters', label: 'Characters' }]} />
           </div>
+          {/* Switching sides: the card eases to the new side's height as it fades in (round 9). */}
+          <PaneSwap k={settings.playSide} order={PLAY_SIDES} height className="space-y-3">
           {quick ? (
             <QuickSide running={!!running} onPlay={() => void startQuick()} />
           ) : (
@@ -155,6 +159,7 @@ export function SetupView() {
           </div>
           </>
           )}
+          </PaneSwap>
         </div>
         {!quick && opp && chOpen && !rec?.challengeDone && <ChallengeCard opponentId={opp.id} badges={badgeCount(rec)} open done={false} />}
         <PlayCoachCard running={!!running} onPlay={() => void startCoach()} onOptions={() => setSheet('coach')} />

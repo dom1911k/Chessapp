@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PuzzlePlayer, type PuzzleResult } from '../components/PuzzlePlayer';
+import { PuzzleDockWaiting, PuzzlePlayer, type PuzzleResult } from '../components/PuzzlePlayer';
 import { Header, Spinner } from '../components/ui';
 import type { PuzzleMode } from '../lib/nav';
 import { recordAttempt, type AttemptOutcome } from '../lib/puzzles/record';
@@ -182,8 +182,12 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
           empty && <p className="p-6 text-center text-stone-500">You've done every puzzle in this set. Amazing!</p>
         )}
         {!spec && !empty && (
-          <div className="flex justify-center p-10">
-            <Spinner />
+          // Loading the next puzzle: the dock stays, its buttons waiting (round 9).
+          <div className="flex min-h-full flex-col">
+            <div className="flex justify-center p-10">
+              <Spinner />
+            </div>
+            <PuzzleDockWaiting />
           </div>
         )}
         {spec && (

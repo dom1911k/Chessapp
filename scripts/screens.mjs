@@ -1205,8 +1205,9 @@ async function run([W, H], scheme) {
   // A lost game with two key mistakes of yours (you as Black): 4…g6? allows Nxe5, then 5…Bxd1??
   // walks into Legal's mate. Both have a known better move, so "Fix 2 moments" has work to do.
   let legalId = null;
-  const seedLegal = async () => {
-    legalId ??= await inPage(async () => {
+  /** A new Legal's-mate record each call (round 9's reveal needs one not yet revealed). */
+  const newLegal = () =>
+    inPage(async () => {
       const find = (x) => performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x) && !y.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x));
       const { db } = await import(find('/src/lib/db.ts'));
       const { tryMove, START_FEN } = await import(find('/src/lib/chess/game.ts'));
@@ -1222,6 +1223,8 @@ async function run([W, H], scheme) {
       });
       return db.games.add({ userColor: 'b', elo: 400, opponentId: 'tom', startFen: START_FEN, startedAt: Date.now() - 600000, endedAt: Date.now(), plies, takebacks: 0, hintsUsed: 0, told: [], result: '1-0', reason: 'checkmate', userResult: 'loss', summary: { accuracy: 60, counts: { best: 4, good: 0, inaccuracy: 0, mistake: 1, blunder: 1 }, biggestMistakePly: 9 } });
     });
+  const seedLegal = async () => {
+    legalId ??= await newLegal();
     return legalId;
   };
   if (R('home-upnext')) {
@@ -2467,6 +2470,99 @@ async function run([W, H], scheme) {
     await shot('settings');
     await home();
   }
+  // ---- Round 9 QA (opt-in: --only=round9, or any of these names) ----
+  const N = (k) => !!ONLY && (ONLY.includes(k) || ONLY.includes('round9'));
+  /** Effective opacity (the element's and its ancestors') and whether it's on screen. */
+  const seen = (sel) =>
+    p.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return null;
+      let o = 1;
+      for (let e = el; e && e !== document.documentElement; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+      const r = el.getBoundingClientRect();
+      return { o: +o.toFixed(2), on: r.width > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight };
+    }, sel);
+  /** Freeze every running animation at `ms` in (for a mid-transition picture); `go` resumes them. */
+  const freezeAt = (ms) => p.evaluate((ms) => document.getAnimations().forEach((a) => (a.pause(), (a.currentTime = ms))), ms);
+  const go = () => p.evaluate(() => document.getAnimations().forEach((a) => a.play()));
+  if (['review-reveal-300', 'review-reveal-800', 'review-reveal-1800'].some(N)) {
+    // A review opening for the first time: Start Review is there at once, the rows are ghosted (never
+    // an empty box), Sam's line fades in whole, and it has settled by ~1.8 s.
+    await p.evaluate(() => window.__play.getState().leaveGame?.());
+    const id = await newLegal();
+    const t0 = Date.now();
+    await push({ name: 'report', gameId: id });
+    const at = async (ms) => {
+      const w = t0 + ms - Date.now();
+      if (w > 0) await p.waitForTimeout(w);
+    };
+    await at(300);
+    const bar = await seen('[data-testid="start-review"]');
+    const rows = await p.evaluate(() => [...document.querySelectorAll('[data-rv-row]')].map((e) => +Number(getComputedStyle(e).opacity).toFixed(2)));
+    if (!bar || bar.o < 0.99 || !bar.on) errors.push(`review-reveal-300: Start Review is ${JSON.stringify(bar)} at 300 ms`);
+    if (!rows.length || rows.some((o) => o < 0.25)) errors.push(`review-reveal-300: the move rows read ${JSON.stringify(rows)} (empty box)`);
+    await shot('review-reveal-300');
+    await at(800);
+    await shot('review-reveal-800');
+    await at(1800);
+    const v = await seen('[data-testid="verdict"]');
+    const rows2 = await p.evaluate(() => [...document.querySelectorAll('[data-rv-row]')].map((e) => +Number(getComputedStyle(e).opacity).toFixed(2)));
+    if (!v || v.o < 0.99 || rows2.some((o) => o < 0.99)) errors.push(`review-reveal-1800: not settled (verdict ${JSON.stringify(v)}, rows ${JSON.stringify(rows2)})`);
+    await shot('review-reveal-1800');
+    await home();
+    await p.waitForTimeout(600);
+  }
+  if (N('puzzle-setup-dock')) {
+    // After Next puzzle the dock always has its buttons: Again/Analyse/Next, then Hint/Solution
+    // (disabled while the opponent's first move plays), never an empty bar.
+    await setPath({ at: [0, 3, 0] });
+    await push({ name: 'puzzle', mode: { kind: 'rated' } });
+    await p.waitForTimeout(3500);
+    await solveOpen();
+    await p.waitForTimeout(6000);
+    const sample = p.evaluate(async () => {
+      const out = [];
+      const t = performance.now();
+      while (performance.now() - t < 2600) {
+        const d = [...document.querySelectorAll('[data-dock]')].pop();
+        out.push(d ? [...d.querySelectorAll('button')].map((b) => (b.disabled ? '-' : '') + (b.getAttribute('aria-label') || b.textContent.trim())).join('|') : 'NO DOCK');
+        await new Promise((r) => setTimeout(r, 30));
+      }
+      return out;
+    });
+    await p.getByRole('button', { name: 'Next puzzle' }).click();
+    await p.waitForFunction(() => /Watch the move/.test(document.body.innerText), null, { timeout: 4000 }).catch(() => {});
+    await shot('puzzle-setup-dock');
+    const seenDocks = [...new Set(await sample)];
+    if (seenDocks.some((x) => x === '' || x === 'NO DOCK')) errors.push(`puzzle-setup-dock: the dock went blank (${seenDocks.join(' → ')})`);
+    if (!seenDocks.some((x) => /^-Hint\|-.*Solution$/.test(x))) errors.push(`puzzle-setup-dock: no waiting Hint/Solution (${seenDocks.join(' → ')})`);
+    console.log(`  puzzle-setup-dock: ${seenDocks.join(' → ')}`);
+    await home();
+    await p.waitForTimeout(600);
+  }
+  if (N('home-switch-mid')) {
+    // Home's sides: the card eases to the new side's height while it fades in (frozen 45 ms in).
+    await p.evaluate(() => window.__play.getState().leaveGame?.());
+    await p.evaluate(() => window.__settings.getState().set({ playSide: 'characters', opponentId: 'tom' }));
+    await p.evaluate(() => window.__nav.getState().setTab('more'));
+    await p.waitForTimeout(300);
+    await home();
+    await p.waitForTimeout(1200);
+    const h0 = await p.evaluate(() => document.querySelector('[data-testid="play-card"]').getBoundingClientRect().height);
+    await p.locator('[data-testid="play-card"] button[data-value="quick"]').click();
+    await p.waitForFunction(() => (document.querySelector('[data-testid="play-card"] [data-pane]')?.getAnimations({ subtree: true }).length ?? 0) > 0, null, { timeout: 1000 }).catch(() => {});
+    await freezeAt(45);
+    const mid = await p.evaluate(() => document.querySelector('[data-testid="play-card"]').getBoundingClientRect().height);
+    await shot('home-switch-mid');
+    await go();
+    await p.waitForTimeout(500);
+    const h1 = await p.evaluate(() => document.querySelector('[data-testid="play-card"]').getBoundingClientRect().height);
+    if (!(Math.min(h0, h1) + 4 < mid && mid < Math.max(h0, h1) - 4)) errors.push(`home-switch-mid: the card is ${Math.round(mid)}px mid-switch (from ${Math.round(h0)} to ${Math.round(h1)})`);
+    console.log(`  home-switch-mid: ${Math.round(h0)} → ${Math.round(mid)} → ${Math.round(h1)}`);
+    await p.locator('[data-testid="play-card"] button[data-value="characters"]').click();
+    await p.waitForTimeout(600);
+  }
+
   if (want('collection')) {
     await push({ name: 'collection' });
     await p.waitForTimeout(1500);

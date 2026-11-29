@@ -8,7 +8,7 @@ import { lessonById } from '../../lib/lessons/data';
 import { GraduationCap, Swords } from 'lucide-react';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BOUNCE, SOFT, animate, reduced, sleep, token, type Token } from '../../lib/motion';
+import { BOUNCE, SOFT, UI_EASE, animate, reduced, sleep, token, type Token } from '../../lib/motion';
 import { GREENS, centre, emit } from '../../lib/fx';
 import { sfx } from '../../lib/sfx';
 import { countTo } from '../../lib/numbers';
@@ -119,26 +119,33 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
 
   // ---------- The reveal (first open of this game's review) ----------
   // Games played in the app are analysed during play, so the summary is ready at once: no fake wait.
+  // Round 9: everything is laid out from the first frame and the beats overlap, settled by ~1.8 s.
+  // Start Review is there from the start (pressing it finishes the reveal and goes); the accuracies
+  // count up after a short shimmer, Sam's line fades in whole, and the move rows (ghosted at 30%)
+  // tick to full alongside it. A tap anywhere skips to the end.
   const rvKey = revealedKey(g);
   const [reveal] = useState(() => !pending(g) && !reduced() && !wasRevealed(rvKey));
   const [rvDone, setRvDone] = useState(!reveal);
-  const [typed, setTyped] = useState<number | null>(reveal ? 0 : null);
   const accMe = useRef<HTMLSpanElement>(null);
   const accThem = useRef<HTMLSpanElement>(null);
   const verdictBox = useRef<HTMLDivElement>(null);
   const movesBox = useRef<HTMLDivElement>(null);
-  const startBar = useRef<HTMLDivElement>(null);
   const rvTk = useRef<Token>(token());
-  const finishReveal = () => {
+  /** Skip to the end: the numbers land, the verdict and the rows show (their animations cut). */
+  const finishReveal = (cut = true) => {
     rvTk.current.skip = true;
     for (const [el, v] of [[accMe.current, r.me], [accThem.current, r.them]] as const) {
       if (!el) continue;
       el.classList.remove('skel');
       el.textContent = accShown(v);
     }
-    [verdictBox.current, movesBox.current, startBar.current].forEach((el) => el?.getAnimations({ subtree: true }).forEach((a) => a.cancel()));
-    setTyped(null);
+    if (cut) [verdictBox.current, movesBox.current].forEach((el) => el?.getAnimations({ subtree: true }).forEach((a) => a.cancel()));
     setRvDone(true);
+  };
+  /** Start Review or Fix during the reveal: finish it, then go. */
+  const go = (f: () => void) => () => {
+    if (!rvDone) finishReveal();
+    f();
   };
   useLayoutEffect(() => {
     if (!reveal) return;
@@ -153,13 +160,14 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
     markRevealed(rvKey);
     const tk = token();
     rvTk.current = tk;
-    void (async () => {
-      // 1 · A shimmer, then both accuracies count up from 0 and land with a chord.
-      await sleep(250, tk);
+    const t0 = performance.now();
+    // 1 · A 150 ms shimmer, then both accuracies count up (800 ms) and land with a chord.
+    const accs = (async () => {
+      await sleep(150, tk);
       if (tk.skip) return;
       accMe.current?.classList.remove('skel');
       accThem.current?.classList.remove('skel');
-      await Promise.all([r.me.moves ? countTo(accMe.current, 0, r.me.accuracy, 950, 1, tk) : null, r.them.moves ? countTo(accThem.current, 0, r.them.accuracy, 950, 1, tk) : null]);
+      await Promise.all([r.me.moves ? countTo(accMe.current, 0, r.me.accuracy, 800, 1, tk) : null, r.them.moves ? countTo(accThem.current, 0, r.them.accuracy, 800, 1, tk) : null]);
       if (tk.skip) return;
       sfx('accLand');
       void animate(accMe.current, [{ transform: 'scale(1.12)' }, { transform: 'none' }], BOUNCE);
@@ -168,43 +176,44 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
         const c = centre(accMe.current);
         emit({ x: c.x, y: c.y, n: 10, shape: 'star', colors: GREENS.concat(['#ffffff']), speed: [50, 150], life: [0.35, 0.6], size: [2, 4] });
       }
-      // 2 · Sam's verdict rises in and types at 60 characters a second.
-      void animate(verdictBox.current, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], SOFT);
-      for (let i = 1; i <= verdict.length && !tk.skip; i++) {
-        setTyped(i);
-        await sleep(1000 / 60, tk);
-      }
-      if (tk.skip) return;
-      setTyped(null);
-      // 3 · The move-count rows tick in from the left; the Brilliant row gets its moment.
+    })();
+    // 2 · At 500 ms Sam's verdict fades in whole.
+    const said = (async () => {
+      await sleep(500, tk);
+      if (!tk.skip) await animate(verdictBox.current, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], SOFT);
+    })();
+    // 3 · From 700 ms the ghosted move rows tick to full, 60 ms apart; the Brilliant row gets its moment.
+    const ticks = (async () => {
+      await sleep(700, tk);
       const rowsEls = [...(movesBox.current?.querySelectorAll<HTMLElement>('[data-rv-row]') ?? [])];
       let k = 0;
       for (const row of rowsEls) {
         if (tk.skip) return;
-        void animate(row, [{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], SOFT);
-        void animate(row.querySelector('.rv-ic'), [{ transform: 'scale(0)' }, { transform: 'scale(1.3)', offset: 0.6 }, { transform: 'none' }], { d: 340, delay: 60, e: 'ease-out' });
+        void animate(row, [{ opacity: 0.3 }, { opacity: 1 }], { d: 220, e: UI_EASE });
+        void animate(row.querySelector('.rv-ic'), [{ transform: 'none' }, { transform: 'scale(1.3)', offset: 0.5 }, { transform: 'none' }], { d: 300, e: 'ease-out' });
         const brilliant = row.dataset.rvRow === 'brilliant' && Number(row.dataset.n) > 0;
         if (brilliant) {
           setTimeout(() => {
             if (tk.skip) return;
             sfx('clsBrilliant');
-            void animate(row, [{ backgroundColor: 'rgba(27,172,166,0)' }, { backgroundColor: 'rgba(27,172,166,.18)', offset: 0.3 }, { backgroundColor: 'rgba(27,172,166,.08)' }], { d: 1200, fill: 'forwards' });
-            void animate(row.querySelector('.rv-shine'), [{ transform: 'translateX(0) skewX(-20deg)', opacity: 1 }, { transform: 'translateX(700%) skewX(-20deg)', opacity: 1 }], { d: 900, e: 'ease-in-out' });
+            void animate(row, [{ backgroundColor: 'rgba(27,172,166,0)' }, { backgroundColor: 'rgba(27,172,166,.18)', offset: 0.3 }, { backgroundColor: 'rgba(27,172,166,.08)' }], { d: 1000, fill: 'forwards' });
+            void animate(row.querySelector('.rv-shine'), [{ transform: 'translateX(0) skewX(-20deg)', opacity: 1 }, { transform: 'translateX(700%) skewX(-20deg)', opacity: 1 }], { d: 800, e: 'ease-in-out' });
             const ic = row.querySelector('.rv-ic');
             if (ic) {
               const c = centre(ic);
               emit({ x: c.x, y: c.y, n: 12, shape: 'star', colors: ['#7ff0ea', '#1baca6', '#ffffff'], speed: [60, 200], life: [0.4, 0.8], size: [2.5, 5] });
             }
-          }, 120);
+          }, 80);
         } else if (Number(row.dataset.n) > 0) sfx('land', k);
         k++;
-        await sleep(brilliant ? 260 : 110, tk);
+        await sleep(brilliant ? 200 : 60, tk);
       }
-      if (tk.skip) return;
-      // 4 · Start Review rises in last.
-      await animate(startBar.current, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], SOFT);
-      if (!tk.skip) finishReveal();
     })();
+    void Promise.all([accs, said, ticks]).then(async () => {
+      // Settled: what's left (the Brilliant row's glow) finishes on its own.
+      await sleep(Math.max(0, 1800 - (performance.now() - t0)), tk);
+      if (!tk.skip) finishReveal(false);
+    });
     return () => {
       tk.skip = true;
     };
@@ -212,7 +221,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
   return (
     <div className="flex h-full flex-col">
       <Header title="Game Review" back subtitle={`vs ${oppName(g)} · ${shortDate(g.endedAt)}`} />
-      <div className="mx-auto w-full max-w-xl flex-1 space-y-5 overflow-y-auto p-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]" onClick={rvDone ? undefined : finishReveal}>
+      <div className="mx-auto w-full max-w-xl flex-1 space-y-5 overflow-y-auto p-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))]" onClick={rvDone ? undefined : () => finishReveal()}>
         {/* Hero: result, players and accuracy, and Coach Sam's take */}
         <div className="card overflow-hidden !p-0">
           <div className="flex items-center justify-center gap-2 pt-3.5">
@@ -248,7 +257,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
               {pending(g) ? <p>I haven't analysed this chess.com game yet — it's in the queue. You can already step through the moves.</p> : (
                 <>
                   <p className="text-[18px] leading-snug font-bold tracking-[-0.01em]" data-testid="verdict">
-                    {typed === null ? verdict : <>{verdict.slice(0, typed)}<span className="invisible">{verdict.slice(typed)}</span></>}
+                    {verdict}
                   </p>
                   {samOpen ? r.summary.map((t, i) => <p key={i} className="mt-1.5 text-stone-600 dark:text-stone-300">{t}</p>) : null}
                   {r.summary.length > 0 && (
@@ -312,7 +321,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
             <div className="card !px-3 !py-2">
               <div ref={movesBox} className="divide-y divide-stone-100 dark:divide-white/[0.05]">
                 {rows.map((c) => (
-                  <div key={c} data-rv-row={c} data-n={r.me.counts[c] + r.them.counts[c]} className={`relative grid grid-cols-[2.5rem_1fr_2.5rem] items-center overflow-hidden rounded-[6px] py-1.5 text-[14px] ${rvDone ? '' : 'opacity-0'}`}>
+                  <div key={c} data-rv-row={c} data-n={r.me.counts[c] + r.them.counts[c]} className={`relative grid grid-cols-[2.5rem_1fr_2.5rem] items-center overflow-hidden rounded-[6px] py-1.5 text-[14px] ${rvDone ? '' : 'opacity-30'}`}>
                     <span className="rv-shine pointer-events-none absolute inset-y-0 -left-1/4 w-1/6 skew-x-[-20deg] bg-white/40 opacity-0" />
                     <span className={`text-center font-bold tabular-nums ${r.me.counts[c] ? classInk(c).className : 'opacity-25'}`} style={r.me.counts[c] ? classInk(c).style : undefined}>{r.me.counts[c]}</span>
                     <span className="flex items-center justify-center gap-2">
@@ -422,13 +431,13 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
           </div>
         )}
       </div>
-      <div ref={startBar} className={`safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-black/[0.08] bg-white px-4 pt-2.5 pb-2 dark:border-white/[0.06] dark:bg-stone-900 ${rvDone ? '' : 'opacity-0'}`}>
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-black/[0.08] bg-white px-4 pt-2.5 pb-2 dark:border-white/[0.06] dark:bg-stone-900" data-testid="review-startbar">
         <div className="mx-auto flex max-w-xl gap-2">
-          <button className="btn-primary !min-h-14 flex-1 text-[17px] !font-extrabold" onClick={() => onStart(-1)}>
+          <button className="btn-primary !min-h-14 flex-1 text-[17px] !font-extrabold" onClick={go(() => onStart(-1))} data-testid="start-review">
             <Sparkles size={18} /> Start Review
           </button>
           {fix && !pending(g) && (
-            <button className="btn-secondary !min-h-14 text-[14px]" onClick={fix.start} data-testid="fix-moments">
+            <button className="btn-secondary !min-h-14 text-[14px]" onClick={go(fix.start)} data-testid="fix-moments">
               <Target size={16} />{' '}
               {fix.again ? (
                 <>

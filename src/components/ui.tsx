@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { ChevronDown, ChevronLeft } from 'lucide-react';
 import { addBackHandler, useNav } from '../lib/nav';
 import type { Score } from '../lib/chess/evaluation';
-import { SNAP, SOFT, UI_EASE, animate, haptic } from '../lib/motion';
+import { SNAP, SOFT, UI_EASE, animate, haptic, reduced } from '../lib/motion';
 import { GrabHandle, Sheet } from './Sheet';
 
 /** Register an Android back-button handler while `active`. */
@@ -104,6 +104,45 @@ export function Segmented<T extends string>({ value, options, onChange, dense = 
           {o.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Content that a segmented control swaps (round 9): when `k` changes, the new pane fades in with a
+ * 12px slide from the side the selection moved toward (`order` gives the options' order), 180 ms.
+ * With `height`, the box also eases from the old pane's height to the new one's (200 ms, SOFT), so
+ * what's below moves rather than jumps. Reduced motion: a cut.
+ */
+export function PaneSwap({ k, order, height = false, className = '', children }: { k: string; order: readonly string[]; height?: boolean; className?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const prev = useRef(k);
+  // The pane's last laid-out height (an observer keeps it; on a swap it still holds the old pane's).
+  const lastH = useRef<number | null>(null);
+  useEffect(() => {
+    const el = inner.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    lastH.current = el.offsetHeight;
+    const ro = new ResizeObserver(() => (lastH.current = el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    if (prev.current === k) return;
+    const dir = order.indexOf(k) >= order.indexOf(prev.current) ? 1 : -1;
+    prev.current = k;
+    const from = lastH.current;
+    if (reduced() || !inner.current) return;
+    void animate(inner.current, [{ opacity: 0, transform: `translateX(${12 * dir}px)` }, { opacity: 1, transform: 'none' }], { d: 180, e: UI_EASE, fill: 'none' });
+    const to = inner.current.offsetHeight;
+    if (height && box.current && from !== null && Math.abs(from - to) > 1) void animate(box.current, [{ height: `${from}px` }, { height: `${to}px` }], { ...SOFT, d: 200, fill: 'none' });
+  }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div ref={box} className={height ? 'overflow-hidden' : undefined} data-pane={k}>
+      <div ref={inner} className={className}>
+        {children}
+      </div>
     </div>
   );
 }
