@@ -2671,6 +2671,70 @@ async function run([W, H], scheme) {
     await shot('home-characters-line');
   }
 
+  if (N('openings-folded') || N('openings-open')) {
+    // The rules fold into one row: search and the first openings are on the first screen.
+    await push({ name: 'openings' });
+    await p.waitForTimeout(1200);
+    const f = await p.evaluate(() => {
+      const scr = [...document.querySelectorAll('[data-testid="golden-rules"]')].pop();
+      const search = [...document.querySelectorAll('input[placeholder="Search openings…"]')].pop().getBoundingClientRect();
+      const first = scr.parentElement.querySelector('section .card')?.getBoundingClientRect();
+      return { rules: Math.round(scr.getBoundingClientRect().height), search: Math.round(search.top), first: first ? Math.round(first.top) : null, vh: innerHeight, glyph: /▶/.test(scr.parentElement.innerText) };
+    });
+    if (f.rules > 90 || !f.first || f.first > f.vh - 80 || f.glyph) errors.push(`openings-folded: ${JSON.stringify(f)}`);
+    console.log(`  openings-folded: ${JSON.stringify(f)}`);
+    await shot('openings-folded');
+    await p.locator('[data-testid="golden-rules"] button').last().click();
+    await p.waitForTimeout(500);
+    const open = await p.evaluate(() => [...document.querySelectorAll('[data-testid="golden-rules"]')].pop().getBoundingClientRect().height);
+    if (open < 250) errors.push(`openings-open: the rules opened to ${open}px`);
+    await shot('openings-open');
+    // Remembered for the session: still open when you come back.
+    await p.evaluate(() => window.__nav.getState().pop());
+    await p.waitForTimeout(500);
+    await push({ name: 'openings' });
+    await p.waitForTimeout(900);
+    const again = await p.evaluate(() => [...document.querySelectorAll('[data-testid="golden-rules"]')].pop().hasAttribute('data-open'));
+    if (!again) errors.push('openings-open: not remembered for the session');
+    await p.locator('[data-testid="golden-rules"] button').last().click();
+    await p.waitForTimeout(400);
+    await home();
+    await p.waitForTimeout(500);
+  }
+  if (N('achievements-tiles') || N('achievements-sheet')) {
+    await push({ name: 'achievements' });
+    await p.waitForTimeout(1400);
+    const lily = await p.evaluate(() => [...document.querySelectorAll('[data-testid="achievement-tile"]')].map((t) => t.innerText.replace(/\s+/g, ' ').trim()).find((t) => t.startsWith('Beat Lily')));
+    if (lily !== 'Beat Lily Rated 200') errors.push(`achievements-tiles: Lily's tile reads ${JSON.stringify(lily)}`);
+    const tall = await p.evaluate(() => [...document.querySelectorAll('[data-testid="achievement-tile"] span.line-clamp-2')].filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 2 + 1).length);
+    if (tall) errors.push(`achievements-tiles: ${tall} descriptions run past two lines`);
+    await shot('achievements-tiles');
+    await p.locator('[data-testid="achievement-tile"]', { hasText: 'Regular' }).first().click();
+    await p.waitForTimeout(700);
+    const st = await p.locator('[data-testid="achievement-status"]').textContent().catch(() => null);
+    if (!st || !/(so far|Earned|Not earned)/.test(st)) errors.push(`achievements-sheet: the status reads ${st}`);
+    console.log(`  achievements-sheet: ${st}`);
+    await shot('achievements-sheet');
+    await p.locator('[data-testid="achievement-sheet"] button:has-text("Done")').click();
+    await p.waitForTimeout(500);
+    await home();
+    await p.waitForTimeout(500);
+  }
+  if (N('home-quickmatch')) {
+    // "Quick match" once: the faces and the line lead.
+    await p.evaluate(() => window.__play.getState().leaveGame?.());
+    await p.evaluate(() => window.__settings.getState().set({ playSide: 'quick' }));
+    await p.evaluate(() => window.__nav.getState().setTab('more'));
+    await p.waitForTimeout(300);
+    await home();
+    await p.waitForTimeout(1200);
+    const n = await p.evaluate(() => (document.querySelector('[data-testid="play-card"]').innerText.match(/Quick match/g) ?? []).length);
+    if (n !== 1) errors.push(`home-quickmatch: "Quick match" shows ${n} times on the card`);
+    await shot('home-quickmatch');
+    await p.evaluate(() => window.__settings.getState().set({ playSide: 'characters' }));
+    await p.waitForTimeout(500);
+  }
+
   if (want('collection')) {
     await push({ name: 'collection' });
     await p.waitForTimeout(1500);

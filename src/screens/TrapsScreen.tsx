@@ -5,7 +5,7 @@ import { Medallion } from '../components/Glyph';
 import { plural } from '../lib/plural';
 import { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
-import { ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { Header, Segmented } from '../components/ui';
 import { Board } from '../components/Board';
 import { CoachBubble } from '../components/Coach';
@@ -118,10 +118,10 @@ function TrapWalkthrough({ t, onDrill }: { t: Trap; onDrill: () => void }) {
       </div>
       <div className="space-y-3 px-3">
         <div className="grid grid-cols-4 gap-1.5">
-          <button className="btn-secondary !px-0" onClick={() => setN(0)}>⏮</button>
-          <button className="btn-secondary !px-0" disabled={n === 0} onClick={() => setN(n - 1)}>◀</button>
-          <button className="btn-secondary !px-0" disabled={n >= t.line.length} onClick={() => setN(n + 1)}>▶</button>
-          <button className="btn-secondary !px-0" onClick={() => setN(t.line.length)}>⏭</button>
+          <button className="btn-secondary !px-0" aria-label="To the start" onClick={() => setN(0)}><ChevronsLeft size={20} /></button>
+          <button className="btn-secondary !px-0" aria-label="Back" disabled={n === 0} onClick={() => setN(n - 1)}><ChevronLeft size={20} /></button>
+          <button className="btn-secondary !px-0" aria-label="Forward" disabled={n >= t.line.length} onClick={() => setN(n + 1)}><ChevronRight size={20} /></button>
+          <button className="btn-secondary !px-0" aria-label="To the end" onClick={() => setN(t.line.length)}><ChevronsRight size={20} /></button>
         </div>
         <p className="text-center text-xs text-stone-500">
           {n === 0 ? 'Start position' : formatLine(START_FEN, t.line.slice(0, n)).split(' ').slice(-2).join(' ')}

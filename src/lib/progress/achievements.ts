@@ -53,8 +53,21 @@ export interface Achievement {
   description: string;
   /** Opponent portrait to show instead of an icon. */
   portrait?: string;
+  /** The tile's one short line when the description would only repeat the title ("Rated 200"). */
+  short?: string;
   check: (s: Stats) => boolean;
   progress?: (s: Stats) => [number, number];
+}
+
+/**
+ * The detail sheet's last line (round 9): when it was earned, or what's left — "3 of 25 so far ·
+ * 22 to go" for a count, "Not earned yet" otherwise.
+ */
+export function achievementStatus(a: Pick<Achievement, 'progress'>, earnedAt: number | undefined, s: Stats | null): string {
+  if (earnedAt) return `Earned ${new Date(earnedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  const p = s && a.progress ? a.progress(s) : null;
+  if (p && p[1] > 1) return `${p[0]} of ${p[1]} so far · ${p[1] - p[0]} to go`;
+  return 'Not earned yet';
 }
 
 const count = (n: number, of: (s: Stats) => number) => ({ check: (s: Stats) => of(s) >= n, progress: (s: Stats) => [Math.min(of(s), n), n] as [number, number] });
@@ -72,6 +85,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     portrait: o.id,
     title: `Beat ${o.name}`,
     description: `Win a game against ${o.name} (${o.elo}).`,
+    short: `Rated ${o.elo}`,
     check: (s: Stats) => s.beaten.has(o.id),
   })),
   // Ids kept from before badges and the Journey replaced stars and levels: earned ones stay earned.

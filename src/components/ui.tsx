@@ -250,6 +250,31 @@ export function PaneSwap({ k, order, height = false, className = '', children }:
   );
 }
 
+/**
+ * A section that folds open in place (round 9): its height eases from closed to its content's height
+ * and back (240 ms, SOFT); closed, it's out of the tab order. Reduced motion: it opens at once.
+ */
+export function Collapse({ open, children, className = '' }: { open: boolean; children: ReactNode; className?: string }) {
+  const el = useRef<HTMLDivElement>(null);
+  const was = useRef(open);
+  // React sets the closed height once; after that the effect owns it (so the start is measurable).
+  const [init] = useState(() => (open ? undefined : 0));
+  useLayoutEffect(() => {
+    const e = el.current;
+    if (!e || was.current === open) return;
+    was.current = open;
+    const from = e.offsetHeight;
+    e.style.height = open ? '' : '0px';
+    const to = open ? e.offsetHeight : 0;
+    if (!reduced()) void animate(e, [{ height: `${from}px` }, { height: `${to}px` }], { ...SOFT, d: 240, fill: 'none' });
+  }, [open]);
+  return (
+    <div ref={el} className={`overflow-hidden ${className}`} style={{ height: init }} inert={!open} aria-hidden={!open}>
+      {children}
+    </div>
+  );
+}
+
 export function Spinner({ className = '' }: { className?: string }) {
   return <span className={`inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent ${className}`} />;
 }

@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { useState } from 'react';
+import { Play } from 'lucide-react';
 import { useNav } from '../lib/nav';
 import { useSettings } from '../lib/settings';
 import { usePlay } from '../lib/store/play';
@@ -7,7 +8,7 @@ import { opponentById } from '../lib/people';
 import { Dialog } from './ui';
 
 /** Button that turns any position into a game against the bot. */
-export function PlayFromHere({ fen, color, label = '▶ Play from here' }: { fen: string; color?: 'w' | 'b'; label?: string }) {
+export function PlayFromHere({ fen, color, label = 'Play from here' }: { fen: string; color?: 'w' | 'b'; label?: string }) {
   const [ask, setAsk] = useState(false);
   const setTab = useNav((s) => s.setTab);
   const elo = useSettings((s) => s.botElo);
@@ -27,7 +28,7 @@ export function PlayFromHere({ fen, color, label = '▶ Play from here' }: { fen
   return (
     <>
       <button className="btn-secondary" onClick={() => (busy ? setAsk(true) : void start())}>
-        {label}
+        <Play size={14} className="fill-current" /> {label}
       </button>
       <Dialog open={ask} onClose={() => setAsk(false)} title="Start a new game?">
         <p className="text-sm">Your current game will end{g && g.plies.filter((p) => p.isUser).length >= 3 ? ' (it counts as resigned)' : ''}.</p>

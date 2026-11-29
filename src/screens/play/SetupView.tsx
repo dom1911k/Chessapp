@@ -281,8 +281,8 @@ function QuickSide({ running, onPlay }: { running: boolean; onPlay: () => void }
             </span>
           ))}
         </span>
-        <div className="mt-2 text-[22px] leading-tight font-extrabold tracking-[-0.015em]">Quick match</div>
-        <div className="mt-0.5 text-sm text-stone-600 dark:text-stone-400" data-testid="quick-line">
+        {/* (No second "Quick match" under the tab that already says it: the faces and this line lead.) */}
+        <div className="mt-2 text-sm text-stone-600 dark:text-stone-400" data-testid="quick-line">
           A new opponent near <b className="text-stone-800 tabular-nums dark:text-stone-100">{rating}</b> every game
         </div>
       </div>

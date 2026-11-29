@@ -15,7 +15,7 @@ import { FeedbackCard } from '../components/FeedbackCard';
 import { applyReminder, remindersSupported } from '../lib/reminders';
 import { playSound, previewPack, SOUND_PACKS } from '../lib/sound';
 import { useEffect, useState } from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Play } from 'lucide-react';
 
 export function SettingsScreen() {
   const s = useSettings();
@@ -97,7 +97,7 @@ export function SettingsScreen() {
                     <span className="block text-sm font-semibold">{pack.label}{s.soundPack === id ? <Check size={14} strokeWidth={3} className="ml-1 inline -translate-y-px text-brand-700" /> : null}</span>
                     <span className="block text-xs text-stone-500">{pack.description}</span>
                   </button>
-                  <button className="btn-secondary !px-3 !py-1.5" aria-label={`Preview ${pack.label}`} onClick={() => previewPack(id)}>▶</button>
+                  <button className="btn-secondary !px-3 !py-1.5" aria-label={`Preview ${pack.label}`} onClick={() => previewPack(id)}><Play size={14} className="fill-current" /></button>
                 </div>
               ))}
               </Arrive>

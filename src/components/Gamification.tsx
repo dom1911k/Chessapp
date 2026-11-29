@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useTween } from './Reward';
 import { kvSet } from '../lib/db';
 import { useNav } from '../lib/nav';
-import { ACHIEVEMENTS, gatherStats, unlockedAchievements, type Stats } from '../lib/progress/achievements';
+import { ACHIEVEMENTS, achievementStatus, gatherStats, unlockedAchievements, type Achievement, type Stats } from '../lib/progress/achievements';
 import { GOAL_KEY, weeklyGoal } from '../lib/progress/weekly';
 import { useCelebrate } from '../lib/celebrate';
 import { Portrait } from './Coach';
-import { Header } from './ui';
+import { Dialog, Header } from './ui';
 import { Check, ChevronRight, TrendingDown } from 'lucide-react';
 import { nextWeek, weekStart } from '../lib/dates';
 import { markLastWeekSeen, showLastWeek, signed, weekStats, type WeekStats } from '../lib/weekly';
@@ -96,10 +96,19 @@ export function AchievementsPreview() {
 export function AchievementsScreen() {
   const [have, setHave] = useState<Record<string, number>>({});
   const [stats, setStats] = useState<Stats | null>(null);
+  const [open, setOpen] = useState<Achievement | null>(null);
+  // The sheet keeps showing the last one while it slides away.
+  const last = useRef<Achievement | null>(null);
+  if (open) last.current = open;
+  const sel = open ?? last.current;
   useEffect(() => {
     void unlockedAchievements().then(setHave);
     void gatherStats().then(setStats);
   }, []);
+  const medal = (a: Achievement, got: boolean, size: number) => (
+    // Locked: the medal is dimmed, the words stay readable.
+    <span className={got ? '' : 'opacity-50'}>{a.portrait ? <Portrait id={a.portrait} size={size} className={got ? '' : 'grayscale'} /> : <Medallion name={a.icon} tint="gold" size={size} muted={!got} />}</span>
+  );
   return (
     <div className="flex h-full flex-col">
       <Header title="Achievements" back />
@@ -108,18 +117,31 @@ export function AchievementsScreen() {
           const got = !!have[a.id];
           const prog = !got && stats && a.progress ? a.progress(stats) : null;
           return (
-            <div key={a.id} className="card flex flex-col items-center !p-2.5 text-center" data-got={got || undefined}>
-              {/* Locked: the medal is dimmed, the words stay readable. */}
-              <span className={got ? '' : 'opacity-50'}>
-                {a.portrait ? <Portrait id={a.portrait} size={40} className={got ? '' : 'grayscale'} /> : <Medallion name={a.icon} tint="gold" size={40} muted={!got} />}
-              </span>
-              <span className={`mt-1 text-xs font-bold leading-tight ${got ? '' : 'text-stone-600 dark:text-stone-300'}`}>{a.title}</span>
-              <span className="mt-0.5 text-xs leading-tight text-stone-500 dark:text-stone-400">{a.description}</span>
+            // One short line per tile (round 9); a tap opens the whole story.
+            <button key={a.id} className="card flex flex-col items-center !p-2.5 text-center press" data-got={got || undefined} data-testid="achievement-tile" onClick={() => setOpen(a)}>
+              {medal(a, got, 40)}
+              <span className={`mt-1 text-xs leading-tight font-bold ${got ? '' : 'text-stone-600 dark:text-stone-300'}`}>{a.title}</span>
+              <span className="mt-0.5 line-clamp-2 text-xs leading-tight text-stone-500 dark:text-stone-400">{a.short ?? a.description}</span>
               {prog && prog[1] > 1 && <span className="mt-1 text-xs font-semibold text-brand-700 dark:text-brand-500">{prog[0]}/{prog[1]}</span>}
-            </div>
+            </button>
           );
         })}
       </div>
+      <Dialog open={!!open} onClose={() => setOpen(null)}>
+        {sel && (
+          <div className="flex flex-col items-center pt-1 pb-1 text-center" data-testid="achievement-sheet">
+            {medal(sel, !!have[sel.id], 64)}
+            <h2 className="mt-2 text-xl font-extrabold tracking-[-0.01em]">{sel.title}</h2>
+            <p className="mt-1 text-[15px] text-stone-600 dark:text-stone-300">{sel.description}</p>
+            <p className={`mt-3 text-sm font-semibold ${have[sel.id] ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`} data-testid="achievement-status">
+              {achievementStatus(sel, have[sel.id], stats)}
+            </p>
+            <button className="btn-primary mt-4 w-full" onClick={() => setOpen(null)}>
+              Done
+            </button>
+          </div>
+        )}
+      </Dialog>
     </div>
   );
 }

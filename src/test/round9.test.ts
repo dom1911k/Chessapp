@@ -89,3 +89,20 @@ describe('round 9 · phase 2', () => {
     usePlay.setState({ game: null, phase: 'setup', ending: null });
   });
 });
+
+describe('round 9 · phase 3', () => {
+  it('3.2 · character wins read "Rated 200"; the sheet says when it was earned or what is left', async () => {
+    const { ACHIEVEMENTS, achievementStatus } = await import('../lib/progress/achievements');
+    const lily = ACHIEVEMENTS.find((a) => a.id === 'beat-lily')!;
+    expect(lily.title).toBe('Beat Lily');
+    expect(lily.short).toBe('Rated 200');
+    expect(lily.description).toContain('Lily');
+    // Only character wins get the short line; the rest show their description (clamped to two lines).
+    expect(ACHIEVEMENTS.filter((a) => a.short).every((a) => a.portrait)).toBe(true);
+    const regular = ACHIEVEMENTS.find((a) => a.id === 'games-25')!;
+    const stats = { games: 3 } as never;
+    expect(achievementStatus(regular, undefined, stats)).toBe('3 of 25 so far · 22 to go');
+    expect(achievementStatus(lily, undefined, stats)).toBe('Not earned yet');
+    expect(achievementStatus(lily, new Date(2026, 10, 29, 12).getTime(), stats)).toBe('Earned 29 Nov 2026');
+  });
+});

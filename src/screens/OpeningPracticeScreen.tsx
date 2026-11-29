@@ -96,7 +96,7 @@ export function OpeningPracticeScreen({ index, custom }: { index: number; custom
             <CoachBubble
               actions={
                 <>
-                  <PlayFromHere fen={fen} color={side} label="▶ Continue as a game" />
+                  <PlayFromHere fen={fen} color={side} label="Continue as a game" />
                   <button className="btn-secondary" onClick={reset}>Practise again</button>
                 </>
               }

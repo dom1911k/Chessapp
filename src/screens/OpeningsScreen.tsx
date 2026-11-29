@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Header } from '../components/ui';
+import { BookOpen, ChevronDown, Play } from 'lucide-react';
+import { Collapse, Header } from '../components/ui';
 import { formatLine, START_FEN } from '../lib/chess/game';
 import { ECO } from '../lib/openings';
 import { useNav } from '../lib/nav';
@@ -13,9 +14,17 @@ const PRINCIPLES = [
   ['Every move, check for threats', 'Ask what your opponent\'s last move wants to do.'],
 ];
 
+// The golden rules stay open for the rest of the session once opened.
+let rulesOpen = false;
+
 export function OpeningsScreen() {
   const push = useNav((s) => s.push);
   const [q, setQ] = useState('');
+  const [open, setOpenState] = useState(rulesOpen);
+  const setOpen = (o: boolean) => {
+    rulesOpen = o;
+    setOpenState(o);
+  };
   const groups = useMemo(() => {
     const list = ECO.filter((o) => !q || o.name.toLowerCase().includes(q.toLowerCase()));
     const by = new Map<string, typeof list>();
@@ -30,15 +39,27 @@ export function OpeningsScreen() {
     <div className="flex h-full flex-col">
       <Header title="Openings" back />
       <div className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4">
-        <div className="card">
-          <h2 className="mb-2 font-bold">The golden rules</h2>
-          <ol className="space-y-1.5 text-[15px]">
-            {PRINCIPLES.map(([t, d], i) => (
-              <li key={t}>
-                <span className="font-semibold">{i + 1}. {t}.</span> <span className="text-stone-600 dark:text-stone-300">{d}</span>
-              </li>
-            ))}
-          </ol>
+        {/* The openings come first (round 9): the rules fold into one row that opens in place. */}
+        <div className="card !p-0" data-testid="golden-rules" data-open={open || undefined}>
+          <button className="flex w-full items-center gap-3 px-3.5 py-3 text-left press" onClick={() => setOpen(!open)} aria-expanded={open}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-100 text-brand-700 dark:bg-brand-700/25 dark:text-brand-500">
+              <BookOpen size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-bold">The {PRINCIPLES.length} golden rules</span>
+              <span className="block text-[13px] text-stone-500 dark:text-stone-400">Centre, develop, castle early — tap to read</span>
+            </span>
+            <ChevronDown size={18} className={`shrink-0 text-stone-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          </button>
+          <Collapse open={open}>
+            <ol className="space-y-1.5 px-3.5 pb-3.5 text-[15px]">
+              {PRINCIPLES.map(([t, d], i) => (
+                <li key={t}>
+                  <span className="font-semibold">{i + 1}. {t}.</span> <span className="text-stone-600 dark:text-stone-300">{d}</span>
+                </li>
+              ))}
+            </ol>
+          </Collapse>
         </div>
         <input
           value={q}
@@ -59,7 +80,7 @@ export function OpeningsScreen() {
                   <div className="text-sm text-brand-700 dark:text-brand-500">{formatLine(START_FEN, o.moves.split(' '))}</div>
                   <div className="mt-1 text-sm text-stone-600 dark:text-stone-300">{o.idea}</div>
                   <button className="btn-secondary mt-2 !py-1.5 text-xs" onClick={() => push({ name: 'openingPractice', index: ECO.indexOf(o) })}>
-                    ▶ Practise
+                    <Play size={12} className="fill-current" /> Practise
                   </button>
                 </div>
               ))}
