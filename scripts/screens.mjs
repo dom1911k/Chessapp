@@ -2596,30 +2596,25 @@ async function run([W, H], scheme) {
   }
   if (N('game-end-sheet')) {
     // The resign confirm is open when the bot mates: the game ending closes it, and only the
-    // results sheet shows. (1.f3 e5 2.a3 Nc6 are already played, so Resign is offered; then 3.g4.)
+    // results sheet shows. The bot's only legal reply is mate (Nf6+ forces Nxf6#, a discovered
+    // mate), so it ends the game every time; four moves are already on the record, so Resign
+    // (not Abort) is offered.
+    const FORCED = '5rkr/1b3pnp/8/3N4/4n3/8/7P/6BK w - - 0 30';
     await p.evaluate(() => window.__play.getState().leaveGame?.());
-    await p.evaluate(() => window.__play.getState().newGame('w', 2200, undefined, 'custom', { match: true }));
+    await p.evaluate((f) => window.__play.getState().newGame('w', 1200, f, 'custom', { match: true }), FORCED);
     await p.waitForTimeout(800);
     await p.evaluate(() => window.__play.getState().endIntro());
     await waitFor(p, ['userTurn'], 60000);
-    await p.evaluate(async () => {
-      const find = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n) && !x.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n));
-      const { tryMove, START_FEN } = await import(find('/src/lib/chess/game.ts'));
-      let fen = START_FEN;
-      const plies = ['f2f3', 'e7e5', 'a2a3', 'b8c6'].map((u, i) => {
-        const r = tryMove(fen, u);
-        const ply = { san: r.move.san, uci: u, fenBefore: fen, fenAfter: r.fen, color: i % 2 ? 'b' : 'w', isUser: i % 2 === 0 };
-        fen = r.fen;
-        return ply;
-      });
+    await p.evaluate((f) => {
+      const plies = ['Nc3', 'Nf6', 'Nd5', 'Ne4'].map((san, i) => ({ san, uci: '', fenBefore: f, fenAfter: f, color: i % 2 ? 'b' : 'w', isUser: i % 2 === 0 }));
       window.__play.setState((s) => ({ game: { ...s.game, plies } }));
-    });
+    }, FORCED);
     await p.waitForTimeout(500);
     await p.locator('[data-dock] button:has-text("Resign")').click();
     await p.waitForTimeout(700);
     const asked = await p.evaluate(() => document.body.innerText.includes('Resign this game?'));
     if (!asked) errors.push('game-end-sheet: the resign confirm did not open');
-    await p.evaluate(() => window.__play.getState().userMove({ from: 'g2', to: 'g4' }));
+    await p.evaluate(() => window.__play.getState().userMove({ from: 'd5', to: 'f6' }));
     const ended = await waitFor(p, ['over'], 30000).then(() => true).catch(() => false);
     if (!ended) errors.push('game-end-sheet: the bot did not end the game');
     await p.waitForSelector('[data-testid="results-sheet"]', { timeout: 8000 }).catch(() => errors.push('game-end-sheet: no results sheet'));
