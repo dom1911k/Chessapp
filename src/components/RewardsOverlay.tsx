@@ -362,6 +362,15 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
         </button>
         {/* The header and the stats stay put; only the rows below them scroll. */}
         <div className="shrink-0 px-4 pt-5" data-testid="results-header">
+          {/* A cup game: where it leaves you comes first (round 10). */}
+          {cup && (
+            <div className="mb-3 text-center" data-testid="results-cup">
+              <div className="text-[11px] font-extrabold tracking-[0.12em] text-[#a8780a] uppercase dark:text-[#e3b341]">{cup.label}</div>
+              <div className="mt-0.5 text-[22px] leading-tight font-extrabold tracking-[-0.02em]" data-testid="results-cup-line">
+                {cup.line}
+              </div>
+            </div>
+          )}
           {/* Header: the result between the two players; the winner ringed in green with a crown. */}
           <div className="relative flex items-center justify-between gap-3 px-3">
             <i
@@ -377,15 +386,10 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               <span className="w-full truncate text-center text-xs font-semibold text-stone-600 dark:text-stone-300">{myName}</span>
             </div>
             <div className="relative min-w-0 flex-1 text-center">
-              {cup && (
-                <div className="text-[11px] font-extrabold tracking-[0.12em] text-[#b8860b] uppercase dark:text-[#e3b341]" data-testid="results-cup">
-                  {cup.label}
-                </div>
-              )}
-              <div ref={ref('title')} className={`pp-hide flex items-center justify-center gap-1.5 leading-tight font-extrabold tracking-[-0.02em] opacity-0 ${cup ? 'text-[clamp(18px,5.4vw,22px)]' : 'text-[clamp(21px,6.6vw,26px)] whitespace-nowrap'}`} data-testid="results-title">
+              <div ref={ref('title')} className="pp-hide flex items-center justify-center gap-1.5 text-[clamp(21px,6.6vw,26px)] leading-tight font-extrabold tracking-[-0.02em] whitespace-nowrap opacity-0" data-testid="results-title">
                 {/* The trophy only where there's room for it beside the title (not on a 360px phone). */}
                 {won && !cup && <Trophy size={20} className="shrink-0 fill-[#f7c631] text-[#e0a800] max-[380px]:hidden" />}
-                {cup ? cup.line : r.userResult === 'win' ? 'You won' : r.userResult === 'draw' ? 'Draw' : 'You lost'}
+                {r.userResult === 'win' ? 'You won' : r.userResult === 'draw' ? 'Draw' : 'You lost'}
               </div>
               <div className="mt-0.5 text-[13px] font-medium text-stone-500">{reasonText(r.reason)}</div>
               {streak >= 2 && (

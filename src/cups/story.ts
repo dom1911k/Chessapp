@@ -132,7 +132,12 @@ export function gameLine(c: CupState, rec: RoundRecord): string {
   if (rec.opening) parts.push(`in the ${rec.opening}`);
   let line = parts.join(' ');
   const d = rec.decisive;
-  if (d) line += d.who === 'them' ? `; ${who}'s ${d.kind === 'blunder' ? 'blunder' : 'slip'} ${d.moveNo}.${d.san} turned it` : d.kind === 'brilliant' || d.kind === 'great' ? `; your ${d.kind} move ${d.moveNo}.${d.san} decided it` : `; ${d.moveNo}.${d.san} was the turning point`;
+  if (d) {
+    // "12.Nxe5" for White's move, "12…Qxb2" for Black's.
+    const black = (d.who === 'you') === (rec.color === 'b');
+    const mv = `${d.moveNo}${black ? '…' : '.'}${d.san}`;
+    line += d.who === 'them' ? `; ${who}'s ${d.kind === 'blunder' ? 'blunder' : 'slip'} ${mv} turned it` : d.kind === 'brilliant' || d.kind === 'great' ? `; your ${d.kind} move ${mv} decided it` : `; ${mv} was the turning point`;
+  }
   return `${line}.`;
 }
 

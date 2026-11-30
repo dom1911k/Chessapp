@@ -2705,6 +2705,198 @@ async function run([W, H], scheme) {
     await p.waitForTimeout(500);
   }
 
+  // ---- Round 10 QA: Cups as real tournaments (opt-in: --only=cups, or any of these names) ----
+  const T = (k) => !!ONLY && (ONLY.includes(k) || ONLY.includes('cups'));
+  const CUP_SCENES = ['cups-notice', 'cups-tab', 'cups-tab-inprogress', 'cup-hub', 'cup-hub-advance', 'cup-prematch', 'cup-game', 'cup-result-through', 'cup-won', 'cup-out-report', 'cup-cabinet', 'home-cup-card', 'cup-busy-sheet'];
+  if (CUP_SCENES.some(T)) {
+    await p.evaluate(async () => {
+      const find = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n) && !x.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n));
+      window.__cup = (await import(find('/src/cups/store.ts'))).useCup;
+      window.__cupsMeta = (await import(find('/src/cups/meta.ts'))).useCupsMeta;
+      window.__kv = await import(find('/src/lib/db.ts'));
+    });
+    await p.evaluate(() => (window.__play.getState().leaveGame?.(), window.__settings.getState().set({ sound: false })));
+    const cupPhase = () => p.evaluate(() => window.__play.getState().phase);
+    const waitCup = async (ph, ms = 40000) => {
+      const t = Date.now();
+      while (Date.now() - t < ms) {
+        if (ph.includes(await cupPhase())) return true;
+        await p.waitForTimeout(200);
+      }
+      return false;
+    };
+    const toCups = async () => {
+      await p.evaluate(() => window.__nav.getState().setTab('run'));
+      await p.waitForTimeout(900);
+    };
+    /** From the hub: Play the match → Start the game, past the versus card to your first move. */
+    const startCupGame = async () => {
+      await p.locator('[data-testid="cup-play"]').click();
+      await p.waitForTimeout(700);
+      await p.locator('[data-testid="prematch-start"]').click();
+      await p.waitForTimeout(900);
+      await p.evaluate(() => window.__play.getState().endIntro());
+      await waitCup(['userTurn']);
+    };
+    /** Win this round's game for real: a mate in one put on the board (you have White). */
+    const mateIn1 = async () => {
+      await p.evaluate(() => window.__play.setState((s) => ({ game: { ...s.game, startFen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', plies: [] } })));
+      await p.waitForTimeout(300);
+      await p.evaluate(() => window.__play.getState().userMove({ from: 'a1', to: 'a8' }));
+      await waitCup(['over']);
+    };
+    const cupState = () => p.evaluate(() => window.__cup.getState().cup);
+
+    // cups-notice / cups-tab-inprogress: an old save (Laurels, boons, a cup in progress) migrates once.
+    if (T('cups-notice') || T('cups-tab-inprogress')) {
+      await p.evaluate(async () => {
+        const field = ['lily', 'tom', 'maya', 'jonas', 'priya', 'marcus', 'mei'];
+        await window.__kv.kvSet('cupsMeta', { laurels: 9, unlocks: ['drawOdds', 'frame:gold'], recentQuirks: [], history: [{ id: 'gold-1', tier: 'gold', place: 'semi', endedAt: Date.now() - 86400000, moves: 50, charmsUsed: 1, secondChance: false, beaten: ['lily'] }], levels: { rewind: 2 }, heatBest: {}, stars: {}, codex: {}, nemesesBeaten: [], contractsDone: 0 });
+        await window.__kv.kvSet('cupState', { v: 2, id: 'bronze-1', tier: 'bronze', seed: 3, startedAt: Date.now(), field, ratings: Object.fromEntries(field.map((f, i) => [f, 100 + i * 33])), rounds: [['you', 'lily', 'tom', 'maya', 'jonas', 'mei', 'priya', 'marcus']], sims: [], yours: [], boons: ['drawOdds'], charms: ['rewind'], gold: 7, flow: 'shop', quirks: { lily: 'speedster' }, levels: {}, heat: [], charmsUsed: 0 });
+        window.__cupsMeta.setState({ loaded: false });
+        window.__cup.setState({ loaded: false, cup: null });
+      });
+      await toCups();
+      await p.evaluate(() => window.__cup.getState().setView('list'));
+      await p.waitForTimeout(600);
+      const n = await p.evaluate(() => document.querySelector('[data-testid="cups-notice"]')?.textContent ?? null);
+      if (n !== 'Cups are plain tournaments now: no boons, charms or Laurels. Your trophies, stars and cup history are kept.') errors.push(`cups-notice: ${n}`);
+      const card = await p.evaluate(() => document.querySelector('[data-testid="cup-card-round"]')?.textContent ?? null);
+      if (!/Bronze Cup · Quarter-final/.test(card ?? '')) errors.push(`cups-tab-inprogress: the card reads ${card}`);
+      const busy = await p.evaluate(() => [...document.querySelectorAll('[data-tier] span')].some((e) => e.textContent === 'Finish your Bronze Cup first'));
+      await shot('cups-notice');
+      if (T('cups-tab-inprogress')) await shot('cups-tab-inprogress');
+      void busy;
+      await p.evaluate(() => window.__cup.getState().close());
+      await p.waitForTimeout(500);
+    }
+    if (T('cups-tab')) {
+      await toCups();
+      await p.evaluate(() => window.__cup.getState().setView('list'));
+      await p.waitForTimeout(600);
+      const rows = await p.evaluate(() => [...document.querySelectorAll('[data-testid="cups-tiers"] .card > [data-tier]')].map((e) => e.getAttribute('data-tier') + (e.hasAttribute('data-open') ? '+' : '')));
+      if (rows.length !== 7 || rows[0] !== 'bronze+') errors.push(`cups-tab: rows ${rows}`);
+      const tags = await p.evaluate(() => ({ level: !!document.querySelector('[data-testid="tag-level"]'), challenge: !!document.querySelector('[data-testid="tag-challenge"]') }));
+      if (!tags.level || !tags.challenge) errors.push(`cups-tab: tags ${JSON.stringify(tags)}`);
+      await shot('cups-tab');
+    }
+    // cup-hub, cup-prematch, cup-game, cup-result-through, cup-hub-advance, cup-won, cup-cabinet: a cup won.
+    if (['cup-hub', 'cup-prematch', 'cup-game', 'cup-result-through', 'cup-hub-advance', 'cup-won', 'cup-cabinet', 'home-cup-card'].some(T)) {
+      await toCups();
+      // An odd seed: you have White in the final too (the seed decides it).
+      await p.evaluate(() => window.__cup.getState().enter('bronze', 9));
+      await p.waitForTimeout(900);
+      const hub = await p.evaluate(() => ({ next: document.querySelector('[data-testid="cup-next-name"]')?.textContent ?? '', lily: [...document.querySelectorAll('[data-col="0"] [data-player]')].findIndex((e) => e.getAttribute('data-player') === 'lily') }));
+      if (!hub.next || hub.lily < 4) errors.push(`cup-hub: ${JSON.stringify(hub)}`);
+      await shot('cup-hub');
+      if (T('home-cup-card')) {
+        await p.evaluate(() => window.__nav.getState().setTab('play'));
+        await p.waitForTimeout(1000);
+        const btn = await p.evaluate(() => document.querySelector('[data-testid="cup-card-go"]')?.textContent ?? null);
+        if (btn !== 'Continue the cup') errors.push(`home-cup-card: the button reads ${btn}`);
+        await shot('home-cup-card');
+        await toCups();
+      }
+      await p.locator('[data-testid="cup-play"]').click();
+      await p.waitForTimeout(800);
+      const pre = await p.evaluate(() => ({ types: document.querySelector('[data-testid="prematch-types"]')?.textContent ?? '', terms: document.querySelector('[data-testid="prematch-terms"]')?.textContent ?? '' }));
+      if (!/You have White/.test(pre.terms) || !/No help/.test(pre.terms) || !/10 min/.test(pre.terms)) errors.push(`cup-prematch: ${JSON.stringify(pre)}`);
+      await shot('cup-prematch');
+      await p.locator('[data-testid="prematch-start"]').click();
+      await p.waitForTimeout(900);
+      await p.evaluate(() => window.__play.getState().endIntro());
+      await waitCup(['userTurn']);
+      await p.waitForTimeout(500);
+      const head = await p.evaluate(() => ({ title: document.querySelector('[data-testid="game-title"]')?.textContent ?? '', cup: document.querySelector('[data-testid="game-cup"]')?.textContent ?? '', tabBar: !!document.querySelector('[data-testid="tab-bar"]') }));
+      if (!/^vs /.test(head.title) || head.cup !== 'Bronze Cup · Quarter-final' || head.tabBar) errors.push(`cup-game: ${JSON.stringify(head)}`);
+      await shot('cup-game');
+      await mateIn1();
+      await p.waitForSelector('[data-testid="results-sheet"]', { timeout: 15000 }).catch(() => errors.push('cup-result-through: no result sheet'));
+      await p.waitForTimeout(3200);
+      const line = await p.evaluate(() => document.querySelector('[data-testid="results-cup-line"]')?.textContent ?? null);
+      const rematch = await p.evaluate(() => [...document.querySelectorAll('[data-testid="results-sheet"] button')].some((b) => /Rematch|New bot|New opponent/.test(b.textContent)));
+      if (line !== 'Through to the semi-final' || rematch) errors.push(`cup-result-through: line ${line}, rematch ${rematch}`);
+      await shot('cup-result-through');
+      await clickFreeze('[data-testid="results-back-to-cup"]', 160);
+      await p.waitForTimeout(100);
+      await shot('cup-hub-advance');
+      await go();
+      await p.waitForTimeout(700);
+      const semi = await p.evaluate(() => !!document.querySelector('[data-col="1"] [data-you]'));
+      if (!semi) errors.push('cup-hub-advance: you are not in the semi column');
+      await p.evaluate(() => window.__cup.getState().dev.result('win', 84));
+      await p.waitForTimeout(700);
+      await startCupGame();
+      await mateIn1();
+      await p.waitForSelector('[data-testid="cup-won"]', { timeout: 15000 }).catch(() => errors.push('cup-won: no cup-won moment'));
+      await p.waitForTimeout(700);
+      await shot('cup-won-mid');
+      await p.waitForTimeout(2600);
+      const won = await p.evaluate(() => ({ title: document.querySelector('[data-testid="cup-won-title"]')?.textContent ?? '', frame: !!document.querySelector('[data-testid="cup-won-frame"]'), sheet: !!document.querySelector('[data-testid="results-sheet"]') }));
+      if (won.title !== 'Champion' || won.sheet) errors.push(`cup-won: ${JSON.stringify(won)}`);
+      await shot('cup-won');
+      await p.locator('[data-testid="cup-won-back"]').click();
+      await p.waitForTimeout(800);
+      if (await cupState()) errors.push('cup-won: the cup is still open after Back to the cups');
+      await p.evaluate(() => window.__cup.getState().setView('cabinet'));
+      await p.waitForTimeout(900);
+      const lit = await p.evaluate(() => document.querySelectorAll('[data-testid="cabinet-shelf"] svg[data-lit]').length);
+      if (lit < 1) errors.push('cup-cabinet: no lit trophy');
+      await shot('cup-cabinet');
+      await p.evaluate(() => window.__cup.getState().setView('list'));
+    }
+    // cup-out-report: through the quarter-final, then a real blunder in the semi-final and resign.
+    if (T('cup-out-report')) {
+      await toCups();
+      await p.evaluate(() => window.__cup.getState().enter('bronze', 4));
+      await p.waitForTimeout(800);
+      await p.evaluate(() => window.__cup.getState().dev.result('win', 80));
+      await p.waitForTimeout(700);
+      await startCupGame();
+      await p.evaluate(() => window.__play.setState((s) => ({ game: { ...s.game, startFen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2', plies: [] } })));
+      await p.waitForTimeout(300);
+      await p.evaluate(() => window.__play.getState().userMove({ from: 'd8', to: 'g5' }));
+      await p.waitForTimeout(1500);
+      await waitCup(['userTurn']);
+      await p.evaluate(() => window.__play.getState().resign());
+      await waitCup(['over']);
+      await p.waitForSelector('[data-testid="results-sheet"]', { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(3200);
+      const line = await p.evaluate(() => document.querySelector('[data-testid="results-cup-line"]')?.textContent ?? null);
+      if (line !== 'Out in the semi-final') errors.push(`cup-out-report: the sheet reads ${line}`);
+      await p.locator('[data-testid="results-back-to-cup"]').click();
+      await p.waitForTimeout(1000);
+      const rep = await p.evaluate(() => ({ place: document.querySelector('[data-testid="report-place"]')?.textContent ?? '', move: document.querySelector('[data-testid="report-move"]')?.textContent ?? '', again: document.querySelector('[data-testid="report-again"]')?.textContent ?? '' }));
+      if (rep.place !== 'Out in the semi-final' || !/Qg5\?\?/.test(rep.move) || rep.again !== 'Enter the Bronze Cup again') errors.push(`cup-out-report: ${JSON.stringify(rep)}`);
+      await shot('cup-out-report');
+      await p.evaluate(() => window.__cup.getState().close());
+      await p.waitForTimeout(400);
+    }
+    // cup-busy-sheet: a Play-tab game in progress, then Play the match.
+    if (T('cup-busy-sheet')) {
+      await p.evaluate(() => window.__play.getState().newGame('w', 400, undefined, 'tom', { match: true }));
+      await p.waitForTimeout(800);
+      await p.evaluate(() => window.__play.getState().endIntro());
+      await p.evaluate(() => window.__play.getState().setAway(true));
+      await toCups();
+      await p.evaluate(() => window.__cup.getState().enter('bronze', 5));
+      await p.waitForTimeout(800);
+      await p.locator('[data-testid="cup-play"]').click();
+      await p.waitForTimeout(800);
+      const title = await p.evaluate(() => document.querySelector('[data-testid="cup-busy"]')?.closest('[role="dialog"], .card')?.textContent ?? document.body.innerText.match(/Finish your game against [^\n]+ first/)?.[0] ?? null);
+      if (!/Finish your game against Grandpa Tom first/.test(title ?? '')) errors.push(`cup-busy-sheet: ${title}`);
+      await shot('cup-busy-sheet');
+      await p.keyboard.press('Escape').catch(() => {});
+      await p.evaluate(async () => {
+        await window.__play.getState().abandon();
+        await window.__cup.getState().leave();
+      });
+      await p.waitForTimeout(500);
+    }
+    await home();
+    await p.waitForTimeout(600);
+  }
+
   if (want('collection')) {
     await push({ name: 'collection' });
     await p.waitForTimeout(1500);

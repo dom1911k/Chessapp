@@ -53,6 +53,30 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
           )}
         </section>
 
+        {meta.history.length > 0 && (
+          <section data-testid="cabinet-history">
+            <h2 className="mb-1.5 section-title">Recent cups</h2>
+            <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
+              {[...meta.history]
+                .sort((a, b) => b.endedAt - a.endedAt)
+                .slice(0, 8)
+                .map((h) => (
+                  <div key={h.id} className="flex items-center gap-3 px-3.5 py-2.5 text-[13.5px]" data-tier={h.tier}>
+                    <CupTrophy tier={h.tier} size={26} lit={h.place === 'winner'} className="shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">
+                        {tierInfo(h.tier as CupTier)?.name ?? 'Cup'} · {PLACE[h.place]}
+                      </span>
+                      <span className="block truncate text-[12px] text-stone-500 dark:text-stone-400">
+                        {[h.perf !== undefined ? `perf. ${h.perf}` : '', new Date(h.endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}
+                      </span>
+                    </span>
+                  </div>
+                ))}
+            </div>
+          </section>
+        )}
+
         <section data-testid="cabinet-styles">
           <h2 className="mb-1.5 section-title">
             Styles you've beaten · {beaten} of {QUIRKS.length}
@@ -84,6 +108,8 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
     </div>
   );
 }
+
+const PLACE = { winner: 'Won', final: 'Final', semi: 'Semi-final', quarter: 'Quarter-final' } as const;
 
 /** "Won 2× · fastest 19 moves · best perf. 512", with the tier's stars. */
 function CupRow({ t }: { t: CupTier }) {
