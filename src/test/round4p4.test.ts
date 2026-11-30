@@ -212,14 +212,3 @@ describe('4.2 · no account XP', () => {
   });
 });
 
-describe('4.4 · a smaller Laurel shop', () => {
-  it('raising one of the four spends Laurels and is saved (the rest: see cups.test.ts)', async () => {
-    const { useCupsMeta } = await import('../cups/meta');
-    useCupsMeta.setState({ laurels: 20, levels: {} });
-    expect(await useCupsMeta.getState().upgrade('steadyHand')).toBe(false);
-    expect(useCupsMeta.getState().laurels).toBe(20);
-    expect(await useCupsMeta.getState().upgrade('rewind')).toBe(true);
-    expect(useCupsMeta.getState().levels.rewind).toBe(2);
-  });
-
-});

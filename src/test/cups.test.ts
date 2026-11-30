@@ -1,572 +1,543 @@
-import { describe, expect, it } from 'vitest';
-import { hadProgress, legacyLaurels } from '../cups/legacy';
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { momentCard } from '../cups/bridge';
 import { TUNING } from '../cups/tuning';
+import { TIERS, TIER_CHARACTER, YOU, advances, cupXp, defaultColor, levelTier, rng, roundRating, seedBracket, simulateRound, tierInfo, tierOpen, tierTag, winChance } from '../cups/ladder';
+import { applyResult, champion, currentRound, cupMoves, newCup, performance, playRating, summarize, withdraw, yourColor, yourOpponent, type CupState, type RoundRecord } from '../cups/cup';
+import { buildField, cupStranger, strangerId } from '../cups/field';
+import { codexAfterGame, codexDone, cupEnd, nemesisAfterCup, starCount, starsEarned, allStars } from '../cups/mastery';
+import { EMPTY_META, MIGRATION_NOTICE, migrateMeta } from '../cups/meta';
+import { migrateCup } from '../cups/store';
+import { chatter, chronicle, cupMemory, gameLine, rivalLine } from '../cups/story';
+import { opponentById } from '../lib/people';
+import { QUIRK_IDS, QUIRKS } from '../lib/playerTypes';
 
-describe('cups: old Run mode migration', () => {
-  it('turns any old progress into a flat Laurel balance', () => {
-    expect(legacyLaurels(undefined, 0)).toBe(0);
-    expect(legacyLaurels({ embers: 0, unlocked: [], materials: { stone: 0 } }, 0)).toBe(0);
-    expect(legacyLaurels({ embers: 120 }, 0)).toBe(TUNING.legacyLaurels);
-    expect(legacyLaurels({ materials: { stone: 3 } }, 0)).toBe(TUNING.legacyLaurels);
-    expect(legacyLaurels({ unlocked: ['board:ash'] }, 0)).toBe(TUNING.legacyLaurels);
-    expect(legacyLaurels(undefined, 4)).toBe(TUNING.legacyLaurels);
-    expect(hadProgress({ runs: 2 }, 0)).toBe(true);
-    expect(TUNING.legacyLaurels).toBe(3);
+const rec = (c: CupState, result: RoundRecord['result'], extra: Partial<RoundRecord> = {}): Omit<RoundRecord, 'round' | 'advanced'> => {
+  const opp = yourOpponent(c)!;
+  return { opponentId: opp, elo: playRating(c, opp), color: yourColor(c), result, reason: result === 'draw' ? 'agreement' : 'checkmate', moves: 25, accuracy: 70, ...extra };
+};
+
+describe('cups · the ladder (round 10: seven tiers)', () => {
+  it('seven tiers, 200 wide, up to 1500: Elite 1100–1300 and Champions 1300–1500', () => {
+    expect(TIERS).toEqual(['bronze', 'silver', 'gold', 'platinum', 'diamond', 'elite', 'champions']);
+    expect(tierInfo('elite').band).toEqual([1100, 1300]);
+    expect(tierInfo('champions').band).toEqual([1300, 1500]);
+    for (const t of TUNING.ladder.tiers) expect(t.band[1] - t.band[0]).toBe(200);
   });
-});
 
-describe('cups: reviews bridge', () => {
-  const m = { fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', playedUci: 'f2f3', playedSan: 'f3', bestUci: 'e2e4', themes: ['kingSafety'], explanation: ['Weakens the king.'] };
-  it('makes a review card for a move with a better alternative', () => {
-    const c = momentCard('c1', 0, m, 1000)!;
-    expect(c).toMatchObject({ id: 'm:cup-c1:0', kind: 'mistake', solution: ['e2e4'], playedUci: 'f2f3', label: 'From a cup', themes: ['kingSafety'] });
-    expect(momentCard('c1', 0, { ...m, bestUci: 'f2f3' })).toBeNull();
-    expect(momentCard('c1', 0, { ...m, bestUci: undefined })).toBeNull();
-  });
-});
-
-import { OPPONENTS } from '../lib/people';
-import { TIERS, YOU, advances, cupXp, defaultColor, pickField, rng, roundRating, seedBracket, simulateRound, tierInfo, tierOpen, winChance } from '../cups/ladder';
-import { applyResult, champion, currentRound, cupMoves, newCup, opponentRating, yourColor, yourOpponent, type RoundRecord } from '../cups/cup';
-import { newCupGame, pressCupClock, toSavedGame } from '../cups/game';
-import { material } from '../cups/material';
-
-describe('cups: ladder', () => {
-  it('has five tiers in tight 200-point bands', () => {
-    expect(TIERS).toEqual(['bronze', 'silver', 'gold', 'platinum', 'diamond']);
-    expect(TIERS.map((t) => tierInfo(t).band)).toEqual([[100, 300], [300, 500], [500, 700], [700, 900], [900, 1100]]);
-  });
-  it('raises the opponent gently through the band, the final strongest', () => {
+  it('opponents rise through the band; the bracket and colours as before', () => {
     expect([0, 1, 2].map((r) => roundRating('gold', r))).toEqual([500, 600, 700]);
-    expect(roundRating('bronze', 0)).toBe(100);
-  });
-  it('picks seven different characters with seed ratings inside the band', () => {
-    for (const seed of [1, 2, 3, 99]) {
-      const { field, ratings } = pickField('silver', seed);
-      expect(new Set(field).size).toBe(7);
-      for (const id of field) expect(OPPONENTS.some((o) => o.id === id)).toBe(true);
-      expect(Object.values(ratings).every((r) => r >= 300 && r <= 500)).toBe(true);
-      expect(ratings[field[0]]).toBe(300);
-      expect(ratings[field[6]]).toBe(500);
-    }
-    const b = seedBracket(pickField('gold', 5).field);
-    expect(b[0]).toBe(YOU);
-    expect(b.length).toBe(8);
-  });
-  it('a win advances; a draw advances with Black or with Draw Odds', () => {
-    expect(advances('win', 'w')).toBe(true);
-    expect(advances('draw', 'w')).toBe(false);
-    expect(advances('draw', 'b')).toBe(true);
-    expect(advances('draw', 'w', true)).toBe(true);
-    expect(advances('loss', 'b', true)).toBe(false);
-    expect(defaultColor(0, 4)).toBe('w');
-    expect(defaultColor(1, 4)).toBe('b');
-  });
-  it('carries old trophies over and opens the next tier', () => {
-    expect(tierOpen('bronze', {})).toBe(true);
-    expect(tierOpen('silver', {})).toBe(false);
-    expect(tierOpen('silver', { bronze: 1 })).toBe(true);
-    expect(tierOpen('platinum', { gold: 2 })).toBe(true);
-    expect(tierOpen('diamond', { gold: 2 })).toBe(false);
-    // An old Gold Cup win also opens everything below it.
-    expect(tierOpen('silver', { gold: 1 })).toBe(true);
+    expect(seedBracket(['a', 'b', 'c', 'd', 'e', 'f', 'g'])).toEqual([YOU, 'a', 'b', 'c', 'd', 'g', 'e', 'f']);
+    expect([defaultColor(0, 1), defaultColor(1, 1), defaultColor(2, 1), defaultColor(2, 2)]).toEqual(['w', 'b', 'w', 'b']);
+    expect(winChance(1000, 1000)).toBeCloseTo(0.5);
     expect(cupXp('bronze', 'winner')).toBe(80);
     expect(cupXp('diamond', 'quarter')).toBe(0);
-    expect(winChance(1400, 400)).toBeGreaterThan(0.99);
   });
-  it('simulates only the bots’ matches', () => {
-    const c = newCup('bronze', 7, 0);
-    const sims = simulateRound(c.rounds[0], c.ratings, c.seed, 0);
-    expect(sims.length).toBe(3);
-    expect(sims.every((m) => m.a !== YOU && m.b !== YOU && (m.winner === m.a || m.winner === m.b))).toBe(true);
-    expect(simulateRound(c.rounds[0], c.ratings, c.seed, 0)).toEqual(sims);
+
+  it('with Black a draw sends you through; nothing else changes that (no Draw Odds any more)', () => {
+    expect(advances('draw', 'b')).toBe(true);
+    expect(advances('draw', 'w')).toBe(false);
+    expect(advances('win', 'w')).toBe(true);
+    expect(advances('loss', 'b')).toBe(false);
+  });
+
+  it('open tiers: Bronze, every tier whose band starts at or below your rating, and the one after a tier you have won', () => {
+    expect(TIERS.filter((t) => tierOpen(t, {}, 250))).toEqual(['bronze']);
+    expect(TIERS.filter((t) => tierOpen(t, {}, 640))).toEqual(['bronze', 'silver', 'gold']);
+    // You aren't forced through cups far below you…
+    expect(tierOpen('diamond', {}, 950)).toBe(true);
+    // …and a win opens the next tier up, whatever your rating.
+    expect(TIERS.filter((t) => tierOpen(t, { gold: 1 }, 250))).toEqual(['bronze', 'platinum']);
+    expect(tierOpen('champions', { elite: 2 }, 100)).toBe(true);
+  });
+
+  it('tags: the tier holding your rating is "Your level", the next one "Challenge"', () => {
+    expect(levelTier(640)).toBe('gold');
+    expect(tierTag('gold', 640)).toBe('level');
+    expect(tierTag('platinum', 640)).toBe('challenge');
+    expect(tierTag('silver', 640)).toBeNull();
+    expect(levelTier(50)).toBe('bronze');
+    expect(levelTier(1800)).toBe('champions');
+    expect(tierTag('champions', 1800)).toBe('level');
+    expect(TIERS.filter((t) => tierTag(t, 1800) === 'challenge')).toEqual([]);
   });
 });
 
-describe('cups: a cup from start to finish', () => {
-  const rec = (c: ReturnType<typeof newCup>, result: 'win' | 'loss' | 'draw') => ({ opponentId: yourOpponent(c)!, elo: opponentRating(c), color: yourColor(c), result, reason: 'checkmate', moves: 25 });
-  it('three wins lift the cup', () => {
-    let c = newCup('gold', 42, 0);
-    expect(yourOpponent(c)).toBe(c.field[0]);
-    c = applyResult(c, rec(c, 'win'));
-    expect(currentRound(c)).toBe(1);
-    expect(yourColor(c)).toBe('b');
-    c = applyResult(c, rec(c, 'draw'));
-    expect(currentRound(c)).toBe(2);
-    c = applyResult(c, rec(c, 'win'));
+describe('cups · the field: six strangers and the character who fits', () => {
+  it('the right character per tier, at their own rating, the top seed in the other half', () => {
+    for (const t of TIERS) {
+      const c = newCup(t, 42, 1000);
+      const char = TIER_CHARACTER[t];
+      expect(c.field).toHaveLength(7);
+      expect(c.field[6]).toBe(char);
+      // The other half of the bracket: you can only meet them in the final.
+      expect(c.rounds[0].indexOf(char)).toBeGreaterThanOrEqual(4);
+      const own = opponentById(char)!.elo;
+      const [lo, hi] = tierInfo(t).band;
+      expect(own).toBeGreaterThanOrEqual(lo);
+      expect(own).toBeLessThanOrEqual(hi);
+      // They always play you at their own rating, in any round.
+      for (const r of [0, 1, 2]) expect(playRating(c, char, r)).toBe(own);
+      expect(c.players[char].types).toEqual(opponentById(char)!.types ?? []);
+    }
+    expect(Object.values(TIER_CHARACTER)).toEqual(['lily', 'tom', 'maya', 'jonas', 'priya', 'marcus', 'sofia']);
+  });
+
+  it('six strangers from the cup seed: usernames, default avatars, 0–2 types, seed ratings spread inside the band', () => {
+    const a = newCup('gold', 7, 1000);
+    const b = newCup('gold', 7, 2000);
+    expect(a.field).toEqual(b.field);
+    const strangers = a.field.slice(0, 6).map((id) => a.players[id]);
+    expect(strangers.every((p) => p.stranger && /^s\d+$/.test(p.id))).toBe(true);
+    expect(new Set(strangers.map((p) => p.name)).size).toBe(6);
+    for (const p of strangers) {
+      expect(p.types.length).toBeLessThanOrEqual(2);
+      expect(p.types.every((t) => QUIRK_IDS.includes(t))).toBe(true);
+      expect(p.rating).toBeGreaterThanOrEqual(500);
+      expect(p.rating).toBeLessThanOrEqual(700);
+      expect(p.stranger!.avatar).toBeGreaterThanOrEqual(0);
+    }
+    expect(strangers.map((p) => p.rating)).toEqual([500, 540, 580, 620, 660, 700]);
+    // The rating shown is the one they play you at: the round's rating, give or take 15.
+    for (const p of strangers) {
+      const r = playRating(a, p.id, 1);
+      expect(Math.abs(r - 600)).toBeLessThanOrEqual(15);
+    }
+    expect(newCup('gold', 8, 0).field).not.toEqual(a.field);
+  });
+
+  it('recent types are avoided while others are left', () => {
+    const recent = ['speedster', 'earlyQueen', 'pawnGrabber', 'turtle'];
+    for (let seed = 1; seed < 30; seed++) {
+      const { field, players } = buildField('silver', seed, { recent });
+      const used = field.slice(0, 6).flatMap((id) => players[id].types);
+      expect(used.filter((t) => recent.includes(t))).toEqual([]);
+    }
+  });
+
+  it('a nemesis stranger returns identical (name, avatar, types) in your next cup of that tier, in the other half', () => {
+    const first = newCup('gold', 11, 0);
+    const them = first.players[first.field[0]];
+    const nemesis = { id: them.id, grudge: 1, tier: 'gold', stranger: them.stranger };
+    const next = newCup('gold', 99, 0, { nemesis });
+    const back = next.players[them.id];
+    expect(back).toBeTruthy();
+    expect(back.name).toBe(them.name);
+    expect(back.stranger).toEqual(them.stranger);
+    expect(back.types).toEqual(them.types);
+    expect(next.rounds[0].indexOf(them.id)).toBeGreaterThanOrEqual(4);
+    expect(next.nemesis).toEqual({ id: them.id, grudge: 1 });
+    // A grudge makes a stranger a little stronger.
+    expect(playRating(next, them.id, 2)).toBeGreaterThan(playRating({ ...next, nemesis: undefined }, them.id, 2));
+    // Another tier's nemesis doesn't come along.
+    expect(newCup('silver', 99, 0, { nemesis }).players[them.id]).toBeUndefined();
+    expect(cupStranger(them.stranger!.seed, 600).name).toBe(them.name);
+    expect(strangerId(them.stranger!.seed)).toBe(them.id);
+  });
+});
+
+describe('cups · playing a cup', () => {
+  it('three wins lift the cup; the bracket fills and you are champion', () => {
+    let c = newCup('silver', 5, 0);
+    expect(currentRound(c)).toBe(0);
+    for (let i = 0; i < 3; i++) c = applyResult(c, rec(c, 'win'), { now: 10 });
     expect(c.place).toBe('winner');
     expect(champion(c)).toBe(YOU);
     expect(cupMoves(c)).toBe(75);
-    expect(c.sims.length).toBe(3);
+    expect(c.rounds.map((r) => r.length)).toEqual([8, 4, 2, 1]);
   });
-  it('a loss ends it and the bots finish the bracket', () => {
-    let c = newCup('silver', 9, 0);
+
+  it('a loss puts you out and the bots play the bracket to the end', () => {
+    let c = newCup('silver', 5, 0);
+    c = applyResult(c, rec(c, 'win'));
     c = applyResult(c, rec(c, 'loss'));
-    expect(c.place).toBe('quarter');
-    expect(champion(c)).toBeTruthy();
+    expect(c.place).toBe('semi');
     expect(champion(c)).not.toBe(YOU);
-    expect(yourOpponent(c)).toBeNull();
-    let d = newCup('silver', 9, 0);
-    d = applyResult(d, rec(d, 'win'));
-    d = applyResult(d, { ...rec(d, 'draw'), color: 'w' });
-    expect(d.place).toBe('semi');
+    expect(champion(c)).toBeTruthy();
+    expect(summarize(c).eliminatedBy).toBe(c.yours[1].opponentId);
   });
-});
 
-describe('cups: game clock and records', () => {
-  const g = newCupGame({ cupId: 'c', tier: 'gold', round: 0, opponentId: 'tom', elo: 800, userColor: 'w', timeControl: '600+0', extraMs: { w: 60_000 }, extraInc: { w: 2000 }, freeMoves: 2 }, 0);
-  it('gives each side its own time and increment', () => {
-    expect(g.clock).toEqual({ w: 660_000, b: 600_000, turnStart: 0 });
-    expect(g.inc).toEqual({ w: 2000, b: 0 });
-  });
-  it('charges the mover, skips free moves, adds the increment', () => {
-    let r = pressCupClock(g, 'w', 5000);
-    expect(r.clock.w).toBe(662_000);
-    expect(r.freeMoves).toBe(1);
-    r = pressCupClock({ ...g, freeMoves: 0 }, 'w', 5000);
-    expect(r.clock.w).toBe(657_000);
-    r = pressCupClock(g, 'b', 5000);
-    expect(r.clock.b).toBe(595_000);
-  });
-  it('is recorded as a Match-conditions game tagged with the cup', () => {
-    const s = toSavedGame({ ...g, rewinds: 1 });
-    expect(s).toMatchObject({ match: true, opponentId: 'tom', elo: 800, takebacks: 1, hintsUsed: 0, cup: { id: 'c', tier: 'gold', round: 0 } });
-  });
-  it('counts captured pieces and the material lead', () => {
-    expect(material('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')).toEqual({ lost: { w: [], b: [] }, diff: 0 });
-    expect(material('rnb1kbnr/pppp1ppp/8/8/8/8/PPPPPPPP/RNBQKB1R w KQkq - 0 1')).toEqual({ lost: { w: ['n'], b: ['p', 'q'] }, diff: 7 });
-  });
-});
-
-import { ALL_BOONS, ALL_CHARMS, BOONS, CHARMS, boonOffer, canHoldCharm, boonPool, charmPool, charmPrice, gameStartMods, goldFor, shopOffer, type BoonId } from '../cups/boons';
-import { applySecondChance, secondChanceApplies } from '../cups/cup';
-import { battlefieldOptions, battlefieldPool } from '../cups/battlefield';
-import { Chess } from 'chess.js';
-
-describe('cups: boons and charms', () => {
-  it('starts with six boons and four charms; the rest are Laurel-shop unlocks', () => {
-    expect(boonPool([]).sort()).toEqual(['extraMinute', 'openingPrep', 'rattled', 'scoutReport', 'secondWind', 'steadyHand'].sort());
-    expect(charmPool([]).sort()).toEqual(['candidates', 'colour', 'rewind', 'threatBell'].sort());
-    expect(boonPool(['drawOdds', 'homePrep'])).toContain('drawOdds');
-    expect(charmPool(['battlefield'])).toContain('battlefield');
-    expect(ALL_BOONS.length).toBe(10);
-    expect(ALL_CHARMS.length).toBe(5);
-    for (const b of ALL_BOONS) expect(BOONS[b].text.length).toBeGreaterThan(20);
-    for (const c of ALL_CHARMS) expect(charmPrice(c)).toBeGreaterThan(0);
-    expect(charmPrice('rewind')).toBe(10);
-    expect(charmPrice('rewind', { rewind: 2 })).toBe(8);
-    expect(charmPrice('rewind', { rewind: 3 })).toBe(6);
-    expect(canHoldCharm([], 'rewind')).toBe(true);
-    expect(canHoldCharm(['rewind'], 'rewind')).toBe(false);
-    expect(canHoldCharm(['threatBell'], 'threatBell')).toBe(true);
-    expect(CHARMS.colour.pregame).toBe(true);
-  });
-  it('offers three boons you do not have', () => {
-    let i = 0;
-    const r = () => ((i++ * 0.37) % 1);
-    const o = boonOffer(['extraMinute'], [], r);
-    expect(o.length).toBe(3);
-    expect(new Set(o).size).toBe(3);
-    expect(o).not.toContain('extraMinute');
-    expect(boonOffer(boonPool([]), [], Math.random)).toEqual([]);
-    expect(new Set(shopOffer([], Math.random)).size).toBe(3);
-  });
-  it('pays gold for a win, accuracy above the floor and great moves', () => {
-    expect(goldFor({ userResult: 'win', advanced: true, accuracy: 80, greats: 1 })).toEqual({ parts: [{ label: 'Win', amount: 4 }, { label: 'Accuracy 80%', amount: 5 }, { label: '1 great move', amount: 2 }], total: 11 });
-    expect(goldFor({ userResult: 'draw', advanced: true, accuracy: 50, greats: 0 }).total).toBe(3);
-    expect(goldFor({ userResult: 'loss', advanced: false, accuracy: 50, greats: 0 }).total).toBe(0);
-  });
-  it('turns time boons into clock settings for your colour only', () => {
-    expect(gameStartMods(['extraMinute', 'steadyHand', 'openingPrep'], 'b')).toEqual({ extraMs: { b: 40_000 }, extraInc: { b: 1_000 }, freeMoves: 5 });
-    expect(gameStartMods(['extraMinute', 'steadyHand', 'openingPrep'], 'b', { extraMinute: 2, steadyHand: 2, openingPrep: 2 })).toEqual({ extraMs: { b: 60_000 }, extraInc: { b: 2_000 }, freeMoves: 8 });
-    expect(gameStartMods(['extraMinute', 'steadyHand', 'openingPrep'], 'w', { extraMinute: 3, steadyHand: 3, openingPrep: 3 })).toEqual({ extraMs: { w: 90_000 }, extraInc: { w: 3_000 }, freeMoves: 12 });
-    expect(gameStartMods([], 'w')).toEqual({ extraMs: {}, extraInc: {}, freeMoves: 0 });
-  });
-  it('Second Chance replays a knockout once, colours swapped; Long Night weakens the finalist', () => {
-    let c: ReturnType<typeof newCup> = { ...newCup('gold', 3, 0), boons: ['secondChance'], nextStart: { fen: 'x', sans: ['e4'], name: 'Battlefield' } };
-    const rec = { opponentId: yourOpponent(c)!, elo: 800, color: 'w' as const, result: 'loss' as const, reason: 'time', moves: 30 };
-    expect(secondChanceApplies(c, 'loss', 'w')).toBe(true);
-    expect(secondChanceApplies(c, 'draw', 'b')).toBe(false);
-    c = applySecondChance(c, rec);
-    expect(currentRound(c)).toBe(0);
+  it('a draw with Black (the semi-final) sends you through; with White it puts you out', () => {
+    let c = newCup('gold', 5, 0);
+    expect(yourColor(c)).toBe('w');
+    expect(applyResult(c, rec(c, 'draw')).place).toBe('quarter');
+    c = applyResult(c, rec(c, 'win'));
     expect(yourColor(c)).toBe('b');
-    expect(c.yours[0].replayed).toBe(true);
-    expect(c.nextStart).toBeUndefined();
-    expect(secondChanceApplies(c, 'loss', 'b')).toBe(false);
-    let d = newCup('gold', 3, 0);
-    d = applyResult(d, { ...rec, result: 'win' });
-    d = applyResult(d, { ...rec, color: 'b', result: 'win', opponentId: yourOpponent(d)! });
-    expect(opponentRating(d)).toBe(700);
-    expect(opponentRating({ ...d, boons: ['longNight'] })).toBe(670);
-    expect(opponentRating({ ...d, boons: ['longNight'], levels: { longNight: 2 } })).toBe(650);
-    expect(opponentRating({ ...d, boons: ['longNight'], levels: { longNight: 3 } })).toBe(620);
-    // Second Chance I can't save a final; II can, III adds a minute to the replay.
-    expect(secondChanceApplies({ ...d, boons: ['secondChance'] }, 'loss', 'w')).toBe(false);
-    expect(secondChanceApplies({ ...d, boons: ['secondChance'], levels: { secondChance: 2 } }, 'loss', 'w')).toBe(true);
-    expect(applySecondChance({ ...d, boons: ['secondChance'], levels: { secondChance: 3 } }, rec).nextExtraMs).toBe(60_000);
+    c = applyResult(c, rec(c, 'draw'));
+    expect(c.place).toBeUndefined();
+    expect(currentRound(c)).toBe(2);
   });
-  it('Battlefield offers three different book positions 4–8 half-moves in', () => {
-    const pool = battlefieldPool();
-    expect(pool.length).toBeGreaterThan(10);
-    for (const p of pool) {
-      expect(p.sans.length).toBeGreaterThanOrEqual(4);
-      expect(p.sans.length).toBeLessThanOrEqual(8);
-      expect(() => new Chess(p.fen)).not.toThrow();
-    }
-    const o = battlefieldOptions(Math.random);
-    expect(new Set(o.map((x) => x.fen)).size).toBe(3);
+
+  it('leaving counts as going out in that round', () => {
+    let c = newCup('gold', 5, 0);
+    c = applyResult(c, rec(c, 'win'));
+    const out = withdraw(c, 5);
+    expect(out.place).toBe('semi');
+    expect(out.withdrew).toBe(true);
+    expect(champion(out)).toBeTruthy();
+    expect(out.yours).toHaveLength(1);
+  });
+
+  it('news uses usernames, and sometimes the clock decides', () => {
+    let c = newCup('gold', 3, 0);
+    c = applyResult(c, rec(c, 'win'));
+    const lines = chatter(c, 0);
+    expect(lines.length).toBeGreaterThan(0);
+    const names = Object.values(c.players).map((p) => p.name);
+    expect(names.some((n) => lines[0].includes(n))).toBe(true);
+    const sims = Array.from({ length: 200 }, (_, s) => simulateRound(['a', 'b', 'c', 'd'], { a: 500, b: 500, c: 500, d: 500 }, s, 0)).flat();
+    expect(sims.some((m) => m.flagged)).toBe(true);
+    const flagged = { ...c, sims: [[{ ...c.sims[0][0], flagged: 3 }]] };
+    expect(chatter(flagged, 0)[0]).toMatch(/flagged .+ with 3 seconds left\./);
   });
 });
 
-import { QUIRKS, QUIRK_IDS, assignQuirks, hiddenQuirk, lineMove, quirkById, quirkEffects, type QuirkCtx } from '../cups/quirks';
-import { botMods, quirkOpening } from '../cups/mods';
+describe('cups · performance rating', () => {
+  it('average opponent rating + 400 × (W − L) / N, draws count as half', () => {
+    expect(performance([])).toBeNull();
+    expect(performance([{ elo: 500, result: 'win' }, { elo: 600, result: 'win' }, { elo: 700, result: 'loss' }])).toBe(Math.round(600 + 400 / 3));
+    expect(performance([{ elo: 600, result: 'draw' }, { elo: 600, result: 'win' }])).toBe(800);
+    expect(performance([{ elo: 600, result: 'draw' }])).toBe(600);
+  });
 
-describe('cups: opponent quirks', () => {
-  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-  const after = (sans: string) => { const c = new Chess(); for (const m of sans.split(' ').filter(Boolean)) c.move(m); return c.fen(); };
-  const ctx = (o: Partial<QuirkCtx> = {}): QuirkCtx => ({ fen: START, sans: [], moveNo: 1, bot: 'w', me: 'b', botLeftMs: 600_000, state: {}, fromStart: true, ...o });
-  const move = (fen: string, san: string) => new Chess(fen).move(san);
-  it('has the fifteen player types, each with an icon and one plain sentence', () => {
-    expect(QUIRK_IDS.sort()).toEqual(['comebackKid', 'copycat', 'earlyQueen', 'endgameGrinder', 'fastStarter', 'gambiteer', 'pawnGrabber', 'pawnStormer', 'slowStarter', 'speedster', 'tilter', 'timeTrouble', 'trapper', 'turtle', 'uncastled'].sort());
-    for (const q of QUIRKS) {
-      expect(q.text.length).toBeGreaterThan(15);
-      expect(q.glyph).toBeTruthy();
-      expect(q.act.startsWith(q.name)).toBe(true);
-    }
-  });
-  it('never repeats a quirk in a cup and avoids recent ones', () => {
-    const field = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
-    const recent = ['speedster', 'turtle', 'copycat', 'tilter', 'gambiteer', 'trapper'];
-    const q = assignQuirks(field, recent, rng(5));
-    expect(new Set(Object.values(q)).size).toBe(7);
-    expect(Object.values(q).some((x) => recent.includes(x))).toBe(false);
-    const h = hiddenQuirk(Object.values(q), recent, rng(2));
-    expect(Object.values(q)).not.toContain(h);
-    expect(recent).not.toContain(h);
-  });
-  it('player types: phase ratings, how they rate you, think habits and resign temperament', () => {
-    const Q = TUNING.quirks;
-    expect(quirkEffects(['speedster'], ctx()).think).toBe(Q.speedster.think);
-    expect(quirkEffects(['speedster'], ctx()).pressure).toBe(Q.speedster.pressure);
-    expect(quirkEffects(['timeTrouble'], ctx({ moveNo: 5 })).think).toBe(Q.timeTrouble.think);
-    expect(quirkEffects(['timeTrouble'], ctx({ moveNo: 20 })).think).toBe(1);
-    expect(quirkEffects(['timeTrouble'], ctx({ moveNo: 30, botLeftMs: 40_000 })).temp).toBeCloseTo(Q.timeTrouble.lowTemp);
-    expect(quirkEffects(['fastStarter'], ctx({ moveNo: 3 })).elo).toBe(Q.fastStarter.openingElo);
-    expect(quirkEffects(['fastStarter'], ctx({ moveNo: 30 })).elo).toBe(Q.fastStarter.laterElo);
-    expect(quirkEffects(['slowStarter'], ctx({ moveNo: 3 })).elo).toBe(Q.slowStarter.openingElo);
-    expect(quirkEffects(['slowStarter'], ctx({ moveNo: 13 })).elo).toBe(Q.slowStarter.laterElo);
-    expect(quirkEffects(['comebackKid'], ctx({ botEval: -200 })).elo).toBe(Q.comebackKid.elo);
-    expect(quirkEffects(['comebackKid'], ctx({ botEval: 50 })).elo).toBe(0);
-    expect(quirkEffects(['tilter'], ctx({ state: { tilt: 3 } }))).toMatchObject({ elo: Q.tilter.elo, think: Q.tilter.think });
-    expect(quirkById('tilter')!.afterUserMove!(ctx(), 3)).toEqual({ tilt: 6 });
-    expect(quirkEffects(['endgameGrinder'], ctx({ fen: '4k3/8/8/8/8/8/4R3/4K2R w - - 0 40' })).elo).toBe(Q.endgameGrinder.queensOffElo);
-    expect(quirkEffects(['earlyQueen'], ctx()).oppo).toBe(Q.earlyQueen.oppo);
-    expect(quirkEffects(['turtle'], ctx()).resign).toBe('stubborn');
-    expect(quirkEffects(['earlyQueen'], ctx()).resign).toBe('proud');
-    expect(quirkEffects(['earlyQueen', 'turtle'], ctx()).resign).toBe('stubborn');
-    for (const q of QUIRKS) expect(q.type.length, q.id).toBeGreaterThan(20);
-  });
-  it('opening quirks pick real book lines: gambits, traps, an early queen', () => {
-    const r = () => 0;
-    expect(quirkById('gambiteer')!.opening!(ctx({ fen: after('e4 e5'), sans: ['e4', 'e5'], moveNo: 2 }), r)).toBe('f2f4');
-    expect(quirkById('gambiteer')!.opening!(ctx({ fen: after('d4'), sans: ['d4'], bot: 'b', me: 'w' }), r)).toBe('e7e5');
-    expect(quirkById('earlyQueen')!.opening!(ctx({ fen: after('e4 e5'), sans: ['e4', 'e5'], moveNo: 2 }), r)).toBe('d1h5');
-    const trap = quirkById('trapper')!.opening!(ctx({ fen: after('e4 e5'), sans: ['e4', 'e5'], moveNo: 2 }), r);
-    expect(trap).toBeTruthy();
-    expect(quirkById('gambiteer')!.opening!(ctx({ fromStart: false, sans: ['e4', 'e5'], fen: after('e4 e5') }), r)).toBeNull();
-    expect(lineMove([['e4', 'e5', 'Ke2']], ['e4', 'e5'], after('e4 e5'), r)).toBe('e1e2');
-    expect(lineMove([['e4', 'c5']], ['e4', 'e5'], after('e4 e5'), r)).toBeNull();
-  });
-  it('style quirks re-weight Maia’s moves, never adding new ones', () => {
-    const f1 = after('e4 d5');
-    expect(quirkEffects(['pawnGrabber'], ctx({ fen: f1, moveNo: 2 })).weight(move(f1, 'exd5'))).toBe(4);
-    expect(quirkEffects(['earlyQueen'], ctx({ fen: after('e4 e5'), moveNo: 2 })).weight(move(after('e4 e5'), 'Qh5'))).toBe(5);
-    const fc = after('e4 e5 Nf3 Nc6 Bc4 Bc5');
-    expect(quirkEffects(['uncastled'], ctx({ fen: fc, moveNo: 4 })).weight(move(fc, 'O-O'))).toBeCloseTo(TUNING.quirks.uncastled.castleWeight);
-    const fm = after('e4');
-    expect(quirkEffects(['copycat'], ctx({ fen: fm, bot: 'b', me: 'w', lastUserUci: 'e2e4' })).weight(move(fm, 'e5'))).toBe(TUNING.quirks.copycat.weight);
-    const ft = after('e4 e5 Nf3 Nc6 Bb5 a6');
-    expect(quirkEffects(['turtle'], ctx({ fen: ft, moveNo: 4 })).weight(move(ft, 'Bxc6'))).toBeCloseTo(2.2);
-    expect(quirkEffects(['endgameGrinder'], ctx({ fen: ft, moveNo: 4, botEval: 20 })).weight(move(ft, 'Bxc6'))).toBe(2.5);
-    for (const q of QUIRKS) {
-      const e = quirkEffects([q.id], ctx({ fen: ft, moveNo: 4, botEval: 0, lastUserUci: 'a7a6' }));
-      for (const m of new Chess(ft).moves({ verbose: true })) expect(e.weight(m)).toBeGreaterThan(0);
-    }
-  });
-  it('combines quirks with Rattled into the opponent’s settings', () => {
-    const g = { ...newCupGame({ cupId: 'c', tier: 'gold', round: 2, opponentId: 'tom', elo: 900, userColor: 'b', timeControl: '600+0', boons: ['rattled'], quirks: ['speedster'], hidden: 'slowStarter' }, 0), rattled: 2 };
-    const m = botMods(g, ctx());
-    expect(m.thinkFactor).toBe(TUNING.quirks.speedster.think);
-    expect(m.tempDelta).toBeCloseTo(TUNING.quirks.speedster.temp + TUNING.boons.rattledTemp[0]);
-    expect(m.eloDelta).toBe(TUNING.quirks.slowStarter.openingElo);
-    expect(m.pressureFactor).toBe(TUNING.quirks.speedster.pressure);
-    expect(botMods({ ...g, levels: { rattled: 3 } }, ctx()).tempDelta).toBeCloseTo(TUNING.quirks.speedster.temp + TUNING.boons.rattledTemp[2]);
-    expect(quirkOpening({ ...g, quirks: ['gambiteer'], hidden: undefined }, ctx({ fen: after('e4 e5'), sans: ['e4', 'e5'] }), () => 0)).toEqual({ uci: 'f2f4', quirk: 'gambiteer' });
+  it('is capped at ±400 from the average', () => {
+    expect(performance([{ elo: 500, result: 'win' }, { elo: 600, result: 'win' }, { elo: 700, result: 'win' }])).toBe(1000);
+    expect(performance([{ elo: 500, result: 'loss' }])).toBe(100);
   });
 });
 
-import { chatter, chronicle, credit, cupMemory, gameLine, rivalLine } from '../cups/story';
-import { decisiveMoment } from '../cups/game';
-import { summarize } from '../cups/cup';
-
-describe('cups: the story', () => {
-  const noPronouns = (l: string) => expect(/\b(he|she|him|her|his|hers)\b/i.test(l), l).toBe(false);
-  const finished = () => {
-    let c = newCup('silver', 11, 1000);
-    const rec = (result: 'win' | 'loss' | 'draw', extra = {}) => ({ opponentId: yourOpponent(c)!, elo: opponentRating(c), color: yourColor(c), result, reason: 'checkmate', moves: 22, accuracy: 80, opening: 'Italian Game', ...extra });
-    c = applyResult(c, rec('win'));
-    c = applyResult(c, rec('draw', { reason: 'repetition' }));
-    c = applyResult(c, rec('win', { reason: 'time', clockLeft: 4, events: [{ ply: 30, kind: 'boon', id: 'secondWind', text: 'Second Wind: +30 s' }] }), { now: 2000 });
-    return { ...c, boons: ['secondWind' as const] };
+describe('cups · stars, the styles you have beaten, the nemesis', () => {
+  const won = (acc: number, draws = false) => {
+    let c = newCup('gold', 5, 0);
+    c = applyResult(c, rec(c, 'win'));
+    c = applyResult(c, rec(c, draws ? 'draw' : 'win'));
+    c = applyResult(c, rec(c, 'win', { accuracy: acc }));
+    return c;
   };
-  it('chats about the other matches and the road ahead, naming characters without pronouns', () => {
-    const c = finished();
-    for (let r = 0; r < 3; r++) {
-      const lines = chatter(c, r);
-      expect(lines.length).toBeGreaterThanOrEqual(1);
-      expect(lines.length).toBeLessThanOrEqual(2);
-      lines.forEach(noPronouns);
-    }
-    expect(chatter(c, 2).join(' ')).toMatch(/cup is yours/);
+
+  it('three stars per tier: win the cup, win every game, win the final with 80%+ accuracy', () => {
+    expect(starsEarned(won(85))).toEqual([true, true, true]);
+    expect(starsEarned(won(79))).toEqual([true, true, false]);
+    expect(starsEarned(won(90, true))).toEqual([true, false, true]);
+    expect(TUNING.stars.finalAccuracy).toBe(80);
+    expect(allStars()).toBe(21);
   });
-  it('rivals remember cups and results', () => {
-    const h = [{ id: 'x', tier: 'silver', place: 'semi' as const, endedAt: 5, moves: 40, charmsUsed: 0, secondChance: false, eliminatedBy: 'tom', beaten: ['lily'] }];
-    expect(cupMemory(h, 'lily')).toEqual({ youKnockedOut: 'silver' });
-    expect(cupMemory(h, 'tom')).toEqual({ theyKnockedYouOut: 'silver' });
-    expect(cupMemory(h, 'mei')).toEqual({});
-    expect(rivalLine({ youKnockedOut: 'silver' }, () => 0)).toBe('You knocked me out of the Silver Cup. Not this time.');
-    expect(rivalLine({ theyKnockedYouOut: 'gold' }, () => 0)).toMatch(/Gold Cup/);
-    expect(rivalLine({ record: { w: 3, l: 1, d: 0, stars: 0, bestAccuracy: 0 } }, () => 0)).toMatch(/beaten me 3 times/);
-    expect(rivalLine({ record: { w: 0, l: 2, d: 0, stars: 0, bestAccuracy: 0 } }, () => 0)).toMatch(/won 2 of our 2/);
-    expect(rivalLine({})).toBeNull();
+
+  it('new stars are marked; ones you already hold stay', () => {
+    const end = cupEnd(won(85), { stars: { gold: [true, false, false] }, nemesesBeaten: [] });
+    expect(end.stars).toEqual([true, true, true]);
+    expect(end.newStars).toEqual([false, true, true]);
+    expect(starCount(end.patch.stars!)).toBe(3);
   });
-  it('credits the boon or charm that made a visible difference', () => {
-    const base = { round: 2, opponentId: 'tom', elo: 800, color: 'w' as const, moves: 30, advanced: true };
-    expect(credit({ ...base, result: 'win', reason: 'time', clockLeft: 4 }, ['extraMinute'])).toBe('Extra Minute');
-    expect(credit({ ...base, result: 'draw', reason: 'repetition' }, ['drawOdds'])).toBe('Draw Odds');
-    expect(credit({ ...base, result: 'win', reason: 'checkmate', events: [{ ply: 5, kind: 'charm', id: 'threatBell', text: 'Threat Bell rang: …' }] }, [])).toBe('Threat Bell');
-    expect(credit({ ...base, result: 'win', reason: 'checkmate' }, [])).toBeNull();
+
+  it('beating an opponent with a type counts it; all fifteen completes the styles', () => {
+    let codex = {};
+    const r1 = codexAfterGame(codex, ['turtle', 'tilter'], true);
+    expect(r1.firsts).toEqual(['turtle', 'tilter']);
+    codex = r1.codex;
+    expect(codexAfterGame(codex, ['turtle'], true).firsts).toEqual([]);
+    expect(codexAfterGame(codex, ['speedster'], false).codex).toMatchObject({ speedster: { faced: 1, beaten: 0 } });
+    expect(codexDone(Object.fromEntries(QUIRKS.map((q) => [q.id, { faced: 1, beaten: 1 }])))).toBe(true);
+    expect(QUIRKS).toHaveLength(15);
   });
-  it('writes one line per game from what happened, and highlight stats', () => {
-    const c = finished();
+
+  it('whoever knocks you out becomes your nemesis (a stranger stored whole); beating them clears it', () => {
+    let c = newCup('gold', 5, 0);
+    c = applyResult(c, rec(c, 'loss'));
+    const n = nemesisAfterCup(undefined, c).nemesis!;
+    expect(n.id).toBe(c.yours[0].opponentId);
+    expect(n.stranger?.name).toBe(c.players[n.id].name);
+    let d = newCup('gold', 6, 0, { nemesis: n });
+    // Through to the final, where the nemesis waits (they win their other matches).
+    d = applyResult(d, rec(d, 'win'));
+    d = applyResult(d, rec(d, 'win'));
+    expect(yourOpponent(d)).toBe(n.id);
+    d = applyResult(d, rec(d, 'win'));
+    expect(nemesisAfterCup(n, d)).toEqual({ nemesis: undefined, beaten: n.id });
+    // Leaving a cup makes no one your nemesis.
+    expect(cupEnd(withdraw(newCup('gold', 5, 0)), { stars: {}, nemesesBeaten: [] }).patch.nemesis).toBeUndefined();
+  });
+
+  it('the chronicle counts games, moves, accuracy and performance (no gold, boons or charms)', () => {
+    const c = won(85);
     const ch = chronicle(c, 'Dom');
-    expect(ch.lines.length).toBe(3);
-    expect(ch.lines[0]).toMatch(/^Quarter-final: checkmated .+ in 22 moves in the Italian Game\.$/);
-    expect(ch.lines[1]).toMatch(/drew with .+ and went through/);
-    expect(ch.lines[2]).toBe(`Final: won on time against ${OPPONENTS.find((o) => o.id === c.yours[2].opponentId)!.name} with 4 seconds left in the Italian Game, thanks to Second Wind.`);
-    ch.lines.forEach(noPronouns);
-    expect(ch.title).toBe('Silver Cup · Champion');
-    expect(ch.stats.find((s) => s.label === 'Games')!.value).toBe('3');
-    expect(gameLine({ round: 0, opponentId: 'tom', elo: 400, color: 'w', result: 'loss', reason: 'resignation', moves: 18, advanced: false, decisive: { who: 'you', san: 'Qxb7', moveNo: 12, kind: 'blunder' } }, [])).toMatch(/12\.Qxb7 was the turning point/);
-    expect(summarize(c)).toMatchObject({ tier: 'silver', place: 'winner', moves: 66, beaten: c.yours.map((r) => r.opponentId) });
+    expect(ch.stats.map((s) => s.label)).toEqual(['Games', 'Moves', 'Accuracy', 'Performance']);
+    expect(ch.lines).toHaveLength(3);
+    expect(gameLine(c, c.yours[0])).toMatch(/^Quarter-final: checkmated .+ in 25 moves\.$/);
+    expect(ch.stats.some((s) => /Gold|Boons|Charms/.test(s.label))).toBe(false);
+    expect(ch.lines.join(' ')).not.toMatch(/thanks to|boon|charm|Laurel/i);
   });
-  it('finds the decisive moment', () => {
-    const cp = (v: number) => ({ type: 'cp' as const, value: v });
-    const p = (isUser: boolean, san: string, ev: number, extra = {}) => ({ uci: 'e2e4', san, color: (isUser ? 'w' : 'b') as 'w' | 'b', fenBefore: '', fenAfter: '', isUser, evalAfter: cp(ev), ...extra });
-    const plies = [p(true, 'e4', 30), p(false, 'f6', 40), p(true, 'Nf3', 40), p(false, 'g5', 900), p(true, 'Qh5', 10000)];
-    expect(decisiveMoment(plies, 'w', 'win')).toEqual({ who: 'them', san: 'g5', moveNo: 2, kind: 'blunder' });
-    const lost = [p(true, 'e4', 30), p(false, 'e5', 30), p(true, 'Qh5', -400, { wpLoss: 35, classification: 'blunder' })];
-    expect(decisiveMoment(lost, 'w', 'loss')).toEqual({ who: 'you', san: 'Qh5', moveNo: 2, kind: 'blunder' });
+
+  it('characters remember you from past cups', () => {
+    const hist = [{ id: 'x', tier: 'gold', place: 'semi' as const, endedAt: 5, moves: 40, beaten: ['s1'], eliminatedBy: 'maya' }];
+    expect(cupMemory(hist, 'maya')).toEqual({ theyKnockedYouOut: 'gold' });
+    expect(rivalLine({ theyKnockedYouOut: 'gold' }, () => 0)).toMatch(/Gold Cup/);
   });
 });
 
-import { LAUREL_SHOP, boardOwned, cabinet, canBuy, laurelsFor, piecesOwned, shopItem } from '../cups/laurels';
-import { sponsorOffers } from '../cups/sponsors';
-import { FRAMES, TITLES } from '../lib/avatars';
-import { meets } from '../lib/rewards/cosmetics';
+describe('cups · round 10 migration', () => {
+  const oldMeta = {
+    laurels: 9,
+    unlocks: ['drawOdds', 'board:frost', 'frame:gold', 'frame:hunter', 'title:hunter', 'secondChance'],
+    recentQuirks: ['turtle'],
+    history: [{ id: 'gold-1', tier: 'gold', place: 'winner', endedAt: 1, moves: 70, charmsUsed: 2, secondChance: false, beaten: ['maya'], heat: 3 }],
+    levels: { rewind: 2 },
+    heatBest: { gold: 3 },
+    stars: { gold: [true, false, true] },
+    codex: { turtle: { faced: 2, beaten: 1 } },
+    nemesis: { id: 'maya', grudge: 2, quirk: 'turtle', tier: 'gold' },
+    nemesesBeaten: ['tom'],
+    contractsDone: 3,
+  };
 
-describe('cups: Laurels, the Laurel shop and the trophy cabinet', () => {
-  it('pays Laurels by finish: semi 1, final 2, win 3, quarter 0', () => {
-    expect((['quarter', 'semi', 'final', 'winner'] as const).map(laurelsFor)).toEqual([0, 1, 2, 3]);
+  it('meta: history, stars (the Heat star counts as the third star), codex, nemesis, recent types kept; the economy dropped', () => {
+    const { meta, changed, hadOld } = migrateMeta(oldMeta as never);
+    expect(changed).toBe(true);
+    expect(hadOld).toBe(true);
+    expect(meta.v).toBe(2);
+    expect(meta.stars).toEqual({ gold: [true, false, true] });
+    expect(meta.codex).toEqual({ turtle: { faced: 2, beaten: 1 } });
+    expect(meta.recentQuirks).toEqual(['turtle']);
+    expect(meta.nemesesBeaten).toEqual(['tom']);
+    // Maya is the Gold Cup's character: she can come back.
+    expect(meta.nemesis).toEqual({ id: 'maya', grudge: 2, tier: 'gold' });
+    expect(meta.history[0]).toEqual({ id: 'gold-1', tier: 'gold', place: 'winner', endedAt: 1, moves: 70, beaten: ['maya'] });
+    expect(Object.keys(meta)).not.toContain('laurels');
+    expect(JSON.stringify(meta)).not.toMatch(/laurels|levels|heatBest|contractsDone/);
+    expect(MIGRATION_NOTICE).toBe('Cups are plain tournaments now: no boons, charms or Laurels. Your trophies, stars and cup history are kept.');
   });
-  it('sells the four boon unlocks, Battlefield, 5 pixel skins and a frame per tier at 2–6 Laurels', () => {
-    expect(LAUREL_SHOP.filter((i) => i.kind === 'boon').map((i) => i.id).sort()).toEqual(['drawOdds', 'homePrep', 'longNight', 'secondChance']);
-    expect(LAUREL_SHOP.filter((i) => i.kind === 'charm').map((i) => i.id)).toEqual(['battlefield']);
-    expect(LAUREL_SHOP.filter((i) => i.kind === 'board' || i.kind === 'pieces').length).toBe(5);
-    expect(LAUREL_SHOP.filter((i) => i.kind === 'frame').length).toBe(5);
-    for (const i of LAUREL_SHOP) {
-      expect(i.price).toBeGreaterThanOrEqual(2);
-      expect(i.price).toBeLessThanOrEqual(6);
+
+  it('owned frames (and titles) from the Laurel shop stay yours; boons and boards go', () => {
+    const { meta } = migrateMeta(oldMeta as never);
+    expect(meta.owned).toEqual(['frame:gold', 'frame:hunter', 'title:hunter']);
+  });
+
+  it('a nemesis who can no longer come back (a character outside their tier) is let go; already migrated meta is untouched', () => {
+    const { meta } = migrateMeta({ ...oldMeta, nemesis: { id: 'viktor', grudge: 1, tier: 'bronze' } } as never);
+    expect(meta.nemesis).toBeUndefined();
+    const again = migrateMeta(meta);
+    expect(again.changed).toBe(false);
+    expect(again.meta).toEqual(meta);
+    expect(migrateMeta(null).meta).toEqual(EMPTY_META);
+  });
+
+  it('a cup in progress continues on the hub (v3): field, rounds, records and nemesis kept, the economy dropped', () => {
+    const field = ['lily', 'tom', 'maya', 'jonas', 'priya', 'marcus', 'mei'];
+    const old = {
+      v: 2,
+      id: 'gold-77',
+      tier: 'gold',
+      seed: 77,
+      startedAt: 5,
+      field,
+      ratings: Object.fromEntries(field.map((f, i) => [f, 500 + i * 33])),
+      rounds: [seedBracket(field), [YOU, 'maya', 'priya', 'marcus']],
+      sims: [[{ a: 'tom', b: 'maya', winner: 'maya', moves: 30 }]],
+      yours: [
+        { round: 0, opponentId: 'lily', elo: 500, color: 'w', result: 'loss', reason: 'checkmate', advanced: false, moves: 20, replayed: true, gold: 0 },
+        { round: 0, opponentId: 'lily', elo: 500, color: 'b', result: 'win', reason: 'checkmate', advanced: true, moves: 30, gold: 6, events: [], greats: 1 },
+      ],
+      boons: ['drawOdds'],
+      charms: ['rewind'],
+      gold: 12,
+      flow: 'shop',
+      shop: ['rewind'],
+      lastGold: [],
+      charmsUsed: 1,
+      quirks: { maya: 'turtle', priya: 'speedster' },
+      hidden: 'tilter',
+      levels: { rewind: 2 },
+      heat: ['sharper'],
+      sponsor: 'x',
+      secondChanceUsed: true,
+      nemesis: { id: 'priya', grudge: 1 },
+      rewards: [],
+    };
+    const c = migrateCup(old as never)!;
+    expect(c.v).toBe(3);
+    expect(c.field).toEqual(field);
+    expect(c.rounds).toEqual(old.rounds);
+    expect(c.yours).toHaveLength(1);
+    expect(c.yours[0]).toEqual({ round: 0, opponentId: 'lily', elo: 500, color: 'b', result: 'win', reason: 'checkmate', advanced: true, moves: 30 });
+    expect(c.nemesis).toEqual({ id: 'priya', grudge: 1 });
+    expect(c.legacyField).toBe(true);
+    expect(c.players.maya.types).toEqual(['turtle']);
+    expect(currentRound(c)).toBe(1);
+    // It plays on as it was: the all-character field at band ratings.
+    expect(playRating(c, yourOpponent(c)!)).toBe(600);
+    for (const k of ['boons', 'charms', 'gold', 'flow', 'shop', 'lastGold', 'charmsUsed', 'hidden', 'levels', 'heat', 'sponsor', 'secondChanceUsed', 'rewards', 'quirks', 'ratings']) expect(Object.keys(c)).not.toContain(k);
+    // Older formats can't continue.
+    expect(migrateCup({ v: 1 } as never)).toBeNull();
+    expect(migrateCup(c as never)).toBe(c);
+  });
+});
+
+describe('cups · the store, through the play store', () => {
+  beforeEach(async () => {
+    const { db } = await import('../lib/db');
+    await db.kv.clear();
+    const { useCup } = await import('../cups/store');
+    const { useCupsMeta } = await import('../cups/meta');
+    useCup.setState({ cup: null, trophies: {}, loaded: false, view: 'list' });
+    useCupsMeta.setState({ ...EMPTY_META, loaded: false });
+  });
+
+  it('a cup game mid-way in the old slot is discarded on load (the round restarts); a v2 cup becomes v3', async () => {
+    const { kvGet, kvSet } = await import('../lib/db');
+    const field = ['lily', 'tom', 'maya', 'jonas', 'priya', 'marcus', 'mei'];
+    await kvSet('cupState', { v: 2, id: 'gold-1', tier: 'gold', seed: 1, startedAt: 1, field, ratings: {}, rounds: [seedBracket(field)], sims: [], yours: [], boons: [], charms: [], gold: 4, quirks: {}, levels: {}, heat: [], charmsUsed: 0 });
+    await kvSet('cupGame', { v: 1, cupId: 'gold-1', round: 0, plies: [{ san: 'e4' }] });
+    await kvSet('cupsMeta', { laurels: 3, unlocks: ['frame:silver'], recentQuirks: [], history: [], levels: {}, heatBest: {}, stars: {}, codex: {}, nemesesBeaten: [], contractsDone: 0 });
+    const { useCup } = await import('../cups/store');
+    await useCup.getState().load();
+    const c = useCup.getState().cup!;
+    expect(c.v).toBe(3);
+    expect(currentRound(c)).toBe(0);
+    expect(await kvGet('cupGame', 'gone')).toBeNull();
+    expect((await kvGet<{ v: number }>('cupState', { v: 0 })).v).toBe(3);
+    expect(await kvGet('cupsNotice', [])).toEqual([MIGRATION_NOTICE]);
+    expect((await kvGet<{ owned: string[] }>('cupsMeta', { owned: [] })).owned).toEqual(['frame:silver']);
+    expect(useCup.getState().view).toBe('hub');
+  });
+
+  it('one game at a time: a Play-tab game in progress blocks the cup match', async () => {
+    const { useCup } = await import('../cups/store');
+    const { usePlay } = await import('../lib/store/play');
+    await useCup.getState().load();
+    await useCup.getState().enter('gold', 3);
+    const calls: unknown[] = [];
+    usePlay.setState({ game: { id: 'play', userColor: 'w', elo: 600, opponentId: 'maya', startFen: '', startedAt: 1, plies: [], takebacks: 0, hintsUsed: 0, told: [] } as never, phase: 'userTurn', newGame: (...a: unknown[]) => void calls.push(a) } as never);
+    expect(await useCup.getState().startMatch()).toBe(false);
+    expect(calls).toHaveLength(0);
+    usePlay.setState({ game: null, phase: 'setup' });
+  });
+
+  it('a full cup: win, win, win → the trophy, stars and the tier frame; the play store gets each match', async () => {
+    const { useCup, cupGameEnded } = await import('../cups/store');
+    const { usePlay } = await import('../lib/store/play');
+    const { getTrophies } = await import('../cups/ladder');
+    const { useCupsMeta } = await import('../cups/meta');
+    await useCup.getState().load();
+    await useCup.getState().enter('silver', 21);
+    const started: { color: string; elo: number; opp?: string; opts: { cup: { id: string; round: number; player: string }; stranger?: { name: string; rating: number }; timeControl: string; match: boolean } }[] = [];
+    usePlay.setState({
+      game: null,
+      phase: 'setup',
+      newGame: (color: string, elo: number, _f: unknown, opp: string | undefined, opts: never) => {
+        started.push({ color, elo, opp, opts });
+        usePlay.setState({ game: { id: 'play', userColor: color, elo, opponentId: opp, startFen: '', startedAt: started.length, plies: [], takebacks: 0, hintsUsed: 0, told: [], cup: (opts as { cup: unknown }).cup, stranger: (opts as { stranger?: unknown }).stranger } as never, phase: 'userTurn' });
+      },
+    } as never);
+    for (let round = 0; round < 3; round++) {
+      expect(await useCup.getState().startMatch()).toBe(true);
+      const s = started[round];
+      const c = useCup.getState().cup!;
+      expect(s.opts.cup).toEqual({ id: c.id, tier: 'silver', round, player: yourOpponent(c) });
+      expect(s.opts.timeControl).toBe('600+0');
+      expect(s.opts.match).toBe(true);
+      expect(s.elo).toBe(playRating(c, yourOpponent(c)!));
+      if (round < 2 || !c.players[yourOpponent(c)!].character) expect(s.opts.stranger?.name).toBe(c.players[yourOpponent(c)!].name);
+      const g = usePlay.getState().game!;
+      await cupGameEnded(g, { id: 100 + round, plies: [], summary: { accuracy: 88, biggestMistakePly: null } } as never, 'win', 'checkmate');
+      // Counted once, however often it's told.
+      await cupGameEnded(g, undefined, 'win', 'checkmate');
+      usePlay.setState({ game: null, phase: 'setup' });
     }
-    // Unlocked boons and charms join the random offers.
-    expect(boonPool(['drawOdds'])).toContain('drawOdds');
-  });
-  it('checks price, ownership and the tier trophy for frames', () => {
-    const frame = shopItem('frame:gold')!;
-    expect(canBuy(frame, 10, [], {})).toEqual({ ok: false, why: 'Win the Gold Cup first' });
-    expect(canBuy(frame, 10, [], { gold: 1 })).toEqual({ ok: true });
-    expect(canBuy(shopItem('secondChance')!, 3, [], {})).toEqual({ ok: false, why: '6 Laurels' });
-    expect(canBuy(shopItem('homePrep')!, 9, ['homePrep'], {})).toEqual({ ok: false, why: 'Owned' });
-    expect(shopItem('homePrep')!.price).toBe(2);
-    expect(boardOwned([], 'crypt')).toBe(true);
-    expect(boardOwned([], 'frost')).toBe(false);
-    expect(boardOwned(['board:frost'], 'frost')).toBe(true);
-    expect(piecesOwned([], 'board')).toBe(true);
-    expect(piecesOwned(['pieces:runic'], 'runic')).toBe(true);
-  });
-  it('tier frames unlock through the shop and titles through cup wins', () => {
-    const f = FRAMES.find((x) => x.id === 'tier-platinum')!;
-    const ctx = { level: 1, peak: 800, achievements: {}, challenges: new Set<string>(), gold: 0 };
-    expect(meets(f.unlock, ctx)).toBe(false);
-    expect(meets(f.unlock, { ...ctx, laurel: ['frame:platinum'] })).toBe(true);
-    expect(TITLES.some((t) => t.label === 'Diamond Champion')).toBe(true);
-  });
-  it('fills the trophy cabinet from finished cups and old trophies', () => {
-    const h = (o: object) => ({ id: Math.random().toString(), tier: 'bronze', place: 'winner' as const, endedAt: 1, moves: 80, charmsUsed: 1, secondChance: false, beaten: [], ...o });
-    const rows = cabinet([h({ moves: 70 }), h({ moves: 95, charmsUsed: 0 }), h({ place: 'semi', tier: 'silver' }), h({ tier: 'silver', secondChance: true })], { bronze: 3, gold: 1 });
-    expect(rows.find((r) => r.tier === 'bronze')).toEqual({ tier: 'bronze', won: 3, best: 'winner', fastest: 70, noCharms: true, secondChance: false });
-    expect(rows.find((r) => r.tier === 'silver')).toMatchObject({ won: 1, best: 'winner', secondChance: true });
-    expect(rows.find((r) => r.tier === 'gold')).toMatchObject({ won: 1, best: 'winner', fastest: null });
-    expect(rows.find((r) => r.tier === 'diamond')).toMatchObject({ won: 0, best: null });
-  });
-  it('offers three different sponsor contracts, the same for the same seed', () => {
-    const a = sponsorOffers('gold', 5);
-    expect(a).toHaveLength(3);
-    expect(new Set(a.map((s) => s.id)).size).toBe(3);
-    expect(sponsorOffers('gold', 5).map((s) => s.id)).toEqual(a.map((s) => s.id));
-  });
-});
-
-import { moveTokens } from '../cups/moveList';
-describe('cups: move list', () => {
-  const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-  it('numbers moves from the start and marks the newest', () => {
-    const t = moveTokens([], ['e4', 'e5', 'Nf3'], START);
-    expect(t.map((x) => `${x.no ?? ''}${x.san}`)).toEqual(['1.e4', 'e5', '2.Nf3']);
-    expect(t.map((x) => x.last)).toEqual([false, false, true]);
-  });
-  it('shows the opening the game started after dimmed, then continues the numbering', () => {
-    const t = moveTokens(['e4', 'c6'], ['d4'], 'rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2');
-    expect(t.map((x) => `${x.no ?? ''}${x.san}`)).toEqual(['1.e4', 'c6', '2.d4']);
-    expect(t.map((x) => x.dim)).toEqual([true, true, false]);
-  });
-  it('starts with "n…" when Black moves first', () => {
-    const t = moveTokens([], ['e5', 'Nf3'], 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1');
-    expect(t.map((x) => `${x.no ?? ''}${x.san}`)).toEqual(['1…e5', '2.Nf3']);
-  });
-});
-
-import { boonCard, charmCard, offerSize } from '../cups/boons';
-import { cupAdvances, drawPaysWin, heatOn } from '../cups/cup';
-import { HEATS, heatLaurels, heatOf } from '../cups/heat';
-import { codexAfterGame, cupEnd, nemesisAfterCup, starsEarned } from '../cups/mastery';
-import { EMPTY_META, upgradeCost } from '../cups/meta';
-import { SPONSORS, sponsorById, sponsorReward } from '../cups/sponsors';
-describe('cups: upgrades', () => {
-  it('level II is the original strength; I weaker, III stronger, for every list', () => {
-    const lists: number[][] = [TUNING.boons.extraMinuteMs, TUNING.boons.steadyHandIncMs, TUNING.boons.openingPrepMoves, TUNING.boons.secondWindAddMs, TUNING.boons.rattledTemp, TUNING.boons.rattledMoves, TUNING.boons.longNightElo, TUNING.charms.battlefieldOptions];
-    for (const l of lists) expect(l[0] < l[1] && l[1] < l[2]).toBe(true);
-    // Lower is better for prices and candidate cards.
-    for (const p of Object.values(TUNING.charms.prices)) expect(p[0] >= p[1] && p[1] >= p[2]).toBe(true);
-    expect(TUNING.charms.candidateCards).toEqual([4, 3, 2]);
-  });
-  it('costs Laurels to level up, up to level III', () => {
-    expect(upgradeCost(1)).toBe(TUNING.levels.cost[0]);
-    expect(upgradeCost(2)).toBe(TUNING.levels.cost[1]);
-    expect(upgradeCost(3)).toBeNull();
-  });
-  it('describes every boon and charm at every level', () => {
-    for (const l of [1, 2, 3]) {
-      for (const b of ALL_BOONS) expect(boonCard(b, l).text.length).toBeGreaterThan(20);
-      for (const c of ALL_CHARMS) expect(charmCard(c, l).text.length).toBeGreaterThan(20);
-    }
-    expect(boonCard('extraMinute', 1).short).toBe('+0:40 on your clock');
-    expect(boonCard('extraMinute', 3).short).toBe('+1:30 on your clock');
-    expect(charmCard('candidates', 3).short).toBe('2 moves, one best');
-  });
-  it('Draw Odds I works up to the semi-final; III pays win gold; Scout Report III shows 4 boons', () => {
-    let c = { ...newCup('gold', 3, 0), boons: ['drawOdds'] as BoonId[] };
-    expect(cupAdvances(c, 'draw', 'w')).toBe(true);
-    c = applyResult(c, { opponentId: yourOpponent(c)!, elo: 800, color: 'w', result: 'win', reason: 'mate', moves: 20 });
-    c = applyResult(c, { opponentId: yourOpponent(c)!, elo: 900, color: 'b', result: 'win', reason: 'mate', moves: 20 });
-    expect(cupAdvances(c, 'draw', 'w')).toBe(false);
-    expect(cupAdvances({ ...c, levels: { drawOdds: 2 } }, 'draw', 'w')).toBe(true);
-    expect(drawPaysWin({ ...c, levels: { drawOdds: 3 } }, 'draw', 'w')).toBe(true);
-    expect(offerSize(['scoutReport'], { scoutReport: 3 })).toBe(4);
-    expect(offerSize(['scoutReport'])).toBe(3);
-  });
-});
-describe('cups: heat', () => {
-  it('adds up heat and pays Laurels by finish', () => {
-    expect(heatOf(['sharper', 'doubleQuirk'])).toBe(3);
-    expect(heatLaurels(4, 'winner')).toBe(4);
-    expect(heatLaurels(4, 'final')).toBe(2);
-    expect(heatLaurels(4, 'quarter')).toBe(0);
-    expect(HEATS.length).toBe(7);
-  });
-  it('Sharper Field raises ratings; No Draw Odds takes away Black’s draw', () => {
-    const c = newCup('silver', 4, 0, [], { heat: ['sharper', 'noDrawOdds'] });
-    expect(heatOn(c, 'sharper')).toBe(true);
-    expect(opponentRating(c)).toBe(300 + 50);
-    expect(cupAdvances(c, 'draw', 'b')).toBe(false);
-    expect(cupAdvances(newCup('silver', 4, 0), 'draw', 'b')).toBe(true);
-  });
-});
-describe('cups: sponsors, stars, codex, nemesis', () => {
-  const win = (c: ReturnType<typeof newCup>, extra: Partial<RoundRecord> = {}) => applyResult(c, { opponentId: yourOpponent(c)!, elo: 800, color: yourColor(c), result: 'win', reason: 'mate', moves: 25, accuracy: 85, clockLeft: 450, greats: 1, ...extra });
-  it('signing a sponsor pays starting gold; contracts check the finished cup', () => {
-    let c = newCup('gold', 8, 0, [], { sponsor: 'flawless', heat: ['sharper', 'doubleQuirk'] });
-    expect(c.gold).toBe(TUNING.sponsors.signingGold);
-    c = win(win(win(c)));
+    const c = useCup.getState().cup!;
     expect(c.place).toBe('winner');
-    for (const s of SPONSORS) expect(typeof s.done(c)).toBe('boolean');
-    expect(sponsorById('flawless')!.done(c)).toBe(true);
-    expect(sponsorById('quick')!.done(c)).toBe(true);
-    expect(sponsorById('tactician')!.done(c)).toBe(true);
-    expect(sponsorReward(sponsorById('quick')!, 'diamond')).toBe(sponsorById('quick')!.reward + 1);
-    expect(starsEarned(c)).toEqual([true, true, true]);
-    const end = cupEnd(c, EMPTY_META);
-    expect(end.lines.map((l) => l.label)).toEqual(['Cup won', 'Heat 3', 'Endgame Insurance contract', 'Star: Win the cup', 'Star: Win every game', 'Star: Win at heat 3+']);
-    expect(end.patch.stars?.gold).toEqual([true, true, true]);
-    expect(end.patch.heatBest?.gold).toBe(3);
-    // Stars already earned pay nothing again.
-    expect(cupEnd(c, { ...EMPTY_META, stars: { gold: [true, true, true] } }).lines.some((l) => l.label.startsWith('Star'))).toBe(false);
+    expect(c.yours.map((r) => r.gameId)).toEqual([100, 101, 102]);
+    expect((await getTrophies()).silver).toBe(1);
+    expect(useCupsMeta.getState().stars.silver).toEqual([true, true, true]);
+    expect(c.ending?.newStars).toEqual([true, true, true]);
+    expect(c.ending?.frame).toBe('tier-silver');
+    expect(c.ending?.perf).toBe(performance(c.yours));
+    expect(useCupsMeta.getState().history).toHaveLength(1);
   });
-  it('the codex counts games and first wins per quirk', () => {
-    const a = codexAfterGame({}, ['speedster', 'copycat'], true);
-    expect(a.firsts).toEqual(['speedster', 'copycat']);
-    const b = codexAfterGame(a.codex, ['speedster'], true);
-    expect(b.firsts).toEqual([]);
-    expect(b.codex.speedster).toEqual({ faced: 2, beaten: 2 });
-  });
-  it('who knocks you out becomes your nemesis; they return angrier until you beat them', () => {
-    let c = newCup('silver', 9, 0);
+
+  it('a loss → the report: out, where it turned (the biggest mistake, added to reviews), the nemesis', async () => {
+    const { useCup, cupGameEnded } = await import('../cups/store');
+    const { useCupsMeta } = await import('../cups/meta');
+    await useCup.getState().load();
+    await useCup.getState().enter('gold', 4);
+    const c = useCup.getState().cup!;
     const opp = yourOpponent(c)!;
-    c = applyResult(c, { opponentId: opp, elo: 600, color: 'w', result: 'loss', reason: 'mate', moves: 30 });
-    const n1 = nemesisAfterCup(undefined, c);
-    expect(n1.nemesis?.id).toBe(opp);
-    expect(n1.nemesis?.grudge).toBe(1);
-    expect(nemesisAfterCup(n1.nemesis, c).nemesis?.grudge).toBe(2);
-    // Next cup: the nemesis is in the other half and wins their matches.
-    let d = newCup('silver', 77, 0, [], { nemesis: { id: opp, grudge: 2 } });
-    expect(d.rounds[0].slice(4)).toContain(opp);
-    d = win(d);
-    expect(d.rounds[1]).toContain(opp);
-    d = win(d);
-    expect(yourOpponent(d)).toBe(opp);
-    expect(opponentRating(d)).toBe(500 + 2 * TUNING.mastery.grudgeElo);
-    d = win(d);
-    const n2 = nemesisAfterCup({ id: opp, grudge: 2, tier: 'silver' }, d);
-    expect(n2.beaten).toBe(opp);
-    expect(n2.nemesis).toBeUndefined();
+    const plies = [
+      { san: 'e4', uci: 'e2e4', fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', fenAfter: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', color: 'w', isUser: true },
+      { san: 'e5', uci: 'e7e5', fenBefore: 'x', fenAfter: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', color: 'b', isUser: false },
+      { san: 'Qh5', uci: 'd1h5', fenBefore: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', fenAfter: 'rnbqkbnr/pppp1ppp/8/4p3/4P2Q/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', color: 'w', isUser: true, classification: 'blunder', comment: { text: ['The queen comes out too early.'], themes: [], bestUci: 'g1f3', bestSan: 'Nf3' } },
+    ];
+    const g = { id: 'play', userColor: 'w', elo: playRating(c, opp), opponentId: undefined, startFen: plies[0].fenBefore, startedAt: 9, plies, takebacks: 0, hintsUsed: 0, told: [], cup: { id: c.id, tier: 'gold', round: 0, player: opp }, stranger: c.players[opp].stranger };
+    await cupGameEnded(g as never, { id: 55, plies, summary: { accuracy: 41, biggestMistakePly: 2 } } as never, 'loss', 'checkmate');
+    const out = useCup.getState().cup!;
+    expect(out.place).toBe('quarter');
+    const lost = out.yours[0];
+    expect(lost.turn?.label).toBe('2. Qh5??');
+    expect(lost.turn?.text).toBe('The queen comes out too early.');
+    expect(lost.turn?.reviewAdded).toBe(true);
+    expect(lost.gameId).toBe(55);
+    expect(useCupsMeta.getState().nemesis?.id).toBe(opp);
+    expect(useCupsMeta.getState().nemesis?.stranger?.name).toBe(c.players[opp].name);
+    const { db } = await import('../lib/db');
+    expect((await db.cards.where('kind').equals('mistake').toArray()).some((x) => x.label === 'From a cup' && x.playedSan === 'Qh5')).toBe(true);
   });
 });
 
-import { UPGRADABLE, canUpgrade, useCupsMeta } from '../cups/meta';
-describe('cups: a smaller Laurel shop (round 4)', () => {
-  it('only Rewind, Extra Minute, Threat Bell and Choose Your Colour can be upgraded', async () => {
-    expect([...UPGRADABLE].sort()).toEqual(['colour', 'extraMinute', 'rewind', 'threatBell']);
-    for (const id of ['steadyHand', 'openingPrep', 'secondWind', 'scoutReport', 'rattled', 'candidates']) expect(canUpgrade(id)).toBe(false);
-    useCupsMeta.setState({ laurels: 20, levels: {} });
-    expect(await useCupsMeta.getState().upgrade('steadyHand')).toBe(false);
-    expect(useCupsMeta.getState().laurels).toBe(20);
+describe('cups · the bridge (review cards from a cup game)', () => {
+  it('a moment with a better move becomes a "From a cup" card', () => {
+    const card = momentCard('x', 0, { fenBefore: 'f', playedUci: 'e2e4', playedSan: 'e4', bestUci: 'd2d4' }, 0);
+    expect(card?.label).toBe('From a cup');
+    expect(card?.solution).toEqual(['d2d4']);
+    expect(momentCard('x', 0, { fenBefore: 'f', playedUci: 'e2e4', playedSan: 'e4', bestUci: 'e2e4' })).toBeNull();
+    expect(rng(1)()).toBeCloseTo(rng(1)());
   });
-  it('a level II already bought on a removed one still applies in a cup', () => {
-    expect(gameStartMods(['steadyHand'], 'w', { steadyHand: 2 }).extraInc.w).toBe(TUNING.boons.steadyHandIncMs[1]);
-    expect(gameStartMods(['steadyHand'], 'w', {}).extraInc.w).toBe(TUNING.boons.steadyHandIncMs[0]);
-    // The cups still offer all six (at level I unless a level was bought).
-    expect(boonPool([])).toEqual(expect.arrayContaining(['steadyHand', 'openingPrep', 'secondWind', 'scoutReport', 'rattled']));
-    expect(charmPool([])).toContain('candidates');
+});
+
+describe('cups · frames are earned by winning; the type icons', () => {
+  it('tier frames by winning that tier (Elite and Champions too), grand with all 21 stars, hunter with every type beaten; owned ones stay', async () => {
+    const { FRAMES, TITLES } = await import('../lib/avatars');
+    const { meets, unlockText } = await import('../lib/rewards/cosmetics');
+    const f = (id: string) => FRAMES.find((x) => x.id === id)!;
+    const base = { level: 1, peak: 0, achievements: {}, challenges: new Set<string>(), gold: 0 };
+    expect(meets(f('tier-gold').unlock, base)).toBe(false);
+    expect(meets(f('tier-gold').unlock, { ...base, cups: { gold: 1 } })).toBe(true);
+    expect(meets(f('tier-elite').unlock, { ...base, cups: { elite: 1 } })).toBe(true);
+    expect(meets(f('tier-champions').unlock, { ...base, cups: { champions: 2 } })).toBe(true);
+    expect(meets(f('tier-champions').unlock, { ...base, cups: { elite: 2 } })).toBe(false);
+    expect(meets(f('grand').unlock, { ...base, cupStars: 20 })).toBe(false);
+    expect(meets(f('grand').unlock, { ...base, cupStars: 21 })).toBe(true);
+    expect(meets(f('hunter').unlock, { ...base, cupTypes: true })).toBe(true);
+    expect(meets(f('hunter').unlock, base)).toBe(false);
+    // A frame bought with Laurels before round 10 stays yours.
+    expect(meets(f('tier-gold').unlock, { ...base, owned: ['frame:gold'] })).toBe(true);
+    expect(meets(f('hunter').unlock, { ...base, owned: ['frame:hunter'] })).toBe(true);
+    expect(meets(TITLES.find((t) => t.id === 'grand')!.unlock, { ...base, owned: ['title:grand'] })).toBe(true);
+    expect(unlockText(f('hunter').unlock)).toBe('Beat every player type in Cups');
+    expect(unlockText(f('grand').unlock)).toBe('Earn all 21 Cups stars');
+    expect(unlockText(f('tier-elite').unlock)).toBe('Win the Elite Cup');
+    expect(FRAMES.some((x) => x.unlock.kind === ('laurel' as never))).toBe(false);
+  });
+
+  it('the unlock context reads stars, styles and owned frames from Cups (before or after the migration)', async () => {
+    const { kvSet } = await import('../lib/db');
+    const { unlockContext } = await import('../lib/rewards/cosmetics');
+    await kvSet('cupsMeta', { laurels: 4, unlocks: ['frame:diamond', 'drawOdds'], stars: { gold: [true, true, false] }, codex: {} });
+    let ctx = await unlockContext();
+    expect(ctx.owned).toEqual(['frame:diamond']);
+    expect(ctx.cupStars).toBe(2);
+    expect(ctx.cupTypes).toBe(false);
+    await kvSet('cupsMeta', { ...EMPTY_META, owned: ['frame:hunter'], stars: { bronze: [true, true, true] }, codex: Object.fromEntries(QUIRK_IDS.map((q) => [q, { faced: 1, beaten: 1 }])) });
+    ctx = await unlockContext();
+    expect(ctx.owned).toEqual(['frame:hunter']);
+    expect(ctx.cupStars).toBe(3);
+    expect(ctx.cupTypes).toBe(true);
+  });
+
+  it('every player type has a lucide icon and a one-sentence tip', async () => {
+    const { GLYPH_ICON } = await import('../components/TypeIcon');
+    for (const q of QUIRKS) {
+      expect(GLYPH_ICON[q.glyph]).toBeTruthy();
+      expect(q.tip.length).toBeGreaterThan(20);
+    }
+    expect(QUIRKS.find((q) => q.id === 'turtle')!.tip).toBe("They'll offer trades and sit tight: keep pieces on and make a plan. Patience wins.");
   });
 });

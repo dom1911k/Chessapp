@@ -55,6 +55,7 @@ import { calibrate } from './lib/engine/speed';
 import { applyReminder } from './lib/reminders';
 import { CupsTab } from './cups/screens/CupsTab';
 import { useRunFlag } from './cups/flag';
+import { useCup } from './cups/store';
 import { startImports } from './lib/chesscom/store';
 import { preloadSounds } from './lib/sound';
 import { ISO } from './lib/puzzles/world';
@@ -322,7 +323,9 @@ export function App() {
   }, []);
 
   // While playing, the board gets the whole screen (the game's back arrow returns to the menu).
+  // (A cup game plays full screen in the Cups tab instead.)
   const inGame = usePlay((s) => !!s.game && !s.away && s.phase !== 'setup' && s.phase !== 'loading');
+  const inCupGame = usePlay((s) => !!s.game?.cup);
   if (!loaded) return <Splash />;
   const tabs = runMode ? TABS : TABS.filter((t) => t.tab !== 'run');
   const under = trans && trans.kind !== 'tab' ? trans.under : undefined;
@@ -373,7 +376,7 @@ export function App() {
           );
         })}
       </main>
-      {!top && !(inGame && tab === 'play') && <TabBar tabs={tabs} shown={shownTab} onPick={setTab} />}
+      {!top && !(inGame && (inCupGame ? shownTab === 'run' : tab === 'play')) && <TabBar tabs={tabs} shown={shownTab} onPick={setTab} />}
       <UpdateDialog update={update} onClose={() => setUpdate(null)} />
       <PieceDefs />
       <WebUpdateBanner />
@@ -428,20 +431,22 @@ function TabBar({ tabs, shown, onPick }: { tabs: typeof TABS; shown: Tab; onPick
     if (bar.current) ro.observe(bar.current);
     return () => ro.disconnect();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const run = shown === 'run';
+  // A cup round waiting: a small gold dot on the Cups tab (round 10: standard colours, no violet).
+  const cupWaiting = useCup((c) => !!c.cup && !c.cup.place);
+  useEffect(() => void useCup.getState().load(), []);
   return (
     <nav className="safe-bottom border-t border-black/[0.08] bg-white dark:border-white/[0.06] dark:bg-stone-900" data-testid="tab-bar">
       <div ref={bar} className="relative mx-auto flex max-w-xl px-2 pt-1.5 pb-1">
         <span
           ref={pill}
           aria-hidden
-          className={`pointer-events-none absolute left-0 rounded-lg transition-colors duration-[180ms] ${run ? 'bg-hue-violet-100 dark:bg-hue-violet-500/20' : 'bg-stone-200/70 dark:bg-white/[0.08]'}`}
+          className="pointer-events-none absolute left-0 rounded-lg bg-stone-200/70 transition-colors duration-[180ms] dark:bg-white/[0.08]"
           data-testid="tab-pill"
         />
         {tabs.map((t) => {
           const active = shown === t.tab;
           const Icon = t.icon;
-          // Cups is its own game mode: set apart by a divider and its own violet accent.
+          // Cups is its own game mode: set apart by a divider.
           const isRun = t.tab === 'run';
           return (
             <button
@@ -457,17 +462,10 @@ function TabBar({ tabs, shown, onPick }: { tabs: typeof TABS; shown: Tab; onPick
                   if (el) icons.current.set(t.tab, el);
                   else icons.current.delete(t.tab);
                 }}
-                className={`relative flex h-8 w-14 items-center justify-center rounded-lg transition-colors duration-[180ms] ${
-                  active
-                    ? isRun
-                      ? 'text-hue-violet-700 dark:text-hue-violet-200'
-                      : 'text-stone-900 dark:text-white'
-                    : isRun
-                      ? 'text-hue-violet-500/80'
-                      : 'text-stone-500'
-                }`}
+                className={`relative flex h-8 w-14 items-center justify-center rounded-lg transition-colors duration-[180ms] ${active ? 'text-stone-900 dark:text-white' : 'text-stone-500'}`}
               >
                 <Icon size={22} strokeWidth={active ? 2.3 : 1.8} />
+                {isRun && cupWaiting && <span className="absolute top-0.5 right-3 h-2 w-2 rounded-full bg-[#f2b51c] ring-2 ring-white dark:ring-stone-900" data-testid="cups-dot" />}
               </span>
               <span className={`text-[11px] font-semibold transition-colors duration-[180ms] ${active ? 'text-stone-900 dark:text-white' : 'text-stone-500'}`}>{t.label}</span>
             </button>

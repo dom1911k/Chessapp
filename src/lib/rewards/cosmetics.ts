@@ -1,6 +1,7 @@
 // Everything you can unlock and equip: boards, piece sets, celebrations, move
 // highlights and sound packs. Unlocks are worked out from your progress, so
 // nothing can ever be lost.
+import { QUIRK_IDS } from '../playerTypes';
 import { kvGet, kvSet } from '../db';
 import { OPPONENTS } from '../people';
 import { getOpponentRecords } from '../people/record';
@@ -23,9 +24,14 @@ export type Unlock =
   | { kind: 'achievement'; id: string; label: string }
   | { kind: 'challenge'; opponentId: string }
   | { kind: 'gold'; n: number }
-  | { kind: 'cup'; tier: 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' }
-  /** Bought with Laurels in the Cups tab. */
-  | { kind: 'laurel'; id: string; label?: string };
+  /** Win that cup. `owned`: the old Laurel-shop id that keeps it yours whatever the rule says. */
+  | { kind: 'cup'; tier: CupTierId; owned?: string }
+  /** Earn this many Cups stars (21 in all). */
+  | { kind: 'cupStars'; n: number; owned?: string }
+  /** Beat every player type in Cups. */
+  | { kind: 'cupTypes'; owned?: string };
+
+export type CupTierId = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'elite' | 'champions';
 
 export interface Cosmetic {
   /** `${kind}-${key}` */
@@ -130,8 +136,10 @@ export function unlockText(u: Unlock): string {
       return `Master ${u.n} skill${u.n === 1 ? '' : 's'} (Insights → Skills)`;
     case 'cup':
       return `Win the ${u.tier[0].toUpperCase()}${u.tier.slice(1)} Cup`;
-    case 'laurel':
-      return u.label ?? 'Buy it in the Cups Laurel shop';
+    case 'cupStars':
+      return `Earn all ${u.n} Cups stars`;
+    case 'cupTypes':
+      return 'Beat every player type in Cups';
   }
 }
 
@@ -145,9 +153,13 @@ export interface UnlockContext {
   challenges: Set<string>;
   gold: number;
   /** Cups won, per tier. */
-  cups?: Partial<Record<'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond', number>>;
-  /** Items bought in the Cups Laurel shop. */
-  laurel?: string[];
+  cups?: Partial<Record<CupTierId, number>>;
+  /** Cups stars earned (of 21). */
+  cupStars?: number;
+  /** Every player type beaten in Cups. */
+  cupTypes?: boolean;
+  /** Frames and titles kept from the old Laurel shop ('frame:gold', 'title:hunter'). */
+  owned?: string[];
 }
 
 export async function unlockContext(): Promise<UnlockContext> {
@@ -161,15 +173,26 @@ export async function unlockContext(): Promise<UnlockContext> {
     achievements: await kvGet<Record<string, number>>('achievements', {}),
     challenges: new Set(Object.entries(records).filter(([, r]) => r.challengeDone).map(([id]) => id)),
     gold: Object.values(skills).filter((s) => s.tier === 3).length,
-    cups: await kvGet<Partial<Record<'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond', number>>>('cupTrophies', {}),
-    laurel: (await kvGet<{ unlocks?: string[] }>('cupsMeta', {})).unlocks ?? [],
+    cups: await kvGet<Partial<Record<CupTierId, number>>>('cupTrophies', {}),
+    ...(await cupsProgress()),
   };
+}
+
+/** Stars, the styles beaten and owned frames from Cups (read before or after its round 10 migration). */
+async function cupsProgress(): Promise<Pick<UnlockContext, 'cupStars' | 'cupTypes' | 'owned'>> {
+  const m = await kvGet<{ stars?: Record<string, boolean[]>; codex?: Record<string, { beaten: number }>; owned?: string[]; unlocks?: string[] }>('cupsMeta', {});
+  const cupStars = Object.values(m.stars ?? {}).reduce((n, s) => n + (s?.filter(Boolean).length ?? 0), 0);
+  const cupTypes = QUIRK_IDS.every((q) => (m.codex?.[q]?.beaten ?? 0) > 0);
+  const owned = m.owned ?? (m.unlocks ?? []).filter((u) => u.startsWith('frame:') || u.startsWith('title:'));
+  return { cupStars, cupTypes, owned };
 }
 
 export const isUnlocked = (c: Cosmetic, ctx: UnlockContext): boolean => meets(c.unlock, ctx);
 
 /** Whether an unlock rule is met (shared by cosmetics, avatar frames and titles). */
 export function meets(u: Unlock, ctx: UnlockContext): boolean {
+  // A frame or title you owned before round 10 stays yours.
+  if ('owned' in u && u.owned && ctx.owned?.includes(u.owned)) return true;
   switch (u.kind) {
     case 'free':
       return true;
@@ -185,8 +208,10 @@ export function meets(u: Unlock, ctx: UnlockContext): boolean {
       return ctx.gold >= u.n;
     case 'cup':
       return (ctx.cups?.[u.tier] ?? 0) > 0;
-    case 'laurel':
-      return !!ctx.laurel?.includes(u.id);
+    case 'cupStars':
+      return (ctx.cupStars ?? 0) >= u.n;
+    case 'cupTypes':
+      return !!ctx.cupTypes;
   }
 }
 

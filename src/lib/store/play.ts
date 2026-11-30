@@ -36,7 +36,7 @@ import { botAcceptsDraw, botOffersDraw, canOfferDraw, repeatedTwice } from '../d
 import { detectOpening } from '../openings';
 import { useCelebrate } from '../celebrate';
 import { canAbort, finishGame, gameTactics, type GameRewards } from './finish';
-import type { CoachStrength, FeedItem, SavedGame } from './types';
+import type { CoachStrength, FeedItem, GameRecord, SavedGame } from './types';
 import { cap, moveWords } from '../chess/words';
 import { specialMove, tacticsOfMove, TACTIC_KEYS, type Special, type TacticCounts, type TacticKey } from '../rewards/career';
 import { endVerdict, resultLines } from '../coach/endLine';
@@ -89,7 +89,7 @@ interface PlayStore {
   precheck: { move: MoveInput; uci: string; check: PreCheck; revealed: boolean } | null;
   load(): Promise<void>;
   /** Every game is a real game (no help) unless `coach`: a Play Coach game against Sam. */
-  newGame(color: Color, elo: number, startFen?: string, opponentId?: string, opts?: { match?: boolean; timeControl?: string; sparring?: boolean; rematch?: RematchInfo; coach?: CoachStrength; challenge?: boolean; stranger?: Stranger }): void;
+  newGame(color: Color, elo: number, startFen?: string, opponentId?: string, opts?: { match?: boolean; timeControl?: string; sparring?: boolean; rematch?: RematchInfo; coach?: CoachStrength; challenge?: boolean; stranger?: Stranger; cup?: SavedGame['cup'] }): void;
   userMove(m: MoveInput, force?: boolean): boolean;
   /** Play the move the "are you sure?" check stopped. */
   confirmPrecheck(): void;
@@ -175,6 +175,16 @@ const CHAT_MOOD: Partial<Record<ChatEvent, Mood>> = {
 let lastBestTag = -99;
 /** The verdict on the user's game-ending move, folded into the result message (one message at the end). */
 let endVerdictText: string | null = null;
+
+/** Hand a finished cup game to the Cups store (loaded on demand: Cups is its own module). */
+async function cupEnded(g: SavedGame, rec: GameRecord | undefined, result: 'win' | 'loss' | 'draw', reason: string) {
+  try {
+    const { cupGameEnded } = await import('../../cups/store');
+    await cupGameEnded(g, rec, result, reason);
+  } catch (e) {
+    console.warn('cup result not recorded', e);
+  }
+}
 
 export const usePlay = create<PlayStore>((set, get) => {
   /** Adds a message to Coach Sam's conversation (saved with the game). */
@@ -296,20 +306,23 @@ export const usePlay = create<PlayStore>((set, get) => {
     else say(reason === 'resignation' && botWon ? 'userResigned' : result === '1/2-1/2' ? 'draw' : botWon ? 'botWins' : 'botLoses');
     // The results screen shows the rewards; keep the usual toasts quiet meanwhile.
     useCelebrate.getState().setMuted(true);
-    const info = await finishGame(g, result, reason);
+    const info = await finishGame(g, result, reason, { cup: !!g.cup });
     countGames();
-    // Alternate gives the opposite of this game's colour next time.
-    void colourAfterGame(g.userColor).catch(() => undefined);
+    // Alternate gives the opposite of this game's colour next time (a cup decides its own colours).
+    if (!g.cup) void colourAfterGame(g.userColor).catch(() => undefined);
+    const userResult = result === '1/2-1/2' ? 'draw' : botWon ? 'loss' : 'win';
     if (!info) {
       // Already recorded (e.g. the app was closed right after the game ended).
+      if (g.cup) await cupEnded(g, await db.games.filter((r) => r.startedAt === g.startedAt).first(), userResult, reason);
       useCelebrate.getState().setMuted(false);
       get().leaveGame();
       return;
     }
     const rec = await db.games.get(info.gameId);
+    // The cup takes the result first (save first, animate after): the sheet then says where it leaves you.
+    if (g.cup) await cupEnded(g, rec, userResult, reason);
     const practice = rec?.summary.pattern?.theme ?? rec?.summary.lessonTheme;
     set({ over: { result, reason, gameId: info.gameId, firstWin: info.firstWin, practice }, rewards: info.rewards });
-    const userResult = result === '1/2-1/2' ? 'draw' : botWon ? 'loss' : 'win';
     // One short line about the game: the sheet shows the badges, the ⋯ menu offers the practice.
     let toFix = 0;
     if (userResult === 'loss' && rec) {
@@ -587,7 +600,7 @@ export const usePlay = create<PlayStore>((set, get) => {
       if (await checkOver(get().game!)) return;
       // A draw offer from the bot: a quiet, level endgame, or the position repeating (from 800).
       const ga = get().game!;
-      if (ga.match && !ga.coach && !ga.cup) {
+      if (ga.match && !ga.coach) {
         const moveNo = Math.floor(ga.plies.length / 2) + 1;
         if (botOffersDraw({ elo: g.elo, draws: ga.draws, plies: ga.plies.length, evals: evalsOf(ga.startedAt, undefined), endgame: phaseOf(r.fen, moveNo) === 'endgame', repeated: repeatedTwice([ga.startFen, ...ga.plies.map((p) => p.fenAfter)]), types: ids }))
           update((gg) => void (gg.draws = { ...gg.draws, pending: 'bot', botCount: (gg.draws?.botCount ?? 0) + 1, botAt: gg.plies.length }));
@@ -756,6 +769,8 @@ export const usePlay = create<PlayStore>((set, get) => {
         form: formFor(opts),
         pace: opts.coach ? undefined : drawPace(),
         challenge: opts.challenge || undefined,
+        // Round 10: a cup game is a real game like Quick match; the cup hears how it ended.
+        cup: opts.cup,
         qstate: {},
       };
       lastBestTag = -99;

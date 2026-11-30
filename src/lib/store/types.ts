@@ -95,8 +95,8 @@ export interface SavedGame {
   challenge?: boolean;
   /** A Play Coach game against Coach Sam (his strength against yours): practice only, with all the help. */
   coach?: CoachStrength;
-  /** Played in a cup (Cups tab): which cup, tier and round. */
-  cup?: { id: string; tier: string; round: number };
+  /** Played in a cup (Cups tab): which cup, tier and round, and the opponent's player id there. */
+  cup?: { id: string; tier: string; round: number; player?: string };
 }
 
 export interface GameSummary {

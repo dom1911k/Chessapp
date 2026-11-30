@@ -1,315 +1,318 @@
-// The cup in progress (saved between rounds; the game itself saves mid-game in game.ts).
+// The cup in progress (saved between rounds). Round 10: a cup game is a real game in the app's own
+// play store, exactly like Quick match, opened full screen from the Cups tab. When it ends, the play
+// store hands the result here (cupGameEnded) before its result sheet shows.
 import { create } from 'zustand';
 import { kvGet, kvSet } from '../lib/db';
-import { getRepertoire, linePlies, repertoireLines } from '../lib/repertoire';
-import { applyResult, applySecondChance, cupAdvances, cupGold, heatOn, summarize, currentRound, newCup, opponentRating, roundDone, secondChanceApplies, yourColor, yourOpponent, type CupState } from './cup';
-import { addTrophy, getTrophies, rng, type CupTier, type Trophies } from './ladder';
-import { fenOf, turnOf, useCupGame, type GameOver } from './game';
-import { NOTICE_KEY } from './legacy';
-import { TUNING } from './tuning';
-import { at, boonOffer, canHoldCharm, charmPrice, gameStartMods, lv, offerSize, shopOffer, type BoonId, type CharmId } from './boons';
+import { usePlay } from '../lib/store/play';
+import { moveNo } from '../lib/review';
+import type { GameRecord, PlyRecord, SavedGame } from '../lib/store/types';
+import { applyResult, currentRound, newCup, playRating, roundDone, summarize, withdraw, yourColor, yourOpponent, type CupState, type RoundRecord, type TurnMoment } from './cup';
+import { characterPlayer, strangerId, type CupPlayer } from './field';
+import { addTrophy, getTrophies, isTier, type CupTier, type Trophies } from './ladder';
 import { useCupsMeta } from './meta';
-import { hiddenQuirk } from './quirks';
-import { codexAfterGame, codexDone, cupEnd, flawless } from './mastery';
-import { heatOf, type HeatId } from './heat';
+import { codexAfterGame, codexDone, cupEnd, starCount, allStars } from './mastery';
+import { addCupReviews } from './bridge';
+import { decisiveMoment } from './story';
+import { TUNING } from './tuning';
 
 const KEY = 'cupState';
+/** Cups' own game slot before round 10: a game left mid-way there is discarded (the round restarts). */
+const OLD_GAME_KEY = 'cupGame';
+
+export type CupView = 'list' | 'hub' | 'prematch' | 'cabinet';
+
+/** A cup stored before round 10 (v2): boons, charms, gold, Heat, sponsors… */
+type OldCup = Omit<Partial<CupState>, 'v' | 'yours'> & { v?: number; ratings?: Record<string, number>; quirks?: Record<string, string>; yours?: (RoundRecord & { replayed?: boolean; gold?: number; events?: unknown; greats?: number })[] };
+
+/**
+ * A cup in progress carries over (bumped to v3): its tier, seed, field, rounds, results, your records
+ * and nemesis stay; everything from the economy goes. Its field is all characters, so it plays on
+ * as it was (band ratings, each with the type it had). Older formats can't continue.
+ */
+export function migrateCup(raw: OldCup | null | undefined): CupState | null {
+  if (!raw) return null;
+  if (raw.v === 3) return raw as unknown as CupState;
+  if (raw.v !== 2 || !raw.field || !raw.rounds || !raw.tier || !isTier(raw.tier)) return null;
+  const players: Record<string, CupPlayer> = {};
+  for (const id of raw.field) {
+    const p = characterPlayer(id, raw.ratings?.[id]);
+    players[id] = { ...p, types: raw.quirks?.[id] ? [raw.quirks[id]] : [] };
+  }
+  const yours: RoundRecord[] = (raw.yours ?? [])
+    .filter((r) => !r.replayed)
+    .map((r) => {
+      const { replayed: _r, gold: _g, events: _e, greats: _gr, ...rest } = r;
+      void _r;
+      void _g;
+      void _e;
+      void _gr;
+      return rest;
+    });
+  return {
+    v: 3,
+    id: raw.id ?? `${raw.tier}-${raw.startedAt ?? Date.now()}`,
+    tier: raw.tier,
+    seed: raw.seed ?? 1,
+    startedAt: raw.startedAt ?? Date.now(),
+    field: raw.field,
+    players,
+    rounds: raw.rounds,
+    sims: raw.sims ?? [],
+    yours,
+    place: raw.place,
+    endedAt: raw.endedAt,
+    nemesis: raw.nemesis ? { id: raw.nemesis.id, grudge: raw.nemesis.grudge } : undefined,
+    legacyField: true,
+    codexNew: raw.codexNew,
+  };
+}
 
 interface CupStore {
   cup: CupState | null;
   trophies: Trophies;
   loaded: boolean;
-  /** A short message for the hub (e.g. Home Prep found no line). */
-  note: string | null;
+  /** Which Cups screen shows (Home's cup card opens the pre-match screen). */
+  view: CupView;
   load(): Promise<void>;
-  /** Start a cup of this tier, with heat challenges and a sponsor's contract. */
-  enter(tier: CupTier, opts?: { heat?: HeatId[]; sponsor?: string; seed?: number }): Promise<void>;
-  /** Set up your next game (the opponent card and intro come first). */
-  playNext(): Promise<void>;
-  /** Your game is over: gold, then the round (or Second Chance), then the boon pick and shop. */
-  finishRound(over: GameOver): Promise<void>;
-  pickBoon(id: BoonId | null): Promise<void>;
-  buyCharm(id: CharmId): Promise<boolean>;
-  leaveShop(): Promise<void>;
-  /** Spend a charm from your slots (returns false if you don't have it). */
-  spendCharm(id: CharmId): Promise<boolean>;
-  /** Pre-game charms: change the next game's colour or start position, then set it up again. */
-  pregame(p: { color?: 'w' | 'b'; start?: CupState['nextStart'] }): Promise<void>;
-  /** Close a finished cup (or withdraw from one) and go back to the cup list. */
+  setView(v: CupView): void;
+  /** Start a cup of this tier (a new seed unless given). */
+  enter(tier: CupTier, seed?: number): Promise<void>;
+  /**
+   * Start (or resume) this round's game through the play store. False when a Play-tab game is in
+   * progress: one game at a time, so the cup waits.
+   */
+  startMatch(): Promise<boolean>;
+  /** Leave the cup: it counts as going out in this round. */
   leave(): Promise<void>;
-  /** Playtest tools (dev panel). */
-  dev: {
-    result(r: 'win' | 'loss' | 'draw'): Promise<void>;
-    gold(n: number): Promise<void>;
-    boon(b: BoonId): Promise<void>;
-    charm(c: CharmId): Promise<void>;
-    /** Set a clock in the game being played (seconds left). */
-    clock(who: 'me' | 'them', sec: number): void;
-    /** Give the current opponent this quirk for the game being played. */
-    quirk(id: string): void;
-    /** Restart the current game from a position (FEN). */
-    fen(fen: string): Promise<void>;
-  };
+  /** Close a finished cup and go back to the cups. */
+  close(): void;
+  /** "Enter the Gold Cup again": a new cup of the same tier. */
+  again(): Promise<void>;
+  /** A finished game's result goes into the cup (once per round). */
+  settle(r: CupGameResult): Promise<void>;
+  /** Playtest tools (dev-shortened cups for recordings and the harness). */
+  dev: { result(r: 'win' | 'loss' | 'draw', accuracy?: number): Promise<void> };
 }
 
 const save = (c: CupState | null) => kvSet(KEY, c);
-const unlocked = () => useCupsMeta.getState().unlocks ?? [];
-/** Boons you may hold this cup (Lean Deck heat allows fewer). */
-const maxBoons = (c: CupState) => (heatOn(c, 'fewerBoons') ? TUNING.heat.mods.fewerBoons.maxBoons ?? 2 : TUNING.boons.maxPerCup);
-/** After a boon pick: the shop, unless Closed Shop heat. */
-const toShop = (c: CupState): CupState => (heatOn(c, 'noShop') ? { ...c, flow: undefined, offer: undefined, shop: undefined } : { ...c, flow: 'shop', offer: undefined, shop: shopOffer(unlocked(), Math.random) });
 
-/** Home Prep: one of your repertoire lines for your colour, played to its end (null if you have none). */
-async function homePrepLine(color: 'w' | 'b'): Promise<{ fen: string; sans: string[]; name: string } | null> {
-  const lines = repertoireLines(await getRepertoire()).filter((l) => l.color === color);
-  if (!lines.length) return null;
-  const l = lines[Math.floor(Math.random() * lines.length)];
-  try {
-    const plies = linePlies(l.moves);
-    return { fen: plies[plies.length - 1].fenAfter, sans: plies.map((p) => p.san), name: l.name };
-  } catch {
-    return null;
-  }
+/** What one finished game tells the cup (from the play store, or a dev shortcut). */
+export interface CupGameResult {
+  cupId: string;
+  round: number;
+  player: string;
+  color: 'w' | 'b';
+  elo: number;
+  result: 'win' | 'loss' | 'draw';
+  reason: string;
+  moves: number;
+  opening?: string;
+  accuracy?: number;
+  clockLeft?: number;
+  gameId?: number;
+  plies?: PlyRecord[];
+  biggestPly?: number | null;
+}
+
+/** Is a Play-tab game in progress (not a cup game)? Then the cup waits. */
+export function playBusy(): SavedGame | null {
+  const s = usePlay.getState();
+  return s.game && !s.game.cup && s.phase !== 'over' && s.phase !== 'setup' && s.phase !== 'loading' ? s.game : null;
+}
+
+/** This cup's game in the play store, unfinished. */
+export function cupGameRunning(c: CupState | null): SavedGame | null {
+  const s = usePlay.getState();
+  return c && s.game?.cup?.id === c.id && s.phase !== 'over' && s.phase !== 'setup' && s.phase !== 'loading' ? s.game : null;
 }
 
 export const useCup = create<CupStore>((set, get) => {
-  const put = async (cup: CupState) => {
+  const put = async (cup: CupState | null) => {
     await save(cup);
     set({ cup });
   };
-  /** A game's result goes into the cup: gold, then the round (or Second Chance), then boon pick and shop. */
-  const settle = async (c: CupState, g: { color: 'w' | 'b'; opponentId: string; elo: number; events: CupState['yours'][number]['events']; quirks?: string[]; hidden?: string }, over: Pick<GameOver, 'userResult' | 'reason' | 'moves' | 'opening' | 'accuracy' | 'clockLeft' | 'gameId' | 'greats' | 'decisive'>) => {
-    const through = cupAdvances(c, over.userResult, g.color);
-    const gold = cupGold(c, { userResult: over.userResult, color: g.color, accuracy: over.accuracy, greats: over.greats });
-    const rec = {
-      opponentId: g.opponentId,
+
+  /** A game's result goes into the cup: the round, the codex, and at the end stars, trophy, frames. */
+  const settle = async (g: CupGameResult) => {
+    const c = get().cup;
+    if (!c || c.id !== g.cupId || roundDone(c, g.round) || currentRound(c) !== g.round) return;
+    const plies = g.plies ?? [];
+    const big = g.biggestPly ?? null;
+    const bp = big !== null ? plies[big] : undefined;
+    // The biggest mistake goes into your reviews ("From a cup"), whatever the result.
+    let reviewAdded = false;
+    if (bp?.comment?.bestUci)
+      reviewAdded = (await addCupReviews(`${c.id}-${g.round}`, [{ fenBefore: bp.fenBefore, playedUci: bp.uci, playedSan: bp.san, bestUci: bp.comment.bestUci, themes: bp.comment.themes, explanation: bp.comment.text }])) > 0;
+    let turn: TurnMoment | undefined;
+    if (g.result === 'loss' && bp && big !== null) {
+      const mark = bp.classification === 'blunder' ? '??' : bp.classification === 'mistake' ? '?' : '?!';
+      turn = { ply: big, fenBefore: bp.fenBefore, fenAfter: bp.fenAfter, uci: bp.uci, label: `${moveNo(plies, big)} ${bp.san}${mark}`, text: bp.comment?.text?.[0] ?? '', reviewAdded };
+    }
+    const rec: Omit<RoundRecord, 'round' | 'advanced'> = {
+      opponentId: g.player,
       elo: g.elo,
       color: g.color,
-      result: over.userResult,
-      reason: over.reason,
-      moves: over.moves,
-      opening: over.opening,
-      accuracy: over.accuracy,
-      clockLeft: over.clockLeft,
-      gameId: over.gameId,
-      gold: gold.total,
-      events: g.events,
-      decisive: over.decisive,
-      greats: over.greats,
+      result: g.result,
+      reason: g.reason,
+      moves: g.moves,
+      opening: g.opening,
+      accuracy: g.accuracy,
+      clockLeft: g.clockLeft,
+      gameId: g.gameId,
+      decisive: plies.length ? decisiveMoment(plies, g.color, g.result) : undefined,
+      turn,
     };
-    let next: CupState = { ...c, gold: c.gold + gold.total, lastGold: gold.parts };
-    if (secondChanceApplies(c, over.userResult, g.color)) next = applySecondChance(next, rec);
-    else next = applyResult(next, rec);
-    // The quirk codex: every quirk you played against, and the first win against each.
+    let next = applyResult(c, rec);
+    // Styles you've beaten: beating someone with a type counts that type.
     const meta = useCupsMeta.getState();
-    const faced = [...(g.quirks ?? []), ...(g.hidden ? [g.hidden] : [])];
-    const cx = codexAfterGame(meta.codex ?? {}, faced, over.userResult === 'win');
-    const codexLaurels = cx.firsts.length * TUNING.mastery.codexLaurels;
-    // A full codex unlocks the Quirk Hunter title and frame.
-    const hunter = codexDone(cx.codex) && !meta.unlocks.includes('title:hunter') ? ['title:hunter', 'frame:hunter'] : [];
-    await meta.patch({ codex: cx.codex, laurels: meta.laurels + codexLaurels, unlocks: [...meta.unlocks, ...hunter] });
+    const types = c.players[g.player]?.types ?? [];
+    const wasDone = codexDone(meta.codex ?? {});
+    const cx = codexAfterGame(meta.codex ?? {}, types, g.result === 'win');
+    await meta.patch({ codex: cx.codex });
     if (cx.firsts.length) next = { ...next, codexNew: [...(next.codexNew ?? []), ...cx.firsts] };
-    let trophies = get().trophies;
-    if (next.place) {
-      await useCupsMeta.getState().recordCup({ ...summarize(next), heat: heatOf(next.heat), flawless: flawless(next) });
-      const end = cupEnd(next, useCupsMeta.getState());
-      const laurels = end.lines.reduce((n, l) => n + l.laurels, 0);
-      await useCupsMeta.getState().patch({ ...end.patch, laurels: useCupsMeta.getState().laurels + laurels });
-      next = { ...next, rewards: end.lines };
-      if (next.place === 'winner') trophies = await addTrophy(next.tier);
-    } else if (through) {
-      // Between rounds: a boon (while you have room), then the shop.
-      const offer = next.boons.length < maxBoons(next) ? boonOffer(next.boons, unlocked(), Math.random, offerSize(next.boons, next.levels)) : [];
-      next = offer.length ? { ...next, flow: 'boon', offer } : toShop(next);
-    }
-    set({ trophies });
+    if (!wasDone && codexDone(cx.codex)) next = { ...next, ending: { ...(next.ending ?? { stars: [], newStars: [], perf: null }), frame: next.ending?.frame ?? 'hunter' } };
+    if (next.place) next = await finish(next);
     await put(next);
   };
+
+  /** The cup is over: remember it, stars and nemesis, the trophy and any frame it unlocked. */
+  const finish = async (c: CupState): Promise<CupState> => {
+    const meta = useCupsMeta.getState();
+    await meta.recordCup(summarize(c));
+    const before = starCount(meta.stars);
+    const end = cupEnd(c, meta);
+    await meta.patch(end.patch);
+    let trophies = get().trophies;
+    let frame = c.ending?.frame;
+    if (c.place === 'winner') {
+      const had = (trophies[c.tier] ?? 0) > 0;
+      trophies = await addTrophy(c.tier);
+      set({ trophies });
+      if (!had) frame = `tier-${c.tier}`;
+    }
+    const after = starCount(useCupsMeta.getState().stars);
+    if (before < allStars() && after === allStars()) frame = frame ?? 'grand';
+    const perf = summarize(c).perf ?? null;
+    return { ...c, ending: { stars: end.stars, newStars: end.newStars, frame, perf } };
+  };
+
   return {
     cup: null,
     trophies: {},
     loaded: false,
-    note: null,
+    view: 'list',
 
     async load() {
       if (get().loaded) return;
-      const raw = await kvGet<(CupState & { v?: number }) | null>(KEY, null);
-      let cup: CupState | null = raw && raw.v === 2 ? { ...raw, charmsUsed: raw.charmsUsed ?? 0, boons: raw.boons ?? [], charms: raw.charms ?? [], gold: raw.gold ?? 0, quirks: raw.quirks ?? {}, levels: raw.levels ?? {}, heat: raw.heat ?? [] } : null;
-      // A cup from the old format (played from the Play tab) can't continue here.
-      if (raw && raw.v !== 2) {
-        await save(null);
-        const n = await kvGet<string[]>(NOTICE_KEY, []);
-        if (!(raw as { place?: string }).place) await kvSet(NOTICE_KEY, [...n, 'Your unfinished cup from the old format has been closed. Your trophies are safe.']);
-        cup = null;
-      }
-      set({ cup, trophies: await getTrophies(), loaded: true });
+      const raw = await kvGet<OldCup | null>(KEY, null);
+      const cup = migrateCup(raw);
+      if (raw && (raw.v ?? 0) !== 3) await save(cup);
+      // A game left mid-way in Cups' old game slot is discarded: that round restarts from move 1.
+      if (await kvGet<unknown>(OLD_GAME_KEY, null)) await kvSet(OLD_GAME_KEY, null);
       await useCupsMeta.getState().load();
-      await useCupGame.getState().load();
+      set({ cup, trophies: await getTrophies(), loaded: true, view: cup ? 'hub' : 'list' });
     },
 
-    async enter(tier, opts = {}) {
+    setView(view) {
+      set({ view });
+    },
+
+    async enter(tier, seed) {
       const meta = useCupsMeta.getState();
-      const seed = opts.seed ?? Math.floor(Math.random() * 1e9);
-      const cup = newCup(tier, seed, Date.now(), meta.recentQuirks ?? [], { levels: { ...meta.levels }, heat: opts.heat ?? [], sponsor: opts.sponsor, nemesis: meta.nemesis });
-      // A free boon before the quarter-final (with the picks after the quarter- and semi-final: 3 for the final),
-      // unless Lean Deck heat.
-      const offer = heatOn(cup, 'fewerBoons') ? [] : boonOffer([], unlocked(), Math.random);
-      await put(offer.length ? { ...cup, flow: 'boon', offer } : cup);
+      const cup = newCup(tier, seed ?? Math.floor(Math.random() * 1e9), Date.now(), { recent: meta.recentQuirks ?? [], nemesis: meta.nemesis });
+      await put(cup);
+      set({ view: 'hub' });
     },
 
-    async playNext() {
-      let c = get().cup;
+    async startMatch() {
+      const c = get().cup;
       const opp = c && yourOpponent(c);
-      if (!c || !opp) return;
-      const round = currentRound(c);
-      // The finalist gets a hidden second quirk (with Two-Faced heat, every opponent does).
-      if (round === 2 && !c.hidden) {
-        c = { ...c, hidden: hiddenQuirk(Object.values(c.quirks), useCupsMeta.getState().recentQuirks ?? [], Math.random) };
-        await put(c);
-      } else if (round < 2 && heatOn(c, 'doubleQuirk') && !c.hiddens?.[round]) {
-        const own = c.quirks[opp];
-        c = { ...c, hiddens: { ...c.hiddens, [round]: hiddenQuirk(own ? [own] : [], [], rng(c.seed + 13 * round)) } };
-        await put(c);
+      if (!c || !opp) return false;
+      if (playBusy()) return false;
+      const play = usePlay.getState();
+      // This round's game is already on the board: back to it.
+      if (cupGameRunning(c)?.cup?.round === currentRound(c)) {
+        play.setAway(false);
+        return true;
       }
-      const quirks = c.quirks[opp] ? [c.quirks[opp]] : [];
-      const hidden = round === 2 ? c.hidden : c.hiddens?.[round];
-      void useCupsMeta.getState().faced([...quirks, ...(hidden ? [hidden] : [])]);
-      const color = yourColor(c);
-      const mods = gameStartMods(c.boons, color, c.levels);
-      // Short Clock heat takes time off your clock; Second Chance III adds some to the replay.
-      const shortMs = heatOn(c, 'shortClock') ? (TUNING.heat.mods.shortClock.ms ?? 480_000) - 600_000 : 0;
-      const plusMs = shortMs + (c.nextExtraMs ?? 0);
-      if (plusMs) mods.extraMs = { ...mods.extraMs, [color]: (mods.extraMs[color] ?? 0) + plusMs };
-      let start = c.nextStart ?? null;
-      let note: string | null = null;
-      const hpl = lv(c.levels, 'homePrep');
-      if (!start && c.boons.includes('homePrep')) {
-        if (color === 'b' && !at(TUNING.boons.homePrepBlack, hpl)) note = 'Home Prep I only works with White.';
-        else {
-          start = await homePrepLine(color);
-          note = start ? `Home Prep: the game starts after your ${start.name} line.` : `Home Prep: you have no repertoire line for ${color === 'w' ? 'White' : 'Black'}, so it does nothing this game.`;
-          if (start) mods.freeMoves += at(TUNING.boons.homePrepFreeMoves, hpl);
-        }
-      }
-      set({ note });
-      useCupGame.getState().start({
-        cupId: c.id,
-        tier: c.tier,
-        round: currentRound(c),
-        opponentId: opp,
-        elo: opponentRating(c),
-        userColor: color,
+      const p = c.players[opp];
+      const rating = playRating(c, opp);
+      void useCupsMeta.getState().faced(p.types);
+      // Back from the game (its back arrow), the hub shows with "Resume the match".
+      set({ view: 'hub' });
+      play.newGame(yourColor(c), rating, undefined, p.character, {
+        match: true,
         timeControl: TUNING.ladder.timeControl,
-        startFen: start?.fen,
-        prelude: start?.sans,
-        boons: c.boons,
-        levels: c.levels,
-        quirks,
-        hidden,
-        scouted: c.boons.includes('scoutReport'),
-        ...mods,
+        stranger: p.stranger ? { ...p.stranger, rating } : undefined,
+        cup: { id: c.id, tier: c.tier, round: currentRound(c), player: opp },
       });
-    },
-
-    async finishRound(over) {
-      const c = get().cup;
-      const g = useCupGame.getState().game;
-      if (!c || !g || g.cupId !== c.id || roundDone(c, g.round)) {
-        useCupGame.getState().clear();
-        return;
-      }
-      await settle(c, { color: g.userColor, opponentId: g.opponentId, elo: g.elo, events: g.events, quirks: g.quirks, hidden: g.hidden }, over);
-      useCupGame.getState().clear();
-    },
-
-    async pickBoon(id) {
-      const c = get().cup;
-      if (!c || c.flow !== 'boon') return;
-      const boons = id && c.offer?.includes(id) && !c.boons.includes(id) ? [...c.boons, id] : c.boons;
-      // The pick before the first game goes straight to the match (no gold to spend yet).
-      if (c.yours.length === 0) return put({ ...c, boons, flow: undefined, offer: undefined });
-      await put(toShop({ ...c, boons }));
-    },
-
-    async buyCharm(id) {
-      const c = get().cup;
-      if (!c || c.flow !== 'shop' || !c.shop?.includes(id)) return false;
-      const price = charmPrice(id, c.levels);
-      if (!canHoldCharm(c.charms, id) || c.gold < price || c.charms.length >= TUNING.charms.slots) return false;
-      const shop = [...c.shop];
-      shop.splice(shop.indexOf(id), 1);
-      await put({ ...c, gold: c.gold - price, charms: [...c.charms, id], shop });
       return true;
-    },
-
-    async leaveShop() {
-      const c = get().cup;
-      if (c) await put({ ...c, flow: undefined, shop: undefined });
-    },
-
-    async spendCharm(id) {
-      const c = get().cup;
-      if (!c) return false;
-      const i = c.charms.indexOf(id);
-      if (i < 0) return false;
-      const charms = [...c.charms];
-      charms.splice(i, 1);
-      await put({ ...c, charms, charmsUsed: c.charmsUsed + 1 });
-      return true;
-    },
-
-    async pregame(p) {
-      const c = get().cup;
-      if (!c) return;
-      await put({ ...c, nextColor: p.color ?? c.nextColor, nextStart: p.start ?? c.nextStart });
-      await get().playNext();
     },
 
     async leave() {
-      useCupGame.getState().clear();
-      await save(null);
-      set({ cup: null, trophies: await getTrophies(), note: null });
+      const c = get().cup;
+      if (!c) return;
+      // An unfinished cup game is resigned (or dropped in its first moves) first.
+      if (cupGameRunning(c)) await usePlay.getState().abandon();
+      const cur = get().cup;
+      if (cur && !cur.place) await put(await finish(withdraw(cur)));
+      await put(null);
+      set({ view: 'list' });
     },
 
+    close() {
+      void put(null);
+      set({ view: 'list' });
+    },
+
+    async again() {
+      const c = get().cup;
+      if (!c) return;
+      const tier = c.tier;
+      await put(null);
+      await get().enter(tier);
+    },
+
+    settle,
+
     dev: {
-      async result(r) {
+      async result(r, accuracy = 86) {
         const c = get().cup;
         const opp = c && yourOpponent(c);
         if (!c || !opp) return;
-        useCupGame.getState().clear();
-        await settle(c, { color: yourColor(c), opponentId: opp, elo: opponentRating(c), events: [], quirks: c.quirks[opp] ? [c.quirks[opp]] : [] }, { userResult: r, reason: r === 'draw' ? 'agreement' : 'checkmate', moves: 24, accuracy: 82, clockLeft: 120, greats: 1 });
-      },
-      async gold(n) {
-        const c = get().cup;
-        if (c) await put({ ...c, gold: c.gold + n });
-      },
-      async boon(b) {
-        const c = get().cup;
-        if (c && !c.boons.includes(b)) await put({ ...c, boons: [...c.boons, b] });
-      },
-      async charm(ch) {
-        const c = get().cup;
-        if (c && c.charms.length < TUNING.charms.slots) await put({ ...c, charms: [...c.charms, ch] });
-      },
-      clock(who, sec) {
-        useCupGame.getState().mutate((g) => {
-          const side = who === 'me' ? g.userColor : g.userColor === 'w' ? 'b' : 'w';
-          const running = g.started && !g.result && turnOf(fenOf(g)) === side;
-          g.clock = { ...g.clock, [side]: sec * 1000 + (running ? Date.now() - g.clock.turnStart : 0) };
-        });
-      },
-      quirk(id) {
-        useCupGame.getState().mutate((g) => {
-          g.quirks = [id];
-          g.hidden = undefined;
-          g.revealed = [];
-          g.lastPulse = {};
-          g.qstate = {};
-        });
-      },
-      async fen(fen) {
-        await get().pregame({ start: { fen, sans: [], name: 'Dev position' } });
+        await settle({ cupId: c.id, round: currentRound(c), player: opp, color: yourColor(c), elo: playRating(c, opp), result: r, reason: r === 'draw' ? 'agreement' : r === 'win' ? 'checkmate' : 'resignation', moves: 24, accuracy, clockLeft: 214 });
       },
     },
   };
 });
+
+/**
+ * Called by the play store when a cup game ends (after it is stored and rated, before its result
+ * sheet shows). Idempotent: a round is only ever counted once.
+ */
+export async function cupGameEnded(g: SavedGame, rec: GameRecord | undefined, result: 'win' | 'loss' | 'draw', reason: string): Promise<void> {
+  const s = useCup.getState();
+  await s.load();
+  const c = useCup.getState().cup;
+  if (!c || !g.cup || g.cup.id !== c.id) return;
+  const plies = rec?.plies ?? g.plies;
+  const lastUser = plies.map((p) => p.isUser).lastIndexOf(true);
+  const player = g.cup.player ?? (g.stranger ? strangerId(g.stranger.seed) : g.opponentId ?? '');
+  await useCup.getState().settle({
+    cupId: g.cup.id,
+    round: g.cup.round,
+    player,
+    color: g.userColor,
+    elo: g.elo,
+    result,
+    reason,
+    moves: plies.filter((p) => p.isUser).length,
+    opening: rec?.opening,
+    accuracy: rec?.summary.accuracy,
+    clockLeft: lastUser >= 0 && g.clocks?.[lastUser] !== undefined ? Math.round(g.clocks[lastUser]) : undefined,
+    gameId: rec?.id,
+    plies,
+    biggestPly: rec?.summary.biggestMistakePly ?? null,
+  });
+}
+

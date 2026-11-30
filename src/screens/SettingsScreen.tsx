@@ -214,7 +214,7 @@ export function SettingsScreen() {
         <FeedbackCard />
         <div className="card">
           <Toggle checked={runMode.enabled} onChange={runMode.set} label="Show the Cups tab" />
-          <p className="mt-1 text-xs text-stone-500">Knockout tournaments of real games against the bots, with boons, charms and Laurels to collect.</p>
+          <p className="mt-1 text-xs text-stone-500">Short knockout tournaments of real games at a fixed chess.com rating.</p>
         </div>
         <div className="card">
           <div className="section-title">Developer</div>

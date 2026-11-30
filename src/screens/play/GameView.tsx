@@ -35,6 +35,21 @@ import { haptic, reduced } from '../../lib/motion';
 import { sfx } from '../../lib/sfx';
 import { END_BEATS, END_STALE_MS, endStinger } from '../../lib/endBeats';
 import { samVoice } from '../../lib/coach/voice';
+import type { SavedGame } from '../../lib/store/types';
+import { ROUND_NAMES, advances, isTier, tierInfo } from '../../cups/ladder';
+import { useCup } from '../../cups/store';
+import { CupWon } from '../../cups/screens/CupWon';
+
+/** "Gold Cup · Semi-final". */
+const cupLabel = (c: NonNullable<SavedGame['cup']>) => `${isTier(c.tier) ? tierInfo(c.tier).name : 'Cup'} · ${ROUND_NAMES[Math.min(2, c.round)]}`;
+/** The cup result sheet's first line: where this game leaves you. */
+export function cupOutcome(round: number, result: 'win' | 'loss' | 'draw', color: 'w' | 'b'): string {
+  const through = advances(result, color);
+  if (!through) return `Out in the ${ROUND_NAMES[Math.min(2, round)].toLowerCase()}`;
+  if (round >= 2) return 'Champion';
+  if (result === 'draw') return 'Draw: you go through with Black';
+  return `Through to the ${round === 0 ? 'semi-final' : 'final'}`;
+}
 
 /** The opponent's name for banners: the character, a stand-in, or "Your opponent". */
 const opponentName = (g: { opponentId?: string; rematch?: { name: string }; stranger?: { name: string } }) => opponentById(g.opponentId)?.name ?? g.stranger?.name ?? (g.rematch ? g.rematch.name : 'Your opponent');
@@ -45,7 +60,19 @@ function GameTopBar({ onMenu }: { onMenu: () => void }) {
   const g = s.game!;
   // Opening names are one of Play Coach's aids; a real game shows who you're playing.
   const opening = useMemo(() => (g.coach && g.startFen === START_FEN ? detectOpening(g.plies.map((p) => p.san)) : null), [g.coach, g.plies, g.startFen]);
-  const sub = g.coach ? `${coachLevelLabel(g.coach)} · practice` : g.cup ? 'Cup game' : ['Rated', g.timeControl ? timeControlLabel(g.timeControl) : 'no clock'].join(' · ');
+  // A cup game (round 10): "vs quietknight88" over "Gold Cup · Semi-final · 10 min", the cup part in gold.
+  const sub: ReactNode = g.coach ? (
+    `${coachLevelLabel(g.coach)} · practice`
+  ) : g.cup ? (
+    <>
+      <span className="font-semibold text-[#b8860b] dark:text-[#e3b341]" data-testid="game-cup">
+        {cupLabel(g.cup)}
+      </span>
+      {g.timeControl ? ` · ${timeControlLabel(g.timeControl)}` : ''}
+    </>
+  ) : (
+    ['Rated', g.timeControl ? timeControlLabel(g.timeControl) : 'no clock'].join(' · ')
+  );
   return (
     <header className="safe-top relative z-20">
       <div className="mx-auto flex h-11 max-w-xl items-center gap-2 px-1 land:max-w-6xl">
@@ -53,7 +80,7 @@ function GameTopBar({ onMenu }: { onMenu: () => void }) {
           <ChevronLeft size={24} strokeWidth={2.2} />
         </IconButton>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-[16px] font-bold tracking-[-0.01em]" data-testid="game-title">{g.coach ? (opening ? opening.name : 'Play Coach') : g.stranger ? 'Quick match' : `vs ${opponentById(g.opponentId)?.name ?? (g.rematch ? `${g.rematch.name} (stand-in)` : g.sparring ? 'Sparring partner' : 'Bot')}`}</div>
+          <div className="truncate text-[16px] font-bold tracking-[-0.01em]" data-testid="game-title">{g.coach ? (opening ? opening.name : 'Play Coach') : g.cup ? `vs ${opponentName(g)}` : g.stranger ? 'Quick match' : `vs ${opponentById(g.opponentId)?.name ?? (g.rematch ? `${g.rematch.name} (stand-in)` : g.sparring ? 'Sparring partner' : 'Bot')}`}</div>
           <div className="truncate text-[12px] font-medium text-stone-500">{sub}</div>
         </div>
         <IconButton label="Game menu" onClick={onMenu}>
@@ -105,6 +132,14 @@ export function GameView() {
     return () => [t1, t2, t3].forEach(clearTimeout);
   }, [s.ending?.at]); // eslint-disable-line react-hooks/exhaustive-deps
   const sheetReady = !s.ending || endBeat >= 2;
+  // Winning a cup's final goes straight on to the cup-won moment (the Cups tab shows it).
+  const cupWon = useCup((c) => !!g.cup && c.cup?.id === g.cup.id && c.cup.place === 'winner');
+  const cupNow = useCup((c) => c.cup);
+  const backToCup = () => {
+    s.closeRewards();
+    s.leaveGame();
+    useCup.getState().setView('hub');
+  };
   // A game that ends closes what's open (round 9): the menu (and its Offer draw), the resign
   // confirm, the conversation and the coach's full message, before the results sheet rises.
   const live = !ended;
@@ -315,7 +350,7 @@ export function GameView() {
           )}
           {/* Choices (a paused mistake, the pre-check, game over) take the Dock's place, so they're never scrolled away. */}
           {actionKind ? (
-            <GameActions kind={actionKind} onMore={() => setOverMenu(true)} />
+            <GameActions kind={actionKind} onMore={() => setOverMenu(true)} onBackToCup={g.cup ? backToCup : undefined} />
           ) : (!s.over || sheetPending) && (
             <Dock>
                 {aids.requests ? (
@@ -329,7 +364,7 @@ export function GameView() {
                   <>
                     <DockButton label="Back" icon={<ChevronLeft size={24} />} disabled={!g.plies.length || view === -1} onClick={() => setView(stepView(view, g.plies.length, -1))} />
                     <DockButton label="Forward" icon={<ChevronRight size={24} />} disabled={!viewing} onClick={() => setView(stepView(view, g.plies.length, 1))} />
-                    {!g.cup && <DockButton label="Draw" icon={<Handshake size={22} />} disabled={!drawOk} onClick={s.offerDraw} />}
+                    <DockButton label="Draw" icon={<Handshake size={22} />} disabled={!drawOk} onClick={s.offerDraw} />
                     {abortable ? (
                       <DockButton label="Abort" icon={<X size={22} />} onClick={() => void s.abort()} />
                     ) : (
@@ -343,13 +378,26 @@ export function GameView() {
         </div>
       </div>
       {s.intro && <VersusIntro opponentId={g.opponentId} stranger={g.stranger} elo={g.elo} userColor={g.userColor} line={s.chat?.text} onDone={s.endIntro} />}
-      {s.rewards && sheetReady && (
+      {/* Winning a cup's final: the cup-won moment instead of the result sheet. */}
+      {s.rewards && sheetReady && cupWon && cupNow && (
+        <CupWon
+          c={cupNow}
+          animate
+          onDone={() => {
+            s.closeRewards();
+            s.leaveGame();
+            useCup.getState().close();
+          }}
+        />
+      )}
+      {s.rewards && sheetReady && !cupWon && (
         <RewardsOverlay
           r={s.rewards}
           onClose={s.closeRewards}
-          onRematch={() => (s.closeRewards(), rematch(s))}
-          onNewOpponent={() => (s.closeRewards(), g.stranger ? void newOpponent(s) : s.leaveGame())}
-          onPlayNext={(id) => (settings.set({ opponentId: id }), s.closeRewards(), s.leaveGame())}
+          cup={g.cup && s.over ? { label: cupLabel(g.cup), line: cupOutcome(g.cup.round, s.rewards.userResult, g.userColor), onBack: backToCup } : undefined}
+          onRematch={g.cup ? undefined : () => (s.closeRewards(), rematch(s))}
+          onNewOpponent={g.cup ? undefined : () => (s.closeRewards(), g.stranger ? void newOpponent(s) : s.leaveGame())}
+          onPlayNext={g.cup ? undefined : (id) => (settings.set({ opponentId: id }), s.closeRewards(), s.leaveGame())}
           onReport={
             s.over?.gameId
               ? () => {
@@ -375,7 +423,7 @@ export function GameView() {
           )}
           {g.coach && menuItem(<ShieldCheck size={19} />, 'Safety overlay', () => settings.set({ safetyOverlay: !settings.safetyOverlay }), onOff(settings.safetyOverlay))}
           {menuItem(<ListOrdered size={19} />, 'Move list', () => settings.set({ showMoveList: !settings.showMoveList }), onOff(settings.showMoveList))}
-          {live && !g.coach && !g.cup && drawOk && menuItem(<Handshake size={19} />, 'Offer draw', s.offerDraw)}
+          {live && !g.coach && drawOk && menuItem(<Handshake size={19} />, 'Offer draw', s.offerDraw)}
           {live && (abortable ? menuItem(<X size={19} />, 'Abort', () => void s.abort()) : menuItem(<Flag size={19} />, 'Resign', () => (g.coach ? void s.resign() : setConfirmResign(true))))}
           {menuItem(<RotateCcw size={19} />, 'New game', () => void (s.over ? s.leaveGame() : s.abandon()))}
         </div>

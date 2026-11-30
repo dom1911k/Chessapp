@@ -1,85 +1,106 @@
-// The trophy cabinet: per tier, cups won, best finish, fastest win and two special records.
-import { cabinet } from '../laurels';
-import { tierInfo } from '../ladder';
+// The trophy cabinet (round 10): a shelf of all seven trophies on dark wood, your record per cup,
+// the styles you've beaten, and your nemesis.
+import { Header, useBackHandler } from '../../components/ui';
+import { CupTrophy } from '../../components/CupTrophy';
+import { TypeIcon } from '../../components/TypeIcon';
+import { QUIRKS } from '../../lib/playerTypes';
+import { TIERS, tierInfo, type CupTier } from '../ladder';
 import { useCupsMeta } from '../meta';
 import { useCup } from '../store';
-import { Sprite } from '../pixel/sprites';
-import { PixelText } from '../ui/PixelText';
-import { Stars, TIER_PAL } from './TierList';
-import { QUIRKS } from '../quirks';
-import { TUNING } from '../tuning';
-import { allStars, starCount, STAR_NAMES } from '../mastery';
-import { opponentById } from '../../lib/people';
-import { SPIRIT } from '../pixel/pixelize';
-
-const BEST = { winner: 'Won', final: 'Final', semi: 'Semi-final', quarter: 'Quarter-final' } as const;
+import { stylesBeaten } from '../mastery';
+import { Stars, tierName } from '../ui/bits';
 
 export function Cabinet({ onBack }: { onBack: () => void }) {
   const meta = useCupsMeta();
-  const history = meta.history;
   const trophies = useCup((s) => s.trophies);
-  const rows = cabinet(history ?? [], trophies);
+  useBackHandler(() => (onBack(), true));
+  const entered = TIERS.filter((t) => meta.history.some((h) => h.tier === t));
+  const beaten = stylesBeaten(meta.codex);
+  const nem = meta.nemesis;
+  const nemName = nem ? (nem.stranger?.name ?? meta.history.flatMap((h) => Object.entries(h.names ?? {})).find(([id]) => id === nem.id)?.[1] ?? nem.id) : '';
   return (
-    <div className="run-fadeup flex h-full flex-col overflow-y-auto px-4 pt-5 pb-6">
-      <button className="run-btn ghost self-start px-3! py-1.5! text-sm" onClick={onBack}>Back</button>
-      <div className="mt-2 text-center">
-        <PixelText text="Trophy cabinet" size={3} />
-        <div className="run-sans mt-1 text-xs text-[var(--ink-dim)]">{(history ?? []).length} cups played · {starCount(meta.stars ?? {})}/{allStars()} stars · {meta.contractsDone ?? 0} contracts fulfilled</div>
-        <div className="run-sans mt-1 text-[12px] text-[var(--ink-dim)]">Stars: {STAR_NAMES.join(' · ')}</div>
-      </div>
-      <div className="mt-4 space-y-2.5">
-        {rows.map((r) => (
-          <div key={r.tier} className="run-panel px-3 py-2.5">
-            <div className="flex items-center gap-3">
-              <Sprite name={r.won ? 'crown' : 'lock'} size={40} px={16} pal={TIER_PAL[r.tier]} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2"><span className="run-title text-lg leading-tight font-black">{tierInfo(r.tier).name}</span><Stars got={meta.stars?.[r.tier]} /></div>
-                <div className="run-sans text-xs text-[var(--ink-dim)]">Best finish: {r.best ? BEST[r.best] : 'not played yet'}{meta.heatBest?.[r.tier] ? ` · best heat ${meta.heatBest[r.tier]}` : ''}</div>
-              </div>
-              <div className="text-right">
-                <div className="run-title text-2xl font-black text-[var(--gold-2)]">{r.won}×</div>
-                <div className="run-label text-[9px]!">won</div>
-              </div>
-            </div>
-            <div className="run-sans mt-2 grid grid-cols-3 gap-1 text-center text-[11px]">
-              <div className="rounded bg-black/25 px-1 py-1"><div className="text-[var(--ink-dim)]">Fastest win</div><b>{r.fastest !== null ? `${r.fastest} moves` : '—'}</b></div>
-              <div className={`rounded px-1 py-1 ${r.noCharms ? 'bg-[var(--gold)]/20' : 'bg-black/25'}`}><div className="text-[var(--ink-dim)]">No charms used</div><b>{r.noCharms ? 'Yes' : '—'}</b></div>
-              <div className={`rounded px-1 py-1 ${r.secondChance ? 'bg-[var(--gold)]/20' : 'bg-black/25'}`}><div className="text-[var(--ink-dim)]">Second Chance win</div><b>{r.secondChance ? 'Yes' : '—'}</b></div>
-            </div>
-          </div>
-        ))}
-      </div>
-      <section className="mt-5">
-        <div className="run-label">Quirk codex · {QUIRKS.filter((q) => (meta.codex?.[q.id]?.beaten ?? 0) > 0).length}/{QUIRKS.length} beaten</div>
-        <div className="run-sans mb-2 text-xs text-[var(--ink-dim)]">Beat an opponent with each quirk once: +{TUNING.mastery.codexLaurels} Laurel each, and the Quirk Hunter title and frame for all of them.</div>
-        <div className="grid grid-cols-2 gap-1.5">
-          {QUIRKS.map((q) => {
-            const e = meta.codex?.[q.id];
-            const seen = (e?.faced ?? 0) > 0;
-            const beat = (e?.beaten ?? 0) > 0;
-            return (
-              <div key={q.id} className={`run-panel flex items-center gap-2 px-2 py-1.5 ${beat ? '' : seen ? 'opacity-80' : 'opacity-45'}`}>
-                <Sprite name={seen ? q.glyph : 'question'} size={22} px={12} pal={SPIRIT} />
-                <div className="min-w-0 flex-1">
-                  <div className="run-title truncate text-xs font-black">{seen ? q.name : '???'}</div>
-                  <div className="run-sans text-[11px] text-[var(--ink-dim)]">{seen ? `${e!.beaten}/${e!.faced} won` : 'not met yet'}</div>
+    <div className="flex h-full flex-col" data-testid="cup-cabinet">
+      <Header title="Trophy cabinet" back onBack={onBack} />
+      <div className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4 pt-2">
+        {/* The shelf: every trophy, lit when won, on dark wood. */}
+        <section className="overflow-hidden rounded-[14px] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,.08)]" style={{ background: 'linear-gradient(180deg, #4a3523, #2e2015 60%, #22170e)' }} data-testid="cabinet-shelf">
+          <div className="grid grid-cols-4 gap-y-1">
+            {TIERS.map((t) => {
+              const n = trophies[t] ?? 0;
+              return (
+                <div key={t} className="flex flex-col items-center border-b-[5px] border-[#1a110a] px-1 pt-2 pb-1 text-center" style={{ boxShadow: '0 6px 0 -1px rgba(255,214,150,.08)' }}>
+                  <span className="relative">
+                    <CupTrophy tier={t} size={52} lit={n > 0} className={n > 0 ? 'drop-shadow-[0_4px_8px_rgba(0,0,0,.5)]' : 'opacity-70'} />
+                    {n > 1 && <span className="absolute -top-1 -right-2 rounded-full bg-[#f2b51c] px-1.5 text-[11px] font-extrabold text-[#3a2a00]">×{n}</span>}
+                  </span>
+                  <span className={`mt-1 text-[11px] leading-tight font-bold ${n > 0 ? 'text-[#f7e2b0]' : 'text-[#bfa98a]/55'}`}>{tierInfo(t).name.replace(' Cup', '')}</span>
                 </div>
-                {beat && <span className="text-[var(--gold-2)]">✓</span>}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-      <section className="run-panel mt-4 px-3 py-2.5">
-        <div className="run-label">Nemesis</div>
-        {meta.nemesis ? (
-          <div className="run-sans text-sm"><b className="text-[#ff8a98]">{opponentById(meta.nemesis.id)?.name}</b> has knocked you out {meta.nemesis.grudge === 1 ? 'once' : `${meta.nemesis.grudge} times`}. They wait in your next cup.</div>
-        ) : (
-          <div className="run-sans text-sm text-[var(--ink-dim)]">No nemesis right now. Whoever knocks you out next becomes one.</div>
+              );
+            })}
+          </div>
+        </section>
+
+        <section data-testid="cabinet-cups">
+          <h2 className="mb-1.5 section-title">Your cups</h2>
+          {entered.length ? (
+            <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
+              {entered.map((t) => (
+                <CupRow key={t} t={t} />
+              ))}
+            </div>
+          ) : (
+            <p className="card !p-3.5 text-[14px] text-stone-600 dark:text-stone-300">Your cups will be listed here once you've played one.</p>
+          )}
+        </section>
+
+        <section data-testid="cabinet-styles">
+          <h2 className="mb-1.5 section-title">
+            Styles you've beaten · {beaten} of {QUIRKS.length}
+          </h2>
+          <div className="card flex flex-wrap gap-1.5 !p-3">
+            {QUIRKS.map((q) => {
+              const on = (meta.codex[q.id]?.beaten ?? 0) > 0;
+              return (
+                <span key={q.id} className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-semibold ${on ? 'bg-[#f2b51c]/20 text-stone-800 ring-1 ring-[#f2b51c]/50 dark:text-[#f7e2b0]' : 'bg-stone-100 text-stone-400 dark:bg-white/[0.04] dark:text-stone-500'}`} data-on={on || undefined}>
+                  <TypeIcon type={q.id} size={12} />
+                  {q.name}
+                </span>
+              );
+            })}
+          </div>
+        </section>
+
+        {nem && (
+          <section data-testid="cabinet-nemesis">
+            <h2 className="mb-1.5 section-title">Your nemesis</h2>
+            <div className="card !p-3.5 text-[14px] text-stone-700 dark:text-stone-200">
+              <b>{nemName}</b> knocked you out of the {tierName(nem.tier as CupTier)}
+              {nem.grudge > 1 ? ` ${nem.grudge} times` : ''}. Beat them in your next {tierName(nem.tier as CupTier)} to settle it.
+              {meta.nemesesBeaten.length > 0 && <span className="mt-1 block text-[13px] text-stone-500">Nemeses beaten so far: {meta.nemesesBeaten.length}</span>}
+            </div>
+          </section>
         )}
-        <div className="run-sans mt-1 text-xs text-[var(--ink-dim)]">Nemeses defeated: {(meta.nemesesBeaten ?? []).length ? meta.nemesesBeaten.map((id) => opponentById(id)?.name ?? id).join(', ') : 'none yet'}</div>
-      </section>
-      <p className="run-sans mt-4 text-center text-xs text-[var(--ink-dim)]">Winning a cup also unlocks avatar frames and titles (Profile → tap your picture).</p>
+      </div>
+    </div>
+  );
+}
+
+/** "Won 2× · fastest 19 moves · best perf. 512", with the tier's stars. */
+function CupRow({ t }: { t: CupTier }) {
+  const meta = useCupsMeta();
+  const mine = meta.history.filter((h) => h.tier === t);
+  const wins = mine.filter((h) => h.place === 'winner');
+  const fastest = wins.length ? Math.min(...wins.map((h) => h.moves)) : null;
+  const perfs = mine.map((h) => h.perf).filter((p): p is number => typeof p === 'number');
+  const parts = [wins.length ? `Won ${wins.length}×` : `Played ${mine.length}×`, fastest !== null ? `fastest ${fastest} moves` : '', perfs.length ? `best perf. ${Math.max(...perfs)}` : ''].filter(Boolean);
+  return (
+    <div className="flex items-center gap-3 px-3.5 py-3" data-tier={t}>
+      <CupTrophy tier={t} size={36} lit={wins.length > 0} className="shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold">{tierName(t)}</span>
+        <span className="block truncate text-[12.5px] text-stone-500 dark:text-stone-400">{parts.join(' · ')}</span>
+      </span>
+      <Stars have={meta.stars[t] ?? [false, false, false]} />
     </div>
   );
 }

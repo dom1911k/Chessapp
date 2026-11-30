@@ -1,16 +1,18 @@
-// The cup ladder and the knockout bracket (pure, testable). Eight players: you and seven
-// characters, who play at the cup's band rating (not their usual ladder rating). Your games are
-// real; the other matches are decided by rating odds.
+// The cup ladder and the knockout bracket (pure, testable). Eight players: you, six strangers and
+// the tier's character. Your games are real; the other matches are decided by rating odds.
 import { kvGet, kvSet } from '../lib/db';
-import { OPPONENTS } from '../lib/people';
 import { TUNING } from './tuning';
 
 const L = TUNING.ladder;
 
-export type CupTier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond';
+export type CupTier = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'elite' | 'champions';
 export const TIERS = L.tiers.map((t) => t.id) as CupTier[];
 export const tierInfo = (t: CupTier) => L.tiers.find((x) => x.id === t)!;
 export const tierIndex = (t: CupTier) => TIERS.indexOf(t);
+export const isTier = (t: string): t is CupTier => (TIERS as string[]).includes(t);
+
+/** The character whose own rating sits in each band: the cup's favourite. */
+export const TIER_CHARACTER: Record<CupTier, string> = { bronze: 'lily', silver: 'tom', gold: 'maya', platinum: 'jonas', diamond: 'priya', elite: 'marcus', champions: 'sofia' };
 
 export const YOU = 'you';
 export const ROUND_NAMES = ['Quarter-final', 'Semi-final', 'Final'];
@@ -43,31 +45,16 @@ export function roundRating(tier: CupTier, round: number): number {
 }
 
 /**
- * Seven different characters, weakest seed first, each with a seed rating inside the band
- * (used for the simulated matches).
- */
-export function pickField(tier: CupTier, seed: number): { field: string[]; ratings: Record<string, number> } {
-  const r = rng(seed);
-  const chosen = shuffle(OPPONENTS.map((o) => o.id), r).slice(0, L.fieldSize);
-  // Seed by their usual strength, so the bracket keeps its character (Lily early, Mei late).
-  const byElo = [...chosen].sort((a, b) => (OPPONENTS.find((o) => o.id === a)!.elo - OPPONENTS.find((o) => o.id === b)!.elo));
-  const [lo, hi] = tierInfo(tier).band;
-  const ratings: Record<string, number> = {};
-  byElo.forEach((id, i) => (ratings[id] = Math.round(lo + ((hi - lo) * i) / (byElo.length - 1))));
-  return { field: byElo, ratings };
-}
-
-/**
- * The bracket: you meet the weakest seed in the quarter-final, and the strongest three are in
- * the other half, so the final is the hardest match.
+ * The bracket: you meet the weakest seed in the quarter-final, and the strongest three (with the
+ * favourite, field[6]) are in the other half, so the final is the hardest match.
  */
 export const seedBracket = (field: string[]) => [YOU, field[0], field[1], field[2], field[3], field[6], field[4], field[5]];
 
 /** Chance that `a` beats `b` from their ratings. */
 export const winChance = (ra: number, rb: number) => 1 / (1 + Math.pow(10, (rb - ra) / 400));
 
-/** You go through with a win — or with a draw when you had Black (draw odds), or with Draw Odds. */
-export const advances = (result: 'win' | 'loss' | 'draw', color: 'w' | 'b', drawOdds = false) => result === 'win' || (result === 'draw' && (color === 'b' || drawOdds));
+/** You go through with a win, or with a draw when you had Black. */
+export const advances = (result: 'win' | 'loss' | 'draw', color: 'w' | 'b') => result === 'win' || (result === 'draw' && color === 'b');
 
 /** White in the quarter-final, Black in the semi-final, and the seed decides the final. */
 export const defaultColor = (round: number, seed: number): 'w' | 'b' => (round === 0 ? 'w' : round === 1 ? 'b' : seed % 2 ? 'w' : 'b');
@@ -76,8 +63,10 @@ export interface SimMatch {
   a: string;
   b: string;
   winner: string;
-  /** Length of the game, for the chatter. */
+  /** Length of the game, for the news. */
   moves: number;
+  /** Seconds the winner had left when it ended on time (for "flagged … with 3 seconds left"). */
+  flagged?: number;
 }
 
 /** Plays the bots' matches of a round (everything except yours). */
@@ -90,7 +79,11 @@ export function simulateRound(alive: string[], ratings: Record<string, number>, 
     const roll = r();
     // Your nemesis is on a mission: they win their other matches.
     const winner = nemesis === a ? a : nemesis === b ? b : roll < winChance(ratings[a] ?? 800, ratings[b] ?? 800) ? a : b;
-    out.push({ a, b, winner, moves: Math.round(L.simMoves[0] + r() * (L.simMoves[1] - L.simMoves[0])) });
+    const moves = Math.round(L.simMoves[0] + r() * (L.simMoves[1] - L.simMoves[0]));
+    const m: SimMatch = { a, b, winner, moves };
+    // Now and then a game is decided on the clock.
+    if (r() < 0.18) m.flagged = 1 + Math.floor(r() * 9);
+    out.push(m);
   }
   return out;
 }
@@ -101,7 +94,7 @@ export function cupXp(tier: CupTier, place: Place): number {
   return place === 'winner' ? L.xp.winner + bonus : place === 'final' ? L.xp.final + bonus : place === 'semi' ? L.xp.semi + bonus : 0;
 }
 
-// ---- Trophies (kept under the old key, so Bronze/Silver/Gold wins carry over) ------------
+// ---- Trophies (kept under the old key, so every win so far carries over) ----------------
 
 export type Trophies = Partial<Record<CupTier, number>>;
 export const TROPHY_KEY = 'cupTrophies';
@@ -113,8 +106,27 @@ export async function addTrophy(tier: CupTier): Promise<Trophies> {
   return next;
 }
 
-/** The first tier is always open; each next one opens when you have won the one before (or any higher). */
-export const tierOpen = (tier: CupTier, t: Trophies) => {
+/**
+ * Which cups you can enter: Bronze; any tier whose band starts at or below your rating; and the
+ * tier after any tier you've won. You aren't forced through cups far below you.
+ */
+export function tierOpen(tier: CupTier, t: Trophies, rating: number): boolean {
   const i = tierIndex(tier);
-  return i === 0 || TIERS.slice(i - 1).some((x) => (t[x] ?? 0) > 0);
-};
+  if (i === 0) return true;
+  if (tierInfo(tier).band[0] <= rating) return true;
+  return (t[TIERS[i - 1]] ?? 0) > 0;
+}
+
+/** The tier whose band holds your rating (below Bronze: Bronze; above Champions: Champions). */
+export function levelTier(rating: number): CupTier {
+  const hit = TIERS.find((x) => rating >= tierInfo(x).band[0] && rating < tierInfo(x).band[1]);
+  if (hit) return hit;
+  return rating < tierInfo(TIERS[0]).band[0] ? TIERS[0] : TIERS[TIERS.length - 1];
+}
+
+/** "Your level" for the tier that holds your rating, "Challenge" for the one after it. */
+export function tierTag(tier: CupTier, rating: number): 'level' | 'challenge' | null {
+  const lv = tierIndex(levelTier(rating));
+  const i = tierIndex(tier);
+  return i === lv ? 'level' : i === lv + 1 ? 'challenge' : null;
+}

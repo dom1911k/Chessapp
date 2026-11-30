@@ -128,7 +128,7 @@ async function fillBar(el: Element | null | undefined, from: number, to: number,
   }
 }
 
-export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent, onPlayNext }: { r: GameRewards; onClose: () => void; onReport?: () => void; onRematch?: () => void; onNewOpponent?: () => void; onPlayNext?: (id: string) => void }) {
+export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent, onPlayNext, cup }: { r: GameRewards; onClose: () => void; onReport?: () => void; onRematch?: () => void; onNewOpponent?: () => void; onPlayNext?: (id: string) => void; /** A cup game (round 10): where it leaves you comes first; the main button goes back to the cup. */ cup?: { label: string; line: string; onBack: () => void } }) {
   const o = opponentById(r.opponentId);
   const myName = useMyName();
   const streak = r.winStreak ?? 0;
@@ -377,10 +377,15 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               <span className="w-full truncate text-center text-xs font-semibold text-stone-600 dark:text-stone-300">{myName}</span>
             </div>
             <div className="relative min-w-0 flex-1 text-center">
-              <div ref={ref('title')} className="pp-hide flex items-center justify-center gap-1.5 text-[clamp(21px,6.6vw,26px)] leading-tight font-extrabold tracking-[-0.02em] whitespace-nowrap opacity-0">
+              {cup && (
+                <div className="text-[11px] font-extrabold tracking-[0.12em] text-[#b8860b] uppercase dark:text-[#e3b341]" data-testid="results-cup">
+                  {cup.label}
+                </div>
+              )}
+              <div ref={ref('title')} className={`pp-hide flex items-center justify-center gap-1.5 leading-tight font-extrabold tracking-[-0.02em] opacity-0 ${cup ? 'text-[clamp(18px,5.4vw,22px)]' : 'text-[clamp(21px,6.6vw,26px)] whitespace-nowrap'}`} data-testid="results-title">
                 {/* The trophy only where there's room for it beside the title (not on a 360px phone). */}
-                {won && <Trophy size={20} className="shrink-0 fill-[#f7c631] text-[#e0a800] max-[380px]:hidden" />}
-                {r.userResult === 'win' ? 'You won' : r.userResult === 'draw' ? 'Draw' : 'You lost'}
+                {won && !cup && <Trophy size={20} className="shrink-0 fill-[#f7c631] text-[#e0a800] max-[380px]:hidden" />}
+                {cup ? cup.line : r.userResult === 'win' ? 'You won' : r.userResult === 'draw' ? 'Draw' : 'You lost'}
               </div>
               <div className="mt-0.5 text-[13px] font-medium text-stone-500">{reasonText(r.reason)}</div>
               {streak >= 2 && (
@@ -536,7 +541,18 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
 
         {/* Actions: they rise in last and stay put under the rows. */}
         <div ref={ref('btns')} className={`${hide} shrink-0 space-y-2 border-t border-black/[0.06] px-4 pt-3 pb-3 dark:border-white/[0.06]`}>
-          {onReport ? (
+          {cup ? (
+            <>
+              <button className="btn-primary !min-h-14 w-full text-[17px] !font-extrabold" onClick={cup.onBack} data-testid="results-back-to-cup">
+                Back to the cup
+              </button>
+              {onReport && (
+                <button className="btn-secondary w-full" onClick={onReport}>
+                  <CoachAvatar size={22} /> Game Review
+                </button>
+              )}
+            </>
+          ) : onReport ? (
             <button className="btn-primary !min-h-14 w-full text-[17px] !font-extrabold" onClick={onReport}>
               <span ref={ref('coach')} className="inline-flex">
                 <CoachAvatar size={26} />

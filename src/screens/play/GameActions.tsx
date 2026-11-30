@@ -29,7 +29,7 @@ export async function newOpponent(s: ReturnType<typeof usePlay.getState>) {
 export type ActionKind = 'paused' | 'precheck' | 'over';
 
 /** The choices of the moment, in a fixed row where the Dock sits (44px buttons, at most three per row). */
-export function GameActions({ kind, onMore }: { kind: ActionKind; onMore: () => void }) {
+export function GameActions({ kind, onMore, onBackToCup }: { kind: ActionKind; onMore: () => void; /** A cup game: back to the cup instead of Rematch. */ onBackToCup?: () => void }) {
   const s = usePlay();
   const push = useNav((n) => n.push);
   const row = 'mx-auto flex max-w-md gap-2';
@@ -54,6 +54,15 @@ export function GameActions({ kind, onMore }: { kind: ActionKind; onMore: () => 
       <div className={row}>
         <button className="btn-primary !min-h-11 flex-1" onClick={s.tryAgain}>Try again</button>
         <button className="btn-secondary !min-h-11 flex-1" onClick={s.continueGame}>Continue</button>
+      </div>
+    );
+  } else if (onBackToCup) {
+    // A cup game: back to the cup (no Rematch or New bot), and the Game Review as usual.
+    const id = s.over?.gameId ?? 0;
+    body = (
+      <div className={row}>
+        <button className="btn-primary !min-h-11 flex-[1.4]" onClick={onBackToCup} data-testid="back-to-cup">Back to the cup</button>
+        {id > 0 && <button className="btn-secondary !min-h-11 flex-1" onClick={() => push({ name: 'report', gameId: id })}>Game Review</button>}
       </div>
     );
   } else {

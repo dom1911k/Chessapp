@@ -1,7 +1,8 @@
 // Your own look: an avatar, a frame around it and a title under your name. Avatars are free;
 // frames and titles unlock from your progress (same rules as the other cosmetics): your rating
-// journey, cups and the Laurel shop. The old account-level titles and frames stay for anyone who
-// reached those levels.
+// journey and the cups you win (round 10: Cups frames are earned by winning; one bought with Laurels
+// before stays yours). The old account-level titles and frames stay for anyone who reached those
+// levels.
 import { LEVEL_TITLES } from './progress/xp';
 import { MILESTONES } from './rewards/rating';
 import { meets, unlockText, type Unlock, type UnlockContext } from './rewards/cosmetics';
@@ -41,13 +42,15 @@ export const FRAMES: Frame[] = [
   { id: 'flame', name: 'Flame', ring: lg('#ffd84a', '#f0531c', '#ffb02e'), unlock: { kind: 'gold', n: 1 } },
   { id: 'cup', name: 'Cup winner', ring: 'conic-gradient(from 0deg, #ffe07a, #c98a12, #fff3b8, #d19a16, #ffe07a)', unlock: { kind: 'cup', tier: 'bronze' } },
   { id: 'laurel', name: 'Champion', ring: 'conic-gradient(from 45deg, #7ef0b0, #ffe07a, #12805a, #fff3b8, #7ef0b0)', unlock: { kind: 'cup', tier: 'gold' } },
-  { id: 'tier-bronze', name: 'Bronze Cup', ring: lg('#f6c198', '#9a5a2a', '#e8a46a'), unlock: { kind: 'laurel', id: 'frame:bronze' } },
-  { id: 'tier-silver', name: 'Silver Cup', ring: lg('#ffffff', '#a8b4c0', '#e6edf4'), unlock: { kind: 'laurel', id: 'frame:silver' } },
-  { id: 'tier-gold', name: 'Gold Cup', ring: lg('#fff5b8', '#e0a21a', '#fff0a0'), unlock: { kind: 'laurel', id: 'frame:gold' } },
-  { id: 'tier-platinum', name: 'Platinum Cup', ring: lg('#f2fffa', '#7fd8c0', '#e0fff4'), unlock: { kind: 'laurel', id: 'frame:platinum' } },
-  { id: 'tier-diamond', name: 'Diamond Cup', ring: 'conic-gradient(from 120deg, #ffd0f4, #9be7ff, #ffffff, #b9a6ff, #ffd0f4)', unlock: { kind: 'laurel', id: 'frame:diamond' } },
-  { id: 'hunter', name: 'Quirk Hunter', ring: 'repeating-conic-gradient(from 0deg, #9fd8ff 0 30deg, #3a2a6a 30deg 60deg)', unlock: { kind: 'laurel', id: 'frame:hunter', label: 'Beat every quirk in the Cups codex' } },
-  { id: 'grand', name: 'Grand Champion', ring: 'conic-gradient(from 0deg, #ffe07a, #ff8a98, #9fd8ff, #7ef0b0, #ffe07a)', unlock: { kind: 'laurel', id: 'frame:grand', label: 'Earn all 15 Cups stars' } },
+  { id: 'tier-bronze', name: 'Bronze Cup', ring: lg('#f6c198', '#9a5a2a', '#e8a46a'), unlock: { kind: 'cup', tier: 'bronze', owned: 'frame:bronze' } },
+  { id: 'tier-silver', name: 'Silver Cup', ring: lg('#ffffff', '#a8b4c0', '#e6edf4'), unlock: { kind: 'cup', tier: 'silver', owned: 'frame:silver' } },
+  { id: 'tier-gold', name: 'Gold Cup', ring: lg('#fff5b8', '#e0a21a', '#fff0a0'), unlock: { kind: 'cup', tier: 'gold', owned: 'frame:gold' } },
+  { id: 'tier-platinum', name: 'Platinum Cup', ring: lg('#f2fffa', '#7fd8c0', '#e0fff4'), unlock: { kind: 'cup', tier: 'platinum', owned: 'frame:platinum' } },
+  { id: 'tier-diamond', name: 'Diamond Cup', ring: 'conic-gradient(from 120deg, #ffd0f4, #9be7ff, #ffffff, #b9a6ff, #ffd0f4)', unlock: { kind: 'cup', tier: 'diamond', owned: 'frame:diamond' } },
+  { id: 'tier-elite', name: 'Elite Cup', ring: lg('#d9ffec', '#0d6644', '#34c486'), unlock: { kind: 'cup', tier: 'elite' } },
+  { id: 'tier-champions', name: 'Champions Cup', ring: 'conic-gradient(from 30deg, #f2b51c, #a87bff, #4b2aa8, #f5e6ff, #a87bff, #f2b51c)', unlock: { kind: 'cup', tier: 'champions' } },
+  { id: 'hunter', name: 'Style Hunter', ring: 'repeating-conic-gradient(from 0deg, #9fd8ff 0 30deg, #2b3a4a 30deg 60deg)', unlock: { kind: 'cupTypes', owned: 'frame:hunter' } },
+  { id: 'grand', name: 'Grand Champion', ring: 'conic-gradient(from 0deg, #ffe07a, #ff8a98, #9fd8ff, #7ef0b0, #ffe07a)', unlock: { kind: 'cupStars', n: 21, owned: 'frame:grand' } },
   { id: 'diamond', name: 'Diamond', ring: 'conic-gradient(from 210deg, #9be7ff, #ffffff, #b9a6ff, #9be7ff, #e6fbff, #9be7ff)', unlock: { kind: 'rating', n: 1800 } },
 ];
 
@@ -75,8 +78,8 @@ const OTHER_TITLES: Title[] = [
   { id: 'champion', label: 'Champion', unlock: { kind: 'cup', tier: 'gold' } },
   { id: 'platinumcup', label: 'Platinum Cup Holder', unlock: { kind: 'cup', tier: 'platinum' } },
   { id: 'diamondcup', label: 'Diamond Champion', unlock: { kind: 'cup', tier: 'diamond' } },
-  { id: 'hunter', label: 'Quirk Hunter', unlock: { kind: 'laurel', id: 'title:hunter', label: 'Beat every quirk in the Cups codex' } },
-  { id: 'grand', label: 'Grand Champion', unlock: { kind: 'laurel', id: 'title:grand', label: 'Earn all 15 Cups stars' } },
+  { id: 'hunter', label: 'Style Hunter', unlock: { kind: 'cupTypes', owned: 'title:hunter' } },
+  { id: 'grand', label: 'Grand Champion', unlock: { kind: 'cupStars', n: 21, owned: 'title:grand' } },
 ];
 
 /**

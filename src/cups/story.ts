@@ -1,16 +1,16 @@
-// The story of a cup: chatter about the other matches, rivals who remember you, and the
+// The story of a cup: news about the other matches, characters who remember you, and the
 // chronicle at the end. All lines come from templates filled with what actually happened.
-// Characters are referred to by name (no pronouns are assumed).
-import { opponentById } from '../lib/people';
+// People are referred to by name or username (no pronouns are assumed).
 import type { OpponentRecord } from '../lib/people/record';
-import { BOONS, CHARMS, type BoonId, type CharmId } from './boons';
-import { counted, type CupState, type RoundRecord } from './cup';
+import { povScore, winPct } from '../lib/chess/evaluation';
+import type { PlyRecord } from '../lib/store/types';
+import { cupPerformance, nameOf, type CupState, type Decisive, type RoundRecord } from './cup';
 import { ROUND_NAMES, YOU, rng, tierInfo, type CupTier } from './ladder';
 import type { CupSummary } from './meta';
-import { quirkById } from './quirks';
+import { quirkById } from '../lib/playerTypes';
 
-const nameOf = (id: string) => opponentById(id)?.name ?? id;
 const pick = <T,>(xs: T[], r: () => number) => xs[Math.floor(r() * xs.length)];
+const secs = (n: number) => `${n} second${n === 1 ? '' : 's'}`;
 
 /** One or two lines after a round: how the other matches went and who waits for you. */
 export function chatter(c: CupState, round: number): string[] {
@@ -20,24 +20,29 @@ export function chatter(c: CupState, round: number): string[] {
   const featured = sims.length ? sims[Math.floor(r() * sims.length)] : null;
   if (featured) {
     const loser = featured.winner === featured.a ? featured.b : featured.a;
-    const upset = (c.ratings[featured.winner] ?? 0) < (c.ratings[loser] ?? 0) - 60;
+    const ra = c.players[featured.winner]?.rating ?? 0;
+    const rb = c.players[loser]?.rating ?? 0;
+    const upset = ra < rb - 60;
     const quick = featured.moves < 30;
-    const verb = upset ? pick(['stunned', 'upset', 'shocked'], r) : quick ? pick(['crushed', 'swept aside', 'made short work of'], r) : pick(['outlasted', 'ground down', 'edged past'], r);
-    lines.push(`${nameOf(featured.winner)} ${verb} ${nameOf(loser)} in ${featured.moves} moves.`);
+    if (featured.flagged) lines.push(`${nameOf(c, featured.winner)} flagged ${nameOf(c, loser)} with ${secs(featured.flagged)} left.`);
+    else {
+      const verb = upset ? pick(['stunned', 'upset', 'shocked'], r) : quick ? pick(['crushed', 'swept aside', 'made short work of'], r) : pick(['outlasted', 'ground down', 'edged past'], r);
+      lines.push(`${nameOf(c, featured.winner)} ${verb} ${nameOf(c, loser)} in ${featured.moves} moves.`);
+    }
   }
   const alive = c.rounds[round + 1];
   if (!alive) return lines;
   const you = alive.indexOf(YOU);
   if (alive.length === 1) {
-    lines.push(alive[0] === YOU ? 'And the cup is yours.' : `${nameOf(alive[0])} lifts the ${tierInfo(c.tier).name}.`);
+    lines.push(alive[0] === YOU ? 'And the cup is yours.' : `${nameOf(c, alive[0])} lifts the ${tierInfo(c.tier).name}.`);
   } else if (you >= 0) {
     const next = alive[you % 2 === 0 ? you + 1 : you - 1];
-    const q = quirkById(c.quirks[next]);
+    const q = quirkById(c.players[next]?.types[0]);
     const where = round + 1 === 2 ? 'in the final' : `in the ${ROUND_NAMES[round + 1].toLowerCase()}`;
-    lines.push(pick([`${nameOf(next)} waits for you ${where}${q ? ` — watch out, a ${q.name.toLowerCase()}` : ''}.`, `Next up ${where}: ${nameOf(next)}${q ? ` (${q.name})` : ''}.`], r));
+    lines.push(pick([`${nameOf(c, next)} waits for you ${where}${q ? `: watch out, a ${q.name.toLowerCase()}` : ''}.`, `Next up ${where}: ${nameOf(c, next)}${q ? ` (${q.name})` : ''}.`], r));
   } else if (round === 0 || round === 1) {
-    const fav = [...alive].sort((a, b) => (c.ratings[b] ?? 0) - (c.ratings[a] ?? 0))[0];
-    lines.push(`${nameOf(fav)} is the favourite now.`);
+    const fav = [...alive].sort((a, b) => (c.players[b]?.rating ?? 0) - (c.players[a]?.rating ?? 0))[0];
+    lines.push(`${nameOf(c, fav)} is the favourite now.`);
   }
   return lines.slice(0, 2);
 }
@@ -49,7 +54,7 @@ export interface RivalMemory {
   theyKnockedYouOut?: string;
 }
 
-/** What you remember about a character from past cups. */
+/** What you remember about someone from past cups. */
 export function cupMemory(history: CupSummary[], id: string): Pick<RivalMemory, 'youKnockedOut' | 'theyKnockedYouOut'> {
   const recent = [...history].sort((a, b) => b.endedAt - a.endedAt);
   const you = recent.find((h) => h.beaten.includes(id));
@@ -60,7 +65,7 @@ export function cupMemory(history: CupSummary[], id: string): Pick<RivalMemory, 
   return {};
 }
 
-/** The character's line before the game, if your history gives them something to say. */
+/** A character's line before the game, if your history gives them something to say. */
 export function rivalLine(m: RivalMemory, r: () => number = Math.random): string | null {
   const cup = (t: string) => tierInfo(t as CupTier)?.name ?? 'the cup';
   if (m.youKnockedOut) return pick([`You knocked me out of the ${cup(m.youKnockedOut)}. Not this time.`, `I still remember the ${cup(m.youKnockedOut)}. Revenge tastes sweet.`], r);
@@ -73,28 +78,42 @@ export function rivalLine(m: RivalMemory, r: () => number = Math.random): string
   return `${rec.w}–${rec.l}${rec.d ? ` with ${rec.d} draw${rec.d === 1 ? '' : 's'}` : ''}. Time to settle it.`;
 }
 
-/** Which boon or charm made a visible difference in a game (null if none did). */
-export function credit(rec: RoundRecord, cupBoons: string[]): string | null {
-  const ev = rec.events ?? [];
-  const used = (id: string) => ev.some((e) => e.id === id);
-  const timeBoon = (['secondWind', 'extraMinute', 'steadyHand', 'openingPrep'] as BoonId[]).find((b) => cupBoons.includes(b) && (b !== 'secondWind' || used('secondWind')));
-  if (rec.result === 'win' && rec.reason === 'time' && timeBoon) return BOONS[timeBoon].name;
-  if (rec.result === 'win' && (rec.clockLeft ?? 99) < 30 && timeBoon) return BOONS[timeBoon].name;
-  if (used('secondWind') && rec.result !== 'loss') return BOONS.secondWind.name;
-  if (rec.result === 'draw' && rec.advanced && rec.color === 'w' && cupBoons.includes('drawOdds')) return BOONS.drawOdds.name;
-  if (ev.some((e) => e.id === 'threatBell' && e.text.startsWith('Threat Bell rang'))) return CHARMS.threatBell.name;
-  for (const ch of ['rewind', 'candidates'] as CharmId[]) if (used(ch) && rec.result !== 'loss') return CHARMS[ch].name;
-  if (used('rattled') && rec.result === 'win') return BOONS.rattled.name;
-  return null;
+/** Find the decisive moment from the analysed moves (win% from your point of view). */
+export function decisiveMoment(plies: PlyRecord[], userColor: 'w' | 'b', userResult: 'win' | 'loss' | 'draw'): Decisive | undefined {
+  const wp = (p: PlyRecord) => (p.evalAfter ? winPct(povScore(p.evalAfter, userColor)) : null);
+  const moveNo = (i: number) => Math.floor(i / 2) + 1;
+  if (userResult === 'loss') {
+    let worst = -1;
+    plies.forEach((p, i) => {
+      if (p.isUser && (p.wpLoss ?? 0) > (worst >= 0 ? plies[worst].wpLoss ?? 0 : 8)) worst = i;
+    });
+    if (worst >= 0) return { who: 'you', san: plies[worst].san, moveNo: moveNo(worst), kind: plies[worst].classification === 'blunder' ? 'blunder' : 'mistake' };
+    return undefined;
+  }
+  // Their biggest slip: your winning chance jumps after their move.
+  let best: { i: number; drop: number } | null = null;
+  for (let i = 1; i < plies.length; i++) {
+    const p = plies[i];
+    if (p.isUser) continue;
+    const before = wp(plies[i - 1]);
+    const after = wp(p);
+    if (before === null || after === null) continue;
+    const drop = after - before;
+    if (drop >= 15 && (!best || drop > best.drop)) best = { i, drop };
+  }
+  const special = plies.findIndex((p) => p.isUser && p.special);
+  if (special >= 0 && (!best || plies[special].special === 'brilliant')) return { who: 'you', san: plies[special].san, moveNo: moveNo(special), kind: plies[special].special! };
+  if (best) return { who: 'them', san: plies[best.i].san, moveNo: moveNo(best.i), kind: best.drop >= 30 ? 'blunder' : 'slip' };
+  return undefined;
 }
 
 const ROUND_SHORT = ['Quarter-final', 'Semi-final', 'Final'];
-const fmtLeft = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} second${s === 1 ? '' : 's'}`);
+const fmtLeft = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : secs(s));
 
 /** One line per game, from what actually happened. */
-export function gameLine(rec: RoundRecord, cupBoons: string[]): string {
-  const who = nameOf(rec.opponentId);
-  const head = `${ROUND_SHORT[rec.round] ?? 'Round'}${rec.replayed ? ' (replayed)' : ''}`;
+export function gameLine(c: CupState, rec: RoundRecord): string {
+  const who = nameOf(c, rec.opponentId);
+  const head = ROUND_SHORT[rec.round] ?? 'Round';
   const how =
     rec.result === 'win'
       ? rec.reason === 'time'
@@ -113,9 +132,7 @@ export function gameLine(rec: RoundRecord, cupBoons: string[]): string {
   if (rec.opening) parts.push(`in the ${rec.opening}`);
   let line = parts.join(' ');
   const d = rec.decisive;
-  if (d) line += d.who === 'them' ? ` — ${who}'s ${d.kind === 'blunder' ? 'blunder' : 'slip'} ${d.moveNo}.${d.san} turned it` : d.kind === 'brilliant' || d.kind === 'great' ? ` — your ${d.kind} move ${d.moveNo}.${d.san} decided it` : ` — ${d.moveNo}.${d.san} was the turning point`;
-  const c = credit(rec, cupBoons);
-  if (c) line += `, thanks to ${c}`;
+  if (d) line += d.who === 'them' ? `; ${who}'s ${d.kind === 'blunder' ? 'blunder' : 'slip'} ${d.moveNo}.${d.san} turned it` : d.kind === 'brilliant' || d.kind === 'great' ? `; your ${d.kind} move ${d.moveNo}.${d.san} decided it` : `; ${d.moveNo}.${d.san} was the turning point`;
   return `${line}.`;
 }
 
@@ -126,27 +143,22 @@ export interface Chronicle {
   stats: { label: string; value: string }[];
 }
 
-/** The recap card at the end of a cup. */
+/** The recap at the end of a cup: games, moves, accuracy and performance. */
 export function chronicle(c: CupState, myName: string): Chronicle {
   const games = c.yours;
-  const real = counted(c);
   const place = { winner: 'Champion', final: 'Runner-up', semi: 'Semi-finalist', quarter: 'Quarter-finalist' }[c.place ?? 'quarter'];
-  const acc = real.filter((r) => r.accuracy !== undefined).map((r) => r.accuracy!);
-  const gold = games.reduce((n, r) => n + (r.gold ?? 0), 0);
-  const greats = games.reduce((n, r) => n + (r.decisive?.who === 'you' && (r.decisive.kind === 'great' || r.decisive.kind === 'brilliant') ? 1 : 0), 0);
+  const acc = games.filter((r) => r.accuracy !== undefined).map((r) => r.accuracy!);
+  const perf = cupPerformance(c);
   const stats = [
-    { label: 'Games', value: String(real.length) },
-    { label: 'Moves', value: String(real.reduce((n, r) => n + r.moves, 0)) },
-    { label: 'Accuracy', value: acc.length ? `${Math.round(acc.reduce((a, b) => a + b, 0) / acc.length)}%` : '—' },
-    { label: 'Gold', value: String(gold) },
-    { label: 'Boons', value: String(c.boons.length) },
-    { label: 'Charms used', value: String(c.charmsUsed) },
+    { label: 'Games', value: String(games.length) },
+    { label: 'Moves', value: String(games.reduce((n, r) => n + r.moves, 0)) },
+    { label: 'Accuracy', value: acc.length ? `${Math.round(acc.reduce((a, b) => a + b, 0) / acc.length)}%` : '–' },
+    { label: 'Performance', value: perf === null ? '–' : String(perf) },
   ];
-  if (greats) stats.push({ label: 'Great moves', value: String(greats) });
   return {
     title: `${tierInfo(c.tier).name} · ${place}`,
-    subtitle: `${myName} · ${new Date(c.endedAt ?? Date.now()).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`,
-    lines: games.map((r) => gameLine(r, c.boons)),
+    subtitle: `${myName} · ${new Date(c.endedAt ?? Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+    lines: games.map((r) => gameLine(c, r)),
     stats,
   };
 }

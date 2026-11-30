@@ -237,8 +237,7 @@ describe('round 7 · 2.2 varied first moves at the lowest ratings', async () => 
 
 describe('round 7 · 2.1 player types for the characters', async () => {
   const { OPPONENTS, opponentById, typesFor } = await import('../lib/people');
-  const { quirkById, quirkEffects, TYPE_TUNING } = await import('../lib/playerTypes');
-  const { QUIRKS } = await import('../cups/quirks');
+  const { quirkById, quirkEffects, TYPE_TUNING, QUIRKS } = await import('../lib/playerTypes');
   it('each character has its two types (Mei one of four per game); all types exist', () => {
     const table: Record<string, string[]> = {
       lily: ['earlyQueen', 'speedster'], tom: ['turtle', 'endgameGrinder'], maya: ['pawnGrabber', 'timeTrouble'], jonas: ['gambiteer', 'tilter'],

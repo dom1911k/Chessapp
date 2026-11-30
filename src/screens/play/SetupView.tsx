@@ -19,6 +19,9 @@ import { CoachBubble, Portrait } from '../../components/Coach';
 import { OPPONENTS, opponentById, portraitColors } from '../../lib/people';
 import { getOpponentRecords, type OpponentRecord } from '../../lib/people/record';
 import { Dialog, IconButton, PaneSwap, Segmented } from '../../components/ui';
+import { CupCard } from '../../cups/ui/CupCard';
+import { useCup } from '../../cups/store';
+import { useRunFlag } from '../../cups/flag';
 import { badgeCount, challengeOpen } from '../../lib/people/record';
 import { CHALLENGE_BADGES } from '../../lib/people/rivalry';
 import { challengeFor } from '../../lib/people/challenges';
@@ -64,7 +67,13 @@ export function SetupView() {
   const [ccTc, setCcTc] = useState<string | null>(null);
   useEffect(() => void db.imported.toArray().then((gs) => setCcTc(mostCommonTimeControl(gs))), []);
   const rec = opp ? records[opp.id] : undefined;
-  const running = usePlay((s) => (s.game && s.phase !== 'over' && s.phase !== 'setup' ? s.game : null));
+  // (A cup game in progress isn't "your game" here: the cup card resumes it, and Play waits for it.)
+  const running = usePlay((s) => (s.game && !s.game.cup && s.phase !== 'over' && s.phase !== 'setup' ? s.game : null));
+  const cupRunning = usePlay((s) => !!s.game?.cup && s.phase !== 'over' && s.phase !== 'setup' && s.phase !== 'loading');
+  const [cupWait, setCupWait] = useState(false);
+  const cupsOn = useRunFlag((f) => f.enabled);
+  const cup = useCup((c) => c.cup);
+  useEffect(() => void useCup.getState().load(), []);
   // Your last game's colour (for Alternate) and the one-time line after the move to Alternate, from kv.
   const [lastColour, setLastColourState] = useState<Color | null>(null);
   const [colourNews, setColourNews] = useState(false);
@@ -78,6 +87,8 @@ export function SetupView() {
   }, [phaseNow]);
   const chip = colourChip(settings.colorPref, lastColour);
   const start = async () => {
+    // One game at a time: an unfinished cup match comes first.
+    if (cupRunning) return setCupWait(true);
     const color = nextColour(settings.colorPref, lastColour);
     // Starting over ends the game in progress (counts as resigned after a few moves).
     if (running) await usePlay.getState().abandon();
@@ -86,12 +97,14 @@ export function SetupView() {
   };
   /** Play Coach: Sam at your rating (150 below for Easier, 150 above for Harder), no clock. */
   const startCoach = async () => {
+    if (cupRunning) return setCupWait(true);
     const color = nextColour(settings.colorPref, lastColour);
     if (running) await usePlay.getState().abandon();
     newGame(color, coachElo(getPlayerRating(), settings.coachStrength), undefined, 'coach', { coach: settings.coachStrength });
   };
   /** Quick match: a new person near your rating every game (the colour follows You play). */
   const startQuick = async () => {
+    if (cupRunning) return setCupWait(true);
     const color = nextColour(settings.colorPref, lastColour);
     if (running) await usePlay.getState().abandon();
     void usePlay.getState().quickMatch(settings.quickTimeControl || '600+0', color);
@@ -104,6 +117,8 @@ export function SetupView() {
     <div className="flex h-full flex-col overflow-y-auto">
       <HomeHero right={<SettingsButton />} />
       <div className="mx-auto w-full max-w-md flex-1 space-y-3 p-4">
+        {/* A cup in progress waits at the top of Home (round 10). */}
+        {cupsOn && cup && !cup.place && <CupCard c={cup} />}
         <ScaleNews />
         <TurningPrompt />
         {running && <ResumeCard />}
@@ -168,6 +183,24 @@ export function SetupView() {
         <UpNextCard />
         <LastChessComGames />
       </div>
+      <Dialog open={cupWait} onClose={() => setCupWait(false)} title="Finish your cup match first">
+        <p className="text-[15px] text-stone-600 dark:text-stone-300">One game at a time: your cup match is waiting.</p>
+        <div className="mt-4 flex gap-2">
+          <button className="btn-secondary flex-1" onClick={() => setCupWait(false)}>
+            Not now
+          </button>
+          <button
+            className="btn-primary flex-1"
+            onClick={() => {
+              setCupWait(false);
+              usePlay.getState().setAway(false);
+              useNav.getState().setTab('run');
+            }}
+          >
+            Resume the match
+          </button>
+        </div>
+      </Dialog>
       <Dialog open={sheet === 'opponent'} onClose={() => setSheet(null)} title="Choose your opponent">
         <div className="-mx-4">
           {!custom && !sparring && <OpponentCarousel records={records} allOpen selected={settings.opponentId} onSelect={(id) => settings.set({ opponentId: id })} />}

@@ -90,11 +90,14 @@ export function typeWeights(rating: number): [string, number][] {
 /** Types that don't go together (one undoes the other). */
 const CLASH: [string, string][] = [['fastStarter', 'slowStarter'], ['speedster', 'timeTrouble']];
 
-function drawTypes(rating: number, r: () => number): string[] {
+/** 0–2 types for someone at `rating`; `avoid` (a cup's recent types) is skipped while others are left. */
+export function drawTypes(rating: number, r: () => number, avoid: string[] = []): string[] {
   const u = r();
   const n = u < STRANGER.typeCounts[0] ? 0 : u < STRANGER.typeCounts[0] + STRANGER.typeCounts[1] ? 1 : 2;
   const out: string[] = [];
-  let pool = typeWeights(rating);
+  const all = typeWeights(rating);
+  const fresh = all.filter(([t]) => !avoid.includes(t));
+  let pool = fresh.length >= 2 ? fresh : all;
   while (out.length < n && pool.length) {
     const total = pool.reduce((a, [, w]) => a + w, 0);
     let x = r() * total;

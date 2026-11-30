@@ -1,152 +1,102 @@
-// Between games: the bracket, your next match, and the cup's end.
-import { opponentById } from '../../lib/people';
-import { useMyName } from '../../components/UserAvatar';
-import { champion, currentRound, opponentRating, roundName, yourColor, yourOpponent, type CupState } from '../cup';
-import { quirkById } from '../quirks';
-import { SPIRIT } from '../pixel/pixelize';
-import { YOU, tierInfo } from '../ladder';
-import { useCup } from '../store';
-import { PixelPortrait, Sprite } from '../pixel/sprites';
-import { Bracket } from '../ui/Bracket';
-import { PixelText } from '../ui/PixelText';
-import { sfx } from '../sfx';
-import { BoonPick } from './BoonPick';
-import { Shop, GoldCount } from './Shop';
-import { boonCard, charmCard, lv } from '../boons';
-import { Laurel, TarotCard } from '../ui/bits';
-import { ChronicleCard } from '../ui/ChronicleCard';
+// A cup in progress (round 10): your next match, the bracket, the news around it. A finished cup
+// shows the cup-won moment (settled) or the cup report.
+import { useState } from 'react';
+import { Dialog, Header, useBackHandler } from '../../components/ui';
+import { usePlay } from '../../lib/store/play';
 import { chatter } from '../story';
-import { heatInfo, heatOf } from '../heat';
-import { TUNING } from '../tuning';
-import { sponsorById, sponsorReward } from '../sponsors';
-import { quirkById as qInfo } from '../quirks';
-
-const PLACE_TEXT = { winner: 'Cup won!', final: 'Runner-up', semi: 'Out in the semi-final', quarter: 'Out in the quarter-final' } as const;
+import { nameOf, playRating, roundName, yourColor, yourOpponent, type CupState } from '../cup';
+import { cupGameRunning, playBusy, useCup } from '../store';
+import { Bracket } from '../ui/Bracket';
+import { BusySheet } from '../ui/BusySheet';
+import { PlayerAvatar, TypeChips, bandText, colourLine, tierName } from '../ui/bits';
+import { CupReport } from './CupReport';
+import { CupWon } from './CupWon';
 
 export function CupHub({ c }: { c: CupState }) {
-  if (c.flow === 'boon') return <BoonPick c={c} />;
-  if (c.flow === 'shop') return <Shop c={c} />;
-  return <CupHubMain c={c} />;
-}
-
-function CupHubMain({ c }: { c: CupState }) {
   const s = useCup();
-  const myName = useMyName();
-  const opp = yourOpponent(c);
-  const o = opp ? opponentById(opp) : null;
-  const champ = champion(c);
+  const back = () => s.setView('list');
+  useBackHandler(() => (back(), true));
+  if (c.place === 'winner') return <CupWon c={c} animate={false} onDone={() => s.close()} />;
+  if (c.place) return <CupReport c={c} />;
+  return <CupHubMain c={c} onBack={back} />;
+}
+
+function CupHubMain({ c, onBack }: { c: CupState; onBack: () => void }) {
+  const s = useCup();
+  const [busy, setBusy] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  usePlay((p) => p.phase);
+  const opp = yourOpponent(c)!;
+  const p = c.players[opp];
+  const running = !!cupGameRunning(c);
+  const play = () => {
+    if (running) return void s.startMatch();
+    if (playBusy()) return setBusy(true);
+    s.setView('prematch');
+  };
+  const news = c.sims.map((_, r) => chatter(c, r)).reverse().flat();
   return (
-    <div className="flex h-full flex-col overflow-y-auto px-4 pt-4 pb-6">
-      <div className="flex items-start justify-between">
-        <div className="text-left">
-          <div className="run-label">{tierInfo(c.tier).band.join('–')} rating band</div>
-          <PixelText text={tierInfo(c.tier).name} size={3} />
-        </div>
-        <GoldCount value={c.gold} />
-      </div>
-      {(c.boons.length > 0 || c.charms.length > 0) && (
-        <div className="mt-3 flex items-end justify-center gap-1.5">
-          {c.boons.map((b) => <TarotCard key={b} info={boonCard(b, lv(c.levels, b))} kind="relic" w={50} />)}
-          {c.charms.map((ch, k) => <TarotCard key={`${ch}${k}`} info={charmCard(ch, lv(c.levels, ch))} kind="consumable" w={44} />)}
-        </div>
-      )}
-      <CupTerms c={c} />
-      {c.place ? (
-        <div className="run-panel run-fadeup mt-4 flex flex-col items-center px-4 py-5 text-center">
-          <Sprite name={c.place === 'winner' ? 'crown' : 'shield'} size={64} px={18} />
-          <div className="run-title mt-2 text-2xl font-black">{PLACE_TEXT[c.place]}</div>
-          <div className="run-sans mt-1 text-sm text-[var(--ink-dim)]">
-            {c.place === 'winner' ? `Three wins in a row. The ${tierInfo(c.tier).name} is yours.` : champ && champ !== YOU ? `${opponentById(champ)?.name} went on to win it.` : ''}
-          </div>
-          <RewardList c={c} />
-          <button className="run-btn mt-4 w-full" onClick={() => (sfx('card'), void s.leave())}>Back to the cups</button>
-        </div>
-      ) : (
-        o && (
-          <div className="run-panel run-fadeup mt-4 px-3 py-3 text-left">
-            <div className="run-label">{roundName(c)} · your match{c.secondChanceUsed && c.yours.at(-1)?.replayed && !c.yours.some((r) => r.round === c.yours.at(-1)!.round && !r.replayed) ? ' · Second Chance replay' : ''}</div>
-            <div className="mt-2 flex items-center gap-3">
-              <PixelPortrait id={o.id} size={56} px={32} />
-              <div className="min-w-0 flex-1">
-                <div className="run-title truncate text-xl font-black">{o.name}</div>
-                <div className="run-sans text-xs text-[var(--ink-dim)]">plays at {opponentRating(c)} · you have {yourColor(c) === 'w' ? 'White' : 'Black'}</div>
-                {c.quirks[o.id] && <div className="run-sans mt-0.5 flex items-center gap-1 text-xs text-[#9fd8ff]"><Sprite name={quirkById(c.quirks[o.id])!.glyph} size={14} px={10} pal={SPIRIT} /> {quirkById(c.quirks[o.id])!.name}{currentRound(c) === 2 || c.heat?.includes('doubleQuirk') ? ' + a hidden quirk' : ''}</div>}
-                {c.nemesis?.id === o.id && <div className="run-sans mt-0.5 text-xs font-black text-[#ff8a98]">Your nemesis</div>}
+    <div className="flex h-full flex-col">
+      <Header title={tierName(c.tier)} subtitle={`${bandText(c.tier)} · 8 players · 10 min`} back onBack={onBack} />
+      <div className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4 pt-2">
+        {/* Your next match */}
+        <section className="card !p-0" data-testid="cup-next">
+          <div className="px-3.5 pt-3 text-[13px] font-extrabold text-stone-500 dark:text-stone-400">Your {roundName(c).toLowerCase()}</div>
+          <div className="flex items-center gap-3 px-3.5 pt-2">
+            <PlayerAvatar c={c} id={opp} size={56} className="shrink-0" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[19px] leading-tight font-extrabold tracking-[-0.01em]" data-testid="cup-next-name">
+                {nameOf(c, opp)} <span className="text-[15px] font-semibold text-stone-500 tabular-nums">({playRating(c, opp)})</span>
               </div>
+              {p?.character && <div className="text-[12px] font-semibold text-stone-500">The favourite</div>}
+              <TypeChips types={p?.types ?? []} className="mt-1" />
             </div>
-            <button className="run-btn mt-3 w-full text-lg" onClick={() => (sfx('card'), s.playNext())}>Play the match</button>
           </div>
-        )
-      )}
-      {c.place && <ChronicleCard c={c} />}
-      {c.sims.length > 0 && (
-        <div className="run-panel mt-4 px-3 py-2 text-left">
-          <div className="run-label">Around the bracket</div>
-          {chatter(c, Math.min(c.sims.length - 1, c.yours.filter((r) => !r.replayed).length - 1)).map((l) => (
-            <div key={l} className="run-sans mt-0.5 text-sm">{l}</div>
-          ))}
-        </div>
-      )}
-      <div className="mt-5">
-        <Bracket c={c} myName={myName} />
-      </div>
-      {!c.place && (
-        <button className="run-sans mx-auto mt-4 block text-xs font-bold text-[var(--ink-dim)]" onClick={() => void s.leave()}>
-          Withdraw from this cup
-        </button>
-      )}
-    </div>
-  );
-}
+          <div className="px-3.5 pt-2.5 text-[13px] text-stone-600 dark:text-stone-300" data-testid="cup-next-colour">
+            {colourLine(yourColor(c))}
+          </div>
+          <div className="p-3.5 pt-3">
+            <button className="btn-primary !min-h-12 w-full text-[16px] !font-extrabold" onClick={play} data-testid="cup-play">
+              {running ? 'Resume the match' : 'Play the match'}
+            </button>
+          </div>
+        </section>
 
-/** Under the title: heat challenges and the sponsor's contract (with whether it is met so far). */
-function CupTerms({ c }: { c: CupState }) {
-  const sp = sponsorById(c.sponsor);
-  const heat = heatOf(c.heat);
-  if (!sp && !heat) return null;
-  const done = sp?.done(c);
-  return (
-    <div className="run-panel mt-3 px-3 py-2 text-left">
-      {heat > 0 && (
-        <div className="run-sans flex flex-wrap items-center gap-1 text-xs">
-          <span className="run-label mr-1">Heat {heat}</span>
-          {c.heat.map((h) => <span key={h} className="rounded bg-[var(--blood)]/25 px-1.5 py-0.5 text-[#ffc2ca]">{heatInfo(h).name}</span>)}
-        </div>
-      )}
-      {sp && (
-        <div className={`run-sans text-xs ${heat ? 'mt-1.5' : ''}`}>
-          <span className="run-label mr-1">{sp.name}</span>
-          {sp.text} <b className={done ? 'text-[#7ef0b0]' : 'text-[var(--gold-2)]'}>{done ? '✓ done' : <>+{sponsorReward(sp, c.tier)} <Laurel /></>}</b>
-        </div>
-      )}
-    </div>
-  );
-}
+        <section className="card !p-3" data-testid="cup-bracket-card">
+          <Bracket c={c} />
+        </section>
 
-/** What the finished cup paid, line by line (and quirks newly beaten for the codex). */
-function RewardList({ c }: { c: CupState }) {
-  const lines = c.rewards ?? [];
-  const codex = c.codexNew ?? [];
-  const total = lines.reduce((n, l) => n + l.laurels, 0) + codex.length * TUNING.mastery.codexLaurels;
-  if (!total) return null;
-  return (
-    <div className="run-sans mt-3 w-full max-w-xs text-left text-sm">
-      {lines.map((l, i) => (
-        <div key={l.label} className="run-fadeup flex justify-between border-b border-white/5 py-0.5" style={{ animationDelay: `${i * 120}ms` }}>
-          <span>{l.label}</span>
-          <b className="text-[var(--gold-2)]">+{l.laurels} <Laurel /></b>
+        {news.length > 0 && (
+          <section data-testid="cup-news">
+            <h2 className="mb-1.5 section-title">Around the bracket</h2>
+            <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
+              {news.map((l, i) => (
+                <p key={i} className="px-3.5 py-2.5 text-[14px] text-stone-700 dark:text-stone-200">
+                  {l}
+                </p>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className="flex justify-center pt-1 pb-2">
+          <button className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-500 active:text-stone-800 dark:active:text-stone-200" onClick={() => setLeaving(true)} data-testid="cup-leave">
+            Leave the cup
+          </button>
         </div>
-      ))}
-      {codex.map((q, i) => (
-        <div key={q} className="run-fadeup flex justify-between border-b border-white/5 py-0.5" style={{ animationDelay: `${(lines.length + i) * 120}ms` }}>
-          <span>Codex: {qInfo(q)?.name}</span>
-          <b className="text-[var(--gold-2)]">+{TUNING.mastery.codexLaurels} <Laurel /></b>
-        </div>
-      ))}
-      <div className="run-slam mt-1 flex justify-between font-black">
-        <span>Laurels</span>
-        <span className="text-[var(--gold-2)]">+{total}</span>
       </div>
+      <BusySheet open={busy} onClose={() => setBusy(false)} />
+      <Dialog open={leaving} onClose={() => setLeaving(false)} title={`Leave the ${tierName(c.tier)}?`}>
+        <p className="text-[15px] text-stone-600 dark:text-stone-300">It counts as going out in the {roundName(c).toLowerCase()}.</p>
+        <div className="mt-4 flex gap-2">
+          <button className="btn-secondary flex-1" onClick={() => setLeaving(false)}>
+            Stay in
+          </button>
+          <button className="btn-primary flex-1" onClick={() => (setLeaving(false), void s.leave())} data-testid="cup-leave-confirm">
+            Leave the cup
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 }

@@ -23,7 +23,7 @@
 //
 // Round 4 QA (opt-in: --only=round4, or by name): home-upnext (each Up next rule), more, puzzles-tab,
 // summary-fix, fix-mode, fix-done, fix-skip, end-message, over-win-long, opponent-badges,
-// badge-sheet, profile-cc, odo-zoom, insights-skills, laurel-shop.
+// badge-sheet, profile-cc, odo-zoom, insights-skills.
 //
 // Round 6 QA (in round4 too, or by name): colour-alternate, week-card, week-sheet, week-reduced,
 // daily-short, history-filters, backup-card.
@@ -1523,7 +1523,7 @@ async function run([W, H], scheme) {
     await p.waitForTimeout(500);
   }
 
-  // opponent-badges, insights-skills, laurel-shop (Phase 4).
+  // opponent-badges, insights-skills (Phase 4).
   if (R('opponent-badges') || R('badge-sheet')) {
     // Three of Tom's eight badges: the card's badge line, its sheet, and the picker.
     await kv('opponentStats', { tom: { w: 3, l: 1, d: 0, stars: 3, bestAccuracy: 80, badges: ['white', 'clean', 'mate'], streak: 1 } });
@@ -2426,31 +2426,6 @@ async function run([W, H], scheme) {
     await p.evaluate(() => window.__play.getState().abandon?.());
     await p.waitForTimeout(500);
     await home();
-  }
-
-  if (R('laurel-shop')) {
-    // A Steady Hand bought up to II before: kept, but no longer listed as an upgrade. The Run tab
-    // loads the Cups code, so open it before patching (the module isn't loaded until then).
-    await p.evaluate(() => window.__nav.getState().setTab('run'));
-    await p.waitForTimeout(1800);
-    await p.waitForFunction(() => performance.getEntriesByType('resource').some((e) => e.name.includes('/src/cups/meta.ts')), null, { timeout: 8000 }).catch(() => {});
-    await p.evaluate(async () => {
-      const find = (x) => performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x) && !y.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x));
-      const m = await import(find('/src/cups/meta.ts'));
-      await m.useCupsMeta.getState().patch({ laurels: 14, levels: { steadyHand: 2, rewind: 2 } });
-    });
-    await p.waitForTimeout(400);
-    await p.locator('button:has-text("Laurel shop")').click();
-    await p.waitForTimeout(1500);
-    const ids = await p.evaluate(() => [...document.querySelectorAll('[data-testid="upgrade-row"]')].map((e) => e.getAttribute('data-id')).join(','));
-    if (ids !== 'rewind,extraMinute,threatBell,colour') errors.push(`laurel-shop: upgrade rows ${ids}`);
-    await shot('r4-laurel-shop');
-    await p.evaluate(() => document.querySelector('.run-fadeup')?.scrollTo(0, 99999));
-    await p.waitForTimeout(500);
-    await shot('r4-laurel-shop-bottom');
-    await p.locator('button:has-text("Back")').first().click().catch(() => {});
-    await home();
-    await p.waitForTimeout(600);
   }
 
   if (want('promotion')) {

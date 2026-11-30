@@ -24,13 +24,13 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   );
 }
 
-export function Header({ title, back = false, right, subtitle, leading }: { title: string; back?: boolean; right?: ReactNode; subtitle?: string; leading?: ReactNode }) {
+export function Header({ title, back = false, right, subtitle, leading, onBack }: { title: string; back?: boolean; right?: ReactNode; subtitle?: string; leading?: ReactNode; /** Back goes here instead of popping the screen (a tab's own sub-views). */ onBack?: () => void }) {
   const pop = useNav((s) => s.pop);
   return (
     <header className="safe-top sticky top-0 z-20 bg-stone-100 dark:bg-stone-950">
       <div className="flex min-h-14 items-center gap-1 px-2">
         {back && (
-          <button className="flex h-10 w-10 items-center justify-center rounded-full text-stone-700 active:bg-stone-200 dark:text-stone-200 dark:active:bg-stone-800" onClick={pop} aria-label="Back">
+          <button className="flex h-10 w-10 items-center justify-center rounded-full text-stone-700 active:bg-stone-200 dark:text-stone-200 dark:active:bg-stone-800" onClick={onBack ?? pop} aria-label="Back">
             <ChevronLeft size={24} strokeWidth={2.2} />
           </button>
         )}

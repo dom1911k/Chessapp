@@ -1,32 +1,29 @@
-// Lasting Cups progress: Laurels (stage 6 adds the shop, unlocks and the trophy cabinet).
-// Stored in the app's key-value table, so it is part of Settings → Backup.
+// Lasting Cups progress: cup history, stars, the styles you've beaten (codex), your nemesis, and
+// avatar frames and titles kept from the old Laurel shop. Stored in the app's key-value table, so
+// it is part of Settings → Backup.
 import { create } from 'zustand';
 import { kvGet, kvSet } from '../lib/db';
-import { migrateLegacyRun } from './legacy';
+import { TIER_CHARACTER, isTier } from './ladder';
+import type { NemesisRef } from './field';
 import { TUNING } from './tuning';
 
 export interface CupsMeta {
-  laurels: number;
-  /** Boons, charms and cosmetics bought in the Laurel shop. */
-  unlocks: string[];
-  /** Quirks you faced most recently, newest first (cups avoid them). */
+  /** 2 since round 10 (the economy was dropped once). */
+  v: 2;
+  /** Player types you faced most recently, newest first (cups avoid them). */
   recentQuirks: string[];
-  /** Every finished cup (rivals remember; the trophy cabinet reads it). */
+  /** Every finished cup (the cabinet and the report read it). */
   history: CupSummary[];
-  /** Boon and charm upgrade levels (missing = level I). */
-  levels: Record<string, number>;
-  /** Highest heat you won each tier at. */
-  heatBest: Partial<Record<string, number>>;
-  /** Mastery stars per tier: [cup won, won without dropping a game, won at heat 3+]. */
+  /** Stars per tier: [won the cup, won every game, won the final with 80%+ accuracy]. */
   stars: Partial<Record<string, boolean[]>>;
-  /** Quirk codex: games against each quirk, and wins. */
+  /** Player types: games against each, and wins (styles you've beaten). */
   codex: Record<string, { faced: number; beaten: number }>;
-  /** The character who last knocked you out, until you beat them. */
-  nemesis?: { id: string; grudge: number; quirk?: string; tier: string };
-  /** Nemeses you have beaten (character ids, once per victory). */
+  /** Whoever last knocked you out, until you beat them. */
+  nemesis?: NemesisRef;
+  /** Nemeses you have beaten (player ids, once per victory). */
   nemesesBeaten: string[];
-  /** Sponsor contracts fulfilled. */
-  contractsDone: number;
+  /** Avatar frames and titles you own from before round 10 ('frame:gold', 'title:hunter'). */
+  owned: string[];
 }
 
 /** One finished cup, as remembered afterwards. */
@@ -35,64 +32,103 @@ export interface CupSummary {
   tier: string;
   place: 'winner' | 'final' | 'semi' | 'quarter';
   endedAt: number;
-  /** Your moves over the games that counted. */
+  /** Your moves over the games played. */
   moves: number;
-  charmsUsed: number;
-  /** Second Chance was used in this cup. */
-  secondChance: boolean;
-  /** Who knocked you out, and who you beat on the way. */
+  /** Who knocked you out, and who you beat on the way (player ids). */
   eliminatedBy?: string;
   beaten: string[];
-  heat?: number;
-  /** Every counted game won (no draws, no Second Chance). */
+  /** Every game won. */
   flawless?: boolean;
+  /** Your performance rating in the cup. */
+  perf?: number;
+  /** Who won it. */
+  champion?: string;
+  /** Names for the player ids above (strangers aren't characters). */
+  names?: Record<string, string>;
+  /** You left before it was over. */
+  withdrew?: boolean;
 }
 
 const KEY = 'cupsMeta';
+/** Shown once on the Cups tab after the round 10 migration. */
+export const NOTICE_KEY = 'cupsNotice';
+export const MIGRATION_NOTICE = 'Cups are plain tournaments now: no boons, charms or Laurels. Your trophies, stars and cup history are kept.';
 
-/** Laurels to raise a boon or charm from `level` to the next (null at the top). */
-export const upgradeCost = (level: number): number | null => (level < TUNING.levels.max ? TUNING.levels.cost[level - 1] ?? null : null);
+export const EMPTY_META: CupsMeta = { v: 2, recentQuirks: [], history: [], stars: {}, codex: {}, nemesesBeaten: [], owned: [] };
+
+/** Anything stored before round 10 (Laurels, boons, upgrades, Heat, sponsors…). */
+type OldMeta = Partial<Omit<CupsMeta, 'v' | 'nemesis'>> & {
+  v?: number;
+  laurels?: number;
+  unlocks?: string[];
+  levels?: Record<string, number>;
+  heatBest?: Record<string, number>;
+  contractsDone?: number;
+  nemesis?: { id: string; grudge: number; quirk?: string; tier: string; stranger?: NemesisRef['stranger'] };
+};
+
 /**
- * The cards Laurels can raise from level I to II and III (the shop's Upgrades). The other starting
- * cards stay in the game at level I; a level already bought for one of them is kept and still
- * applies in a cup, it just can't be raised further.
+ * The once-only move to round 10. History, stars (a "won at Heat 3+" star counts as the new third
+ * star), the codex, nemeses beaten and recent types stay; frames and titles from the Laurel shop
+ * stay yours; Laurels, upgrade levels, Heat records and sponsor contracts go. A nemesis stays when
+ * they can still come back under the new rules (characters only play in their own tier).
  */
-export const UPGRADABLE = ['rewind', 'extraMinute', 'threatBell', 'colour'] as const;
-export const canUpgrade = (id: string) => (UPGRADABLE as readonly string[]).includes(id);
-export const EMPTY_META: CupsMeta = { laurels: 0, unlocks: [], recentQuirks: [], history: [], levels: {}, heatBest: {}, stars: {}, codex: {}, nemesesBeaten: [], contractsDone: 0 };
+export function migrateMeta(raw: OldMeta | null | undefined): { meta: CupsMeta; changed: boolean; hadOld: boolean } {
+  if (!raw) return { meta: { ...EMPTY_META }, changed: false, hadOld: false };
+  if (raw.v === 2) return { meta: { ...EMPTY_META, ...(raw as CupsMeta) }, changed: false, hadOld: false };
+  const old = raw.nemesis;
+  const nemesis: NemesisRef | undefined =
+    old && isTier(old.tier) && (old.stranger || TIER_CHARACTER[old.tier] === old.id) ? { id: old.id, grudge: old.grudge, tier: old.tier, ...(old.stranger ? { stranger: old.stranger } : {}) } : undefined;
+  const history = (raw.history ?? []).map((h) => {
+    const x = h as CupSummary & { charmsUsed?: number; secondChance?: boolean; heat?: number };
+    const { charmsUsed: _c, secondChance: _s, heat: _h, ...rest } = x;
+    void _c;
+    void _s;
+    void _h;
+    return rest;
+  });
+  const meta: CupsMeta = {
+    v: 2,
+    recentQuirks: raw.recentQuirks ?? [],
+    history,
+    stars: raw.stars ?? {},
+    codex: raw.codex ?? {},
+    nemesis,
+    nemesesBeaten: raw.nemesesBeaten ?? [],
+    owned: (raw.unlocks ?? []).filter((u) => u.startsWith('frame:') || u.startsWith('title:')),
+  };
+  const hadOld = !!(raw.laurels || raw.unlocks?.length || history.length || Object.keys(raw.stars ?? {}).length || Object.keys(raw.levels ?? {}).length);
+  return { meta, changed: true, hadOld };
+}
 
 interface MetaStore extends CupsMeta {
   loaded: boolean;
   load(): Promise<void>;
-  addLaurels(n: number): Promise<void>;
-  /** Remember quirks you just faced. */
-  faced(quirks: string[]): Promise<void>;
+  /** Remember types you just faced. */
+  faced(types: string[]): Promise<void>;
   /** A cup is over: remember it. */
   recordCup(c: CupSummary): Promise<void>;
-  /** Buy a Laurel-shop item (returns false if you can't afford it or already own it). */
-  buy(id: string, price: number): Promise<boolean>;
-  /** Raise a boon or charm one level (returns false if maxed or you can't afford it). */
-  upgrade(id: string): Promise<boolean>;
-  /** Change several fields at once and save (cup end: stars, codex, nemesis, heat). */
+  /** Change several fields at once and save (cup end: stars, codex, nemesis). */
   patch(p: Partial<CupsMeta>): Promise<void>;
 }
 
 const save = (m: CupsMeta) => kvSet(KEY, m);
-const pick = (s: MetaStore): CupsMeta => ({ laurels: s.laurels, unlocks: s.unlocks, recentQuirks: s.recentQuirks, history: s.history, levels: s.levels, heatBest: s.heatBest, stars: s.stars, codex: s.codex, nemesis: s.nemesis, nemesesBeaten: s.nemesesBeaten, contractsDone: s.contractsDone });
+const pick = (s: MetaStore): CupsMeta => ({ v: 2, recentQuirks: s.recentQuirks, history: s.history, stars: s.stars, codex: s.codex, nemesis: s.nemesis, nemesesBeaten: s.nemesesBeaten, owned: s.owned });
 
 export const useCupsMeta = create<MetaStore>((set, get) => ({
   ...EMPTY_META,
   loaded: false,
   async load() {
     if (get().loaded) return;
-    const m = { ...EMPTY_META, ...(await kvGet<Partial<CupsMeta>>(KEY, {})) };
-    const legacy = await migrateLegacyRun();
-    if (legacy) m.laurels += legacy;
-    set({ ...m, loaded: true });
-    if (legacy) await save(m);
+    const { meta, changed, hadOld } = migrateMeta(await kvGet<OldMeta | null>(KEY, null));
+    set({ ...meta, loaded: true });
+    if (changed) {
+      await save(meta);
+      if (hadOld) await kvSet(NOTICE_KEY, [MIGRATION_NOTICE]);
+    }
   },
-  async faced(quirks) {
-    const recent = [...quirks, ...get().recentQuirks.filter((q) => !quirks.includes(q))].slice(0, TUNING.quirks.recentMemory);
+  async faced(types) {
+    const recent = [...types, ...get().recentQuirks.filter((q) => !types.includes(q))].slice(0, TUNING.quirks.recentMemory);
     set({ recentQuirks: recent });
     await save(pick(get()));
   },
@@ -101,29 +137,8 @@ export const useCupsMeta = create<MetaStore>((set, get) => ({
     set({ history: [...get().history, c] });
     await save(pick(get()));
   },
-  async buy(id, price) {
-    const m = get();
-    if (m.unlocks.includes(id) || m.laurels < price) return false;
-    set({ laurels: m.laurels - price, unlocks: [...m.unlocks, id] });
-    await save(pick(get()));
-    return true;
-  },
-  async upgrade(id) {
-    if (!canUpgrade(id)) return false;
-    const m = get();
-    const cur = m.levels[id] ?? 1;
-    const cost = upgradeCost(cur);
-    if (cost === null || m.laurels < cost) return false;
-    set({ laurels: m.laurels - cost, levels: { ...m.levels, [id]: cur + 1 } });
-    await save(pick(get()));
-    return true;
-  },
   async patch(p) {
     set(p);
-    await save(pick(get()));
-  },
-  async addLaurels(n) {
-    set({ laurels: Math.max(0, get().laurels + n) });
     await save(pick(get()));
   },
 }));

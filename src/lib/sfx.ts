@@ -326,6 +326,16 @@ const SND = {
     [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, 0.52 + i * 0.06, 0.05, { pan: -0.45 + i * 0.3, dec: 1.4 }));
     shimmer(0.6, 14, 0.014, { step: 0.05 });
   },
+  /** Winning a cup (round 10): a drum roll into a rising brass fanfare, a full chord and bells. */
+  cupWon: () => {
+    for (let i = 0; i < 6; i++) thump(i * 0.055, 0.1, { f: 110, from: 1.6, dec: 0.09 });
+    thump(0.34, 0.2, { f: 92, from: 2, dec: 0.5, click: 900, rev: 0.35 });
+    [392, 523, 659].forEach((f, i) => brass(f, 0.34 + i * 0.12, 0.26, 0.032, { dec: 0.4, pan: (i - 1) * 0.3 }));
+    [523, 659, 784, 1047].forEach((f, i) => brass(f, 0.74, 0.7, 0.026, { dec: 1.1, pan: (i - 1.5) * 0.25 }));
+    pad([523, 659, 784, 1047], 0.74, 1.2, 0.018, { a: 0.05, dec: 2, open: 4, lpT: 0.7 });
+    [2093, 2637, 3136, 4186].forEach((f, i) => bell(f, 0.8 + i * 0.07, 0.045, { pan: -0.45 + i * 0.3, dec: 1.6 }));
+    shimmer(0.85, 16, 0.013, { step: 0.05 });
+  },
   /** The pawn takes off: a sprung "boing" and a rustle of leaves. */
   hop: () => {
     tone(300, 0, { g: 0.05, dec: 0.12, to: 560, dur: 0.09, type: 'sine', rev: 0.12 });

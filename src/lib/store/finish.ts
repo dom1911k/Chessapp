@@ -83,14 +83,14 @@ export interface GameRewards {
 }
 
 /**
- * `opts.cup`: a game from the Cups tab. It is stored and rewarded like any game, but leaves the
- * game in progress on the Play tab alone, and adds no review cards (Cups adds its own through
- * src/cups/bridge.ts).
+ * `opts.cup`: a game from the Cups tab (round 10: played in the play store like Quick match). It is
+ * stored, rated and rewarded like any game, but adds no review cards of its own: Cups adds the
+ * game's biggest mistake as a "From a cup" card (src/cups/bridge.ts).
  */
 export async function finishGame(g: SavedGame, result: GameResult, reason: string, opts: { cup?: boolean } = {}): Promise<FinishInfo | null> {
   // Each game is recorded (and rewarded) exactly once.
   if (await db.games.filter((r) => r.startedAt === g.startedAt).first()) {
-    if (!opts.cup) await db.current.delete('play');
+    await db.current.delete('play');
     return null;
   }
   const userResult =
@@ -116,8 +116,8 @@ export async function finishGame(g: SavedGame, result: GameResult, reason: strin
   };
   const gameId = await db.transaction('rw', [db.games, db.current, db.cards], async () => {
     const id = await db.games.add(record);
-    if (opts.cup) return id;
     await db.current.delete('play');
+    if (opts.cup) return id;
     const cards: Card[] = [];
     g.plies.forEach((p, i) => {
       if (!p.isUser || (p.classification !== 'mistake' && p.classification !== 'blunder')) return;
