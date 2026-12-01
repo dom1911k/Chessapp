@@ -608,6 +608,8 @@ async function run([W, H], scheme) {
         }
         return out;
       });
+      const rowTop = () => p.evaluate(() => Math.round([...document.querySelectorAll('[data-testid="path-card"]')].filter((e) => e.offsetParent).pop()?.getBoundingClientRect().top ?? -1));
+      const row0 = await rowTop();
       await p.evaluate(async () => {
         [...document.querySelectorAll('[data-dock] button')].find((b) => /Next puzzle/.test(b.textContent))?.click();
         await new Promise((r) => requestAnimationFrame(r));
@@ -615,6 +617,7 @@ async function run([W, H], scheme) {
       });
       await freeze4(70);
       const mid = await p.evaluate(() => ({ ghosts: document.querySelectorAll('[data-slide-ghost]').length, x: new DOMMatrix(getComputedStyle(document.querySelector('[data-slide="board"]')).transform).m41, op: Math.min(...[...document.querySelectorAll('[data-slide-ghost]')].map((g) => +getComputedStyle(g).opacity)), replay: [...document.querySelectorAll('[data-slide-ghost] *')].some((g) => g.getAnimations().length > 0) }));
+      const row1 = await rowTop();
       await shot('puzzle-next-slide');
       await play4();
       const w4 = await watch;
@@ -625,6 +628,8 @@ async function run([W, H], scheme) {
       if (w4.some((x) => x.dim) || !(mid.op > 0.95)) errors.push(`puzzle-next-slide: dimmed though the next puzzle was ready (ghost opacity ${mid.op})`);
       // A ghost holds still: its clone must not replay the card's entrance animation.
       if (mid.replay) errors.push('puzzle-next-slide: the leaving card replays its entrance animation');
+      // The score row stays put while the puzzles slide (it may move down for a taller card, never up).
+      if (row1 < row0 - 1) errors.push(`puzzle-next-slide: the score row jumped up mid-slide (${row0} → ${row1})`);
     }
     await home();
     await p.waitForTimeout(400);

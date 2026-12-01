@@ -24,9 +24,12 @@ function snapshot(root: HTMLElement): HTMLElement[] {
 export function usePuzzleSlide(key: string | number) {
   const root = useRef<HTMLDivElement>(null);
   const ghosts = useRef<HTMLElement[] | null>(null);
+  /** The coach card's height as it left: the score row under it stays put through the slide. */
+  const cardH = useRef(0);
   const capture = () => {
     ghosts.current?.forEach((g) => g.remove());
     ghosts.current = !reduced() && root.current ? snapshot(root.current) : null;
+    cardH.current = root.current?.querySelector<HTMLElement>('[data-slide="card"]')?.getBoundingClientRect().height ?? 0;
   };
   useLayoutEffect(() => {
     const gs = ghosts.current;
@@ -36,6 +39,23 @@ export function usePuzzleSlide(key: string | number) {
     const ease = { ...SOFT, d: 240 };
     gs.forEach((g) => void animate(g, [{ transform: 'none' }, { transform: `translateX(${-w}px)` }], { ...ease, fill: 'forwards' }).then(() => g.remove()));
     root.current.querySelectorAll<HTMLElement>('[data-slide]').forEach((el) => void animate(el, [{ transform: `translateX(${w}px)` }, { transform: 'none' }], ease));
+    // A shorter new card keeps the old one's height while they slide, then eases to its own, so the
+    // score row doesn't jump up under the leaving card.
+    const card = root.current.querySelector<HTMLElement>('[data-slide="card"]');
+    const from = cardH.current;
+    const to = card?.getBoundingClientRect().height ?? 0;
+    if (card && from > to + 1) {
+      card.style.minHeight = `${from}px`;
+      const t = setTimeout(() => {
+        // fill none: once eased, nothing holds the card's height.
+        void animate(card, [{ minHeight: `${from}px` }, { minHeight: `${to}px` }], { ...SOFT, d: 200, fill: 'none' });
+        card.style.minHeight = '';
+      }, ease.d);
+      return () => {
+        clearTimeout(t);
+        card.style.minHeight = '';
+      };
+    }
   }, [key]);
   return { root, capture };
 }
