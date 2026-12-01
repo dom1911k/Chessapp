@@ -602,7 +602,8 @@ async function run([W, H], scheme) {
         const out = [];
         const t = performance.now();
         while (performance.now() - t < 1800) {
-          out.push({ spin: !!document.querySelector('.animate-spin'), board: !!document.querySelector('[data-slide="board"]') });
+          const b = document.querySelector('[data-slide="board"]');
+          out.push({ spin: !!document.querySelector('.animate-spin'), board: !!b, dim: !!b?.classList.contains('opacity-50') });
           await new Promise((r) => setTimeout(r, 30));
         }
         return out;
@@ -613,13 +614,17 @@ async function run([W, H], scheme) {
         await new Promise((r) => requestAnimationFrame(r));
       });
       await freeze4(70);
-      const mid = await p.evaluate(() => ({ ghosts: document.querySelectorAll('[data-slide-ghost]').length, x: new DOMMatrix(getComputedStyle(document.querySelector('[data-slide="board"]')).transform).m41 }));
+      const mid = await p.evaluate(() => ({ ghosts: document.querySelectorAll('[data-slide-ghost]').length, x: new DOMMatrix(getComputedStyle(document.querySelector('[data-slide="board"]')).transform).m41, op: Math.min(...[...document.querySelectorAll('[data-slide-ghost]')].map((g) => +getComputedStyle(g).opacity)), replay: [...document.querySelectorAll('[data-slide-ghost] *')].some((g) => g.getAnimations().length > 0) }));
       await shot('puzzle-next-slide');
       await play4();
       const w4 = await watch;
       if (w4.some((x) => x.spin)) errors.push('puzzle-next-slide: a spinner showed between two puzzles');
       if (w4.some((x) => !x.board)) errors.push('puzzle-next-slide: the board was gone for a moment');
       if (!mid.ghosts || !(mid.x > 0)) errors.push(`puzzle-next-slide: mid-slide ${JSON.stringify(mid)}`);
+      // The next puzzle was fetched during the solve: nothing dims, the old board leaves at full strength.
+      if (w4.some((x) => x.dim) || !(mid.op > 0.95)) errors.push(`puzzle-next-slide: dimmed though the next puzzle was ready (ghost opacity ${mid.op})`);
+      // A ghost holds still: its clone must not replay the card's entrance animation.
+      if (mid.replay) errors.push('puzzle-next-slide: the leaving card replays its entrance animation');
     }
     await home();
     await p.waitForTimeout(400);

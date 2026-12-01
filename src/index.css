@@ -610,3 +610,12 @@ time {
 .reduce-motion .skel { animation: none !important; }
 /* A skeleton on a coloured header (the Learn hero): a translucent white shimmer. */
 .skel.skel-light, .dark .skel.skel-light { background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.16) 30%, rgba(255, 255, 255, 0.3) 50%, rgba(255, 255, 255, 0.16) 70%); }
+
+/* Next puzzle's slide (round 10, 4.5): a ghost is a clone of the solved board and card. A clone
+   restarts its CSS animations (the coach bubble's pop would replay from invisible), so ghosts hold
+   still; only their own slide (WAAPI) moves them. */
+[data-slide-ghost],
+[data-slide-ghost] * {
+  animation: none !important;
+  transition: none !important;
+}

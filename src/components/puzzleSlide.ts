@@ -13,7 +13,8 @@ function snapshot(root: HTMLElement): HTMLElement[] {
     c.removeAttribute('data-slide');
     c.setAttribute('aria-hidden', 'true');
     c.dataset.slideGhost = '';
-    Object.assign(c.style, { position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', zIndex: '30', pointerEvents: 'none' });
+    // The ghost leaves as the board looked (a fresh clone would jump to its classes' end state).
+    Object.assign(c.style, { opacity: getComputedStyle(el).opacity, transition: 'none', position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', zIndex: '30', pointerEvents: 'none' });
     document.body.appendChild(c);
     return c;
   });

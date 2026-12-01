@@ -108,8 +108,10 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
     const pending = prefetched.current ?? fetchNext();
     prefetched.current = null;
     const first = !specRef.current;
-    if (!first) setWaiting(true);
+    // Dim only when the wait is real: a prefetched puzzle slides straight in, never dimmed.
+    const slow = first ? undefined : setTimeout(() => setWaiting(true), 120);
     const { next, rating: r } = await pending;
+    clearTimeout(slow);
     setRating(r);
     setWaiting(false);
     if (!first) slide.capture();
