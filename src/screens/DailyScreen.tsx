@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CoachBubble } from '../components/Coach';
+import { usePuzzleSlide } from '../components/puzzleSlide';
 import { PuzzlePlayer } from '../components/PuzzlePlayer';
 import { Header, Spinner, useBackHandler } from '../components/ui';
 import { db, today } from '../lib/db';
@@ -127,7 +128,9 @@ function Session({ onExit }: { onExit: () => void }) {
   const item = d.items[d.index];
   const finished = d.index >= d.items.length;
   // The Puzzle Path: the same card, tally and level-up as the puzzle screen.
-  const pt = usePathTally();
+  const nextRef = useRef<(() => void) | null>(null);
+  const pt = usePathTally({ onContinue: () => nextRef.current?.() });
+  const slide = usePuzzleSlide(d.index);
   const [outcome, setOutcome] = useState<AttemptOutcome | null>(null);
   const [doneAward, setDoneAward] = useState<PathAward | null>(null);
   const showRating = useSettings((st) => st.puzzleShowRating) ?? true;
@@ -177,7 +180,7 @@ function Session({ onExit }: { onExit: () => void }) {
           <div key={i} className={`h-1.5 flex-1 rounded-full ${x.result === true ? 'bg-brand-500' : x.result === false ? 'bg-danger-500' : i === d.index ? 'bg-stone-400' : 'bg-stone-200 dark:bg-stone-800'}`} />
         ))}
       </div>
-      <div className="mx-auto w-full max-w-xl flex-1 overflow-y-auto land:max-w-6xl">
+      <div ref={slide.root} className="mx-auto w-full max-w-xl flex-1 overflow-y-auto land:max-w-6xl">
         {finished ? (
           <div className="p-4">
             <CoachBubble
@@ -214,13 +217,15 @@ function Session({ onExit }: { onExit: () => void }) {
                 pt.begin();
                 const o = await recordAttempt(item.spec, r.success, r.hintsUsed, item.source, { seconds: r.seconds, correctMoves: r.correctMoves, path: item.source === 'review' ? 'review' : 'full' });
                 setOutcome(o);
-                await pt.show(o.path, r.success, r.square);
+                await pt.show(o.path, r.success, r.square, { fen: r.finalFen, hinted: r.hintsUsed > 0 });
               }}
-              onNext={() => {
+              onNext={(nextRef.current = () => {
+                // The next puzzle slides in (the last one finishes the session instead).
+                if (d.index < d.items.length - 1) slide.capture();
                 pt.reset();
                 setOutcome(null);
                 d.next();
-              }}
+              })}
               nextLabel={d.index === d.items.length - 1 ? 'Finish' : 'Next puzzle'}
               pathMode
               onBoard={pt.onBoard}

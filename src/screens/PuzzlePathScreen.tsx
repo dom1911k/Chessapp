@@ -7,6 +7,7 @@ import { Header, Dialog } from '../components/ui';
 import { PathBadge } from '../components/path/PathUI';
 import { wposOf } from '../components/path/PathWorld';
 import { BOUNCE, POP, animate, buzz, reduced, sleep, token, type Token } from '../lib/motion';
+import { ArrowDown } from 'lucide-react';
 import { CONFETTI, emit } from '../lib/fx';
 import { sfx } from '../lib/sfx';
 import { BOARD_FACTORS, SETTING_MULT, boardName, boardStats, getPathState, levelAt, markPathSeen, round5, type BoardRecord, type PathState } from '../lib/puzzles/path';
@@ -17,6 +18,9 @@ import { useSettings } from '../lib/settings';
 
 const steps = (a: WPos, b: WPos) => (b.i - a.i) * 20 + (b.l - a.l);
 
+/** Clouds lag the scroll by this share: they move at 0.6× the path's speed. */
+const CLOUD_LAG = 0.4;
+
 export function PuzzlePathScreen() {
   const [st, setSt] = useState<PathState | null>(null);
   const [promo, setPromo] = useState<number | null>(null);
@@ -26,6 +30,47 @@ export function PuzzlePathScreen() {
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   const walk = useRef<Token | null>(null);
+  // Round 10 (4.7): the clouds drift slower than the path (0.6×), and a round ↓ button brings
+  // your level back when it's scrolled off screen.
+  const [offLevel, setOffLevel] = useState(false);
+  const cloudBase = useRef(new WeakMap<Element, number>());
+  const onScroll = () => {
+    const h = box.current;
+    const sc = scene.current;
+    if (!h || !sc) return;
+    const hr = h.getBoundingClientRect();
+    const mid = h.scrollTop + h.clientHeight / 2;
+    sc.svg.querySelectorAll<SVGGElement>('.cloudW').forEach((c) => {
+      let base = cloudBase.current.get(c);
+      if (base === undefined) {
+        c.style.translate = '';
+        const r = c.getBoundingClientRect();
+        base = r.top + r.height / 2 - hr.top + h.scrollTop;
+        cloudBase.current.set(c, base);
+      }
+      c.style.translate = reduced() ? '' : `0 ${((mid - base) * CLOUD_LAG).toFixed(1)}px`;
+    });
+    if (st) {
+      const y = cellPoint(sc, wposOf(st.points)).y;
+      setOffLevel(y < h.scrollTop + 30 || y > h.scrollTop + h.clientHeight - 30);
+    }
+  };
+  /** Back to your level, with the same damped spring the walk follows. */
+  const backToLevel = () => {
+    const h = box.current;
+    const sc = scene.current;
+    if (!h || !sc || !st) return;
+    const target = cellPoint(sc, wposOf(st.points)).y - h.clientHeight * 0.6;
+    if (reduced()) return void (h.scrollTop = target);
+    let v = 0;
+    const step = () => {
+      v = v * 0.82 + (target - h.scrollTop) * 0.028;
+      h.scrollTop += v;
+      if (Math.abs(target - h.scrollTop) > 1 || Math.abs(v) > 0.5) requestAnimationFrame(step);
+      else h.scrollTop = target;
+    };
+    requestAnimationFrame(step);
+  };
 
   /** Draw the world with the pawn at `at`, and the boards up to two past `to`. */
   const draw = (at: number, to: number, keepScroll = false) => {
@@ -36,6 +81,8 @@ export function PuzzlePathScreen() {
     const y = h.scrollTop;
     const sc = buildScene(h, { b: a.i, lvl: a.l, w0: Math.max(0, a.i - 1), w1: Math.min(7, b.i + 2), mt: 120, ...pathTag() }, 'pt');
     scene.current = sc;
+    cloudBase.current = new WeakMap();
+    requestAnimationFrame(onScroll);
     const pp = cellPoint(sc, a);
     h.scrollTop = keepScroll ? y : pp.y - h.clientHeight * 0.6;
     // The scroll follows the pawn with a damped spring: it eases in and settles.
@@ -114,10 +161,16 @@ export function PuzzlePathScreen() {
             const r = t.getBoundingClientRect();
             setTrophy({ board: Number(t.dataset.board), x: r.left + r.width / 2, y: r.top });
           }}
+          onScroll={onScroll}
           data-testid="path-world"
         >
           <div className="isoIn" />
         </div>
+        {offLevel && (
+          <button className="animate-pop absolute right-3 bottom-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-stone-800 shadow-[0_4px_14px_rgba(0,0,0,.35)] active:scale-95" onClick={backToLevel} aria-label="Back to your level" data-testid="path-jump">
+            <ArrowDown size={22} strokeWidth={2.4} />
+          </button>
+        )}
         <div className="wlight" />
         {/* HUD: the badge, the board, the level and the points. It gives way to the "New board!" pill. */}
         {pos && st && (

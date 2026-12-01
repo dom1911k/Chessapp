@@ -51,12 +51,13 @@ const rectOf = (el: Element) => {
 };
 const tileEl = (sc: Scene, w: number, i: number) => sc.svg.querySelector(`.tile[data-w="${w}"][data-i="${i}"]`);
 
-export function setTile(sc: Scene, w: number, i: number, st: 'done' | 'cur' | 'next' | 'fut', pop = false) {
+export function setTile(sc: Scene, w: number, i: number, st: 'done' | 'cur' | 'next' | 'fut', pop = false, style: 'grow' | 'stamp' = 'grow') {
   const t = tileEl(sc, w, i);
   if (!t) return;
   const tin = t.querySelector('.tin') as SVGGElement;
   tin.innerHTML = ISO.tileSVG(sc.G, ISO.TH[w], st, i + 1);
   if (!pop) return;
+  if (style === 'stamp') return stampTile(sc, t, tin);
   void animate(tin, [{ transform: 'scale(.72,.18)', opacity: 0.6 }, { transform: 'scale(1.1,1.14)', opacity: 1, offset: 0.55 }, { transform: 'scale(.97,.95)', offset: 0.8 }, { transform: 'scale(1)' }], { d: 560, e: 'cubic-bezier(.3,.7,.4,1)' });
   const c = tin.querySelector('.chk');
   if (c) void animate(c, [{ transform: 'scale(0) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.3) rotate(6deg)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { d: 420, delay: 200, e: 'ease-out' });
@@ -64,6 +65,32 @@ export function setTile(sc: Scene, w: number, i: number, st: 'done' | 'cur' | 'n
   emit({ x: r.cx, y: r.cy, n: 14, shape: 'confetti', colors: LEAVES, speed: [60, 170], angle: -90, spread: 150, gravity: 260, drag: 0.97, life: [0.6, 1.1], size: [2, 3.5] });
   emit({ x: r.cx, y: r.cy - 4, n: 8, shape: 'star', colors: ['#ffffff', '#e8ffd0'], speed: [40, 120], angle: -90, spread: 120, life: [0.35, 0.6], size: [2, 4] });
   sfx('grow');
+}
+/**
+ * Level complete, chess.com style (round 10): the tile flashes white, then the green check stamps
+ * onto it (scale 1.4 → 1, 180 ms) with a soft glow ring spreading from it (500 ms).
+ */
+function stampTile(sc: Scene, t: Element, tin: SVGGElement) {
+  void animate(tin, [{ filter: 'brightness(2.4)' }, { filter: 'brightness(1)' }], { d: 320, e: 'ease-out' });
+  const c = tin.querySelector('.chk');
+  if (c) void animate(c, [{ transform: 'scale(1.4)', opacity: 0 }, { transform: 'scale(1.4)', opacity: 1, offset: 0.15 }, { transform: 'scale(1)', opacity: 1 }], { d: 180, delay: 140, e: 'ease-in' });
+  const { sx, sy } = sc.G;
+  const ring = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+  ring.setAttribute('class', 'stamp-ring');
+  ring.setAttribute('rx', (sx * 0.62).toFixed(1));
+  ring.setAttribute('ry', (sy * 0.62).toFixed(1));
+  ring.setAttribute('fill', 'none');
+  ring.setAttribute('stroke', '#f4ffe6');
+  ring.setAttribute('stroke-width', '3');
+  ring.style.transformBox = 'fill-box';
+  ring.style.transformOrigin = '50% 50%';
+  t.appendChild(ring);
+  void animate(ring, [{ transform: 'scale(.7)', opacity: 0.95 }, { transform: 'scale(1.9)', opacity: 0 }], { d: 500, delay: 200, e: 'cubic-bezier(.2,.7,.3,1)' }).then(() => ring.remove());
+  setTimeout(() => {
+    const r = rectOf(tin);
+    emit({ x: r.cx, y: r.cy, n: 10, shape: 'glow', colors: ['#ffffff', '#e8ffd0', '#b6f08a'], speed: [30, 90], gravity: -20, drag: 0.94, life: [0.4, 0.8], size: [1.5, 3] });
+    sfx('grow');
+  }, D(160));
 }
 /** The tile you land on dips and rings. */
 function dipTile(sc: Scene, w: number, i: number) {
@@ -192,7 +219,7 @@ export function partClouds(sc: Scene, w: number) {
   }
 }
 /** Hop from position a to b, one tile per hop (ms each), flipping tiles and crossing boards. */
-export async function walkTiles(sc: Scene, a: WPos, b: WPos, per: number, hf: number, tk: Token, onCross?: (w: number) => Promise<void>) {
+export async function walkTiles(sc: Scene, a: WPos, b: WPos, per: number, hf: number, tk: Token, onCross?: (w: number) => Promise<void>, style: 'grow' | 'stamp' = 'grow') {
   let ci = a.i;
   let cl = a.l;
   while (ci < b.i || (ci === b.i && cl < b.l)) {
@@ -205,8 +232,8 @@ export async function walkTiles(sc: Scene, a: WPos, b: WPos, per: number, hf: nu
     const cross = ni !== ci;
     const [wi, wl] = [ci, cl];
     setTimeout(() => {
-      if (!tk.skip) setTile(sc, wi, wl, 'done', true);
-    }, D(per * 0.25));
+      if (!tk.skip) setTile(sc, wi, wl, 'done', true, style);
+    }, D(per * (style === 'stamp' ? 0.55 : 0.25)));
     if (cross)
       setTimeout(() => {
         if (!tk.skip) partClouds(sc, ni);

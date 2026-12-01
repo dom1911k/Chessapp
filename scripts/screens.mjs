@@ -492,141 +492,202 @@ async function run([W, H], scheme) {
   if (P('levelup')) await rated({ at: [0, 5, -5] }, [[4700, 'path-levelup-open'], [5850, 'path-levelup-hop'], [7600, 'path-levelup-overlay']]);
   if (P('tierup')) await rated({ at: [1, 1, -5] }, [[5800, 'path-tierup-clouds'], [8000, 'path-tierup-overlay'], [10000, 'path-tierup-card']]);
   // ---- Round 8: the level-up gets out of your way ----
-  /** On a puzzle screen: the dock sits on the bottom edge; during a level-up the panel ends at its top. */
+  /** On a puzzle screen: the dock sits on the bottom edge. */
   const dockCheck = async (name) => {
     const r = await p.evaluate(() => {
       const d = [...document.querySelectorAll('[data-dock]')].pop();
       if (!d) return null;
       const b = d.getBoundingClientRect();
-      const pn = document.querySelector('[data-testid="level-panel"]')?.getBoundingClientRect();
-      return { bottom: Math.round(b.bottom), top: Math.round(b.top), vh: innerHeight, panel: pn ? Math.round(pn.bottom) : null };
+      return { bottom: Math.round(b.bottom), top: Math.round(b.top), vh: innerHeight };
     });
     if (!r) return errors.push(`${name}: no dock`);
     if (Math.abs(r.bottom - r.vh) > 1) errors.push(`${name}: the dock ends at ${r.bottom}px, the screen at ${r.vh}px`);
-    if (r.panel !== null && r.panel > r.top + 1) errors.push(`${name}: the level-up panel (bottom ${r.panel}px) covers the dock (top ${r.top}px)`);
   };
-  /** Solve a rated puzzle into a level-up; resolves when its panel is up (null if it never came). */
+  /** Solve a rated puzzle into a level-up; resolves when its path wipe starts (null if it never came). */
   const intoLevelUp = async (patch, name) => {
     await setPath(patch);
     await push({ name: 'puzzle', mode: { kind: 'rated' } });
     await p.waitForTimeout(3500);
     await dockCheck(`${name} (puzzle)`);
     if (!(await solveOpen())) return null;
-    const ok = await p.waitForSelector('[data-testid="level-panel"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    const ok = await p.waitForSelector('[data-testid="level-path"]', { timeout: 15000 }).then(() => true).catch(() => false);
     if (!ok) errors.push(`${name}: no level-up after the solve`);
     return ok ? Date.now() : null;
   };
-  const levelGone = () => p.evaluate(() => !document.querySelector('[data-testid="level-panel"]') && !document.querySelector('[data-testid="level-overlay"]'));
-  // ---- Round 9, Phase 0 ----
-  if (P('levelup-badge-hold')) {
-    // "You Completed Level N!" at full opacity (its own and the overlay's) for 1.2 s or more before
-    // the close begins: sampled every 60 ms from the solve to the close.
-    if (await intoLevelUp({ at: [0, 5, -5] }, 'levelup-badge-hold')) {
-      const samples = await p.evaluate(async () => {
+  // ---- Round 10, Phase 4: puzzles that feel like chess.com ----
+  const freeze4 = (ms) => p.evaluate((ms) => document.getAnimations().forEach((a) => { if (a.playState !== 'finished') { a.pause(); a.currentTime = ms; } }), ms);
+  const play4 = () => p.evaluate(() => document.getAnimations().forEach((a) => a.playState === 'paused' && a.play()));
+  /** A rated puzzle whose themes pass `want` (tries a few: the stream is random). */
+  const openRatedWhere = async (patch, want, tries = 14) => {
+    for (let i = 0; i < tries; i++) {
+      await setPath(patch);
+      await push({ name: 'puzzle', mode: { kind: 'rated' } });
+      await p.waitForTimeout(3300);
+      const themes = await p.evaluate(() => window.__puzzle?.themes ?? []);
+      if (want(themes)) return true;
+      await home();
+      await p.waitForTimeout(300);
+    }
+    return false;
+  };
+  if (P('puzzle-mate-pills')) {
+    // A mate: "Checkmate" on the mated king, "Winner" on the winning one, "Solved" on the piece that moved.
+    if (await openRatedWhere({ at: [0, 3, 0] }, (t) => t.some((x) => /^mate/.test(x)))) {
+      await solveOpen();
+      await p.waitForSelector('[data-testid="pp-pill-good"]', { timeout: 6000 }).catch(() => {});
+      await p.waitForTimeout(250);
+      const pills = await p.evaluate(() => ['mate', 'win', 'good'].map((k) => !!document.querySelector(`[data-testid="pp-pill-${k}"]`)));
+      if (pills.join() !== 'true,true,true') errors.push(`puzzle-mate-pills: pills ${pills}`);
+      await shot('puzzle-mate-pills');
+      await p.waitForTimeout(1100);
+      const after = await p.evaluate(() => ({ pills: document.querySelectorAll('.pp-pill').length, badges: ['mate', 'win', 'good'].map((k) => !!document.querySelector(`[data-testid="pp-mark-${k}"]`)) }));
+      if (after.pills || after.badges.join() !== 'true,true,true') errors.push(`puzzle-mate-pills: after the collapse ${JSON.stringify(after)}`);
+      await shot('puzzle-mate-pills-after');
+    } else errors.push('puzzle-mate-pills: no mate puzzle came up');
+    await home();
+    await p.waitForTimeout(400);
+  }
+  if (['puzzle-coach-crossfade', 'puzzle-gain-total', 'puzzle-streak-flame', 'puzzle-next-muted', 'puzzle-next-slide'].some(P)) {
+    await setPath({ at: [0, 3, 0], streak: 4 });
+    await push({ name: 'puzzle', mode: { kind: 'rated' } });
+    await p.waitForTimeout(3500);
+    // Sampled from the solve: the coach card's words, the "+N", the flame and the Next button.
+    const sample = p.evaluate(async () => {
+      const out = [];
+      const t = performance.now();
+      while (performance.now() - t < 8000) {
+        const w = [...document.querySelectorAll('[data-testid="coach-words"]')].pop();
+        const next = [...document.querySelectorAll('[data-dock] button')].find((b) => /Next puzzle/.test(b.textContent));
+        const last = (sel) => [...document.querySelectorAll(sel)].pop();
+        const gainEl = last('[data-testid="path-gain"]');
+        out.push({ t: Math.round(performance.now() - t), words: (w?.innerText ?? '').trim().length, gain: gainEl && getComputedStyle(gainEl).opacity !== '0' && !gainEl.classList.contains('opacity-0') ? gainEl.textContent : '', flame: last('[data-testid="path-card"] [data-testid="streak-flame"]')?.textContent ?? '', next: next ? (next.disabled ? 'muted' : 'on') : 'none' });
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      return out;
+    });
+    await solveOpen();
+    const t0 = Date.now();
+    if (P('puzzle-coach-crossfade')) {
+      await p.waitForSelector('[data-testid="coach-words-out"]', { timeout: 3000 }).catch(() => {});
+      await freeze4(60);
+      await shot('puzzle-coach-crossfade');
+      await play4();
+    }
+    if (P('puzzle-next-muted')) {
+      await p.waitForTimeout(Math.max(0, 250 - (Date.now() - t0)));
+      await shot('puzzle-next-muted');
+    }
+    await p.waitForTimeout(Math.max(0, 450 - (Date.now() - t0)));
+    if (P('puzzle-gain-total')) await shot('puzzle-gain-total');
+    const s4 = await sample;
+    const fromSolve = s4.filter((x) => x.gain);
+    // The coach card never renders empty after the solve.
+    const empty = s4.filter((x) => x.words === 0);
+    if (empty.length) errors.push(`puzzle-coach-crossfade: the coach card was empty in ${empty.length} samples (at ${empty[0].t} ms)`);
+    // The whole gain at once: one "+N" from the first sample on.
+    const gains = [...new Set(fromSolve.map((x) => x.gain))];
+    if (gains.length !== 1) errors.push(`puzzle-gain-total: the +N read ${gains.join(' → ')}`);
+    // The streak flame ticks up when its chip lands (4 → 5).
+    const flames = [...new Set(s4.map((x) => x.flame))];
+    if (P('puzzle-streak-flame') && !(flames.includes('4') && flames.includes('5'))) errors.push(`puzzle-streak-flame: the flame read ${flames.join(' → ')}`);
+    // Next: muted right after the solve, green 500 ms later.
+    const nexts = s4.filter((x) => x.next !== 'none').map((x) => x.next);
+    if (nexts[0] !== 'muted' || !nexts.includes('on')) errors.push(`puzzle-next-muted: Next went ${[...new Set(nexts)].join(' → ')}`);
+    console.log(`  phase4: gains ${gains.join('→')}, flames ${flames.join('→')}, next ${[...new Set(nexts)].join('→')}, empty ${empty.length}`);
+    if (P('puzzle-streak-flame')) await shot('puzzle-streak-flame');
+    if (P('puzzle-next-slide')) {
+      await p.waitForTimeout(1500);
+      // No spinner between two rated puzzles, and the board is never gone.
+      const watch = p.evaluate(async () => {
         const out = [];
-        const t0 = performance.now();
-        while (performance.now() - t0 < 9000) {
-          const el = document.querySelector('[data-testid="level-text"]');
-          if (!el) {
-            out.push([Math.round(performance.now() - t0), -1]);
-            break;
-          }
-          let o = 1;
-          for (let e = el; e && e !== document.body; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
-          out.push([Math.round(performance.now() - t0), +o.toFixed(3)]);
-          await new Promise((r) => setTimeout(r, 60));
+        const t = performance.now();
+        while (performance.now() - t < 1800) {
+          out.push({ spin: !!document.querySelector('.animate-spin'), board: !!document.querySelector('[data-slide="board"]') });
+          await new Promise((r) => setTimeout(r, 30));
         }
         return out;
       });
-      let best = 0;
-      let run = null;
-      for (const [t, o] of samples) {
-        if (o >= 0.99) {
-          run ??= t;
-          best = Math.max(best, t - run);
-        } else run = null;
-      }
-      if (best < 1200) errors.push(`levelup-badge-hold: the level text held at full opacity for ${best} ms`);
-      console.log(`  levelup-badge-hold: full opacity for ${best} ms`);
-    }
-    await home();
-    if (await intoLevelUp({ at: [0, 5, -5] }, 'levelup-badge-hold')) {
-      await p.waitForSelector('[data-testid="level-text"]', { timeout: 9000 }).catch(() => {});
-      await p.waitForFunction(() => Number(getComputedStyle(document.querySelector('[data-testid="level-text"]')).opacity) > 0.99, null, { timeout: 9000 }).catch(() => {});
-      await p.waitForTimeout(500);
-      await shot('levelup-badge-hold');
-    }
-    await home();
-  }
-  if (P('levelup-closing')) {
-    // Mid-slide (about half of its 240 ms): the panel goes down behind the dock's edge.
-    if (await intoLevelUp({ at: [0, 5, -5] }, 'levelup-closing')) {
-      await p.waitForFunction(() => Number(getComputedStyle(document.querySelector('[data-testid="level-text"]') ?? document.body).opacity) > 0.99, null, { timeout: 9000 }).catch(() => {});
-      await p.locator('[data-testid="levelup-close"]').click({ timeout: 3000 }).catch(() => errors.push('levelup-closing: no tap layer'));
-      // Freeze the slide about halfway down for the picture (a screenshot takes longer than the
-      // slide's 240 ms): everything paused the moment it starts, the panel's slide set to 45 ms in.
       await p.evaluate(async () => {
-        const t = performance.now();
-        let a = null;
-        while (!a && performance.now() - t < 2000) {
-          a = document.querySelector('[data-testid="level-panel"]')?.getAnimations().find((x) => String(x.effect?.getKeyframes?.()?.at(-1)?.transform ?? '').includes('105%'));
-          if (!a) await new Promise((r) => requestAnimationFrame(r));
-        }
-        document.getAnimations().forEach((x) => x.pause());
-        if (a) a.currentTime = 45;
+        [...document.querySelectorAll('[data-dock] button')].find((b) => /Next puzzle/.test(b.textContent))?.click();
+        await new Promise((r) => requestAnimationFrame(r));
+        await new Promise((r) => requestAnimationFrame(r));
       });
-      const r = await p.evaluate(() => {
-        const d = [...document.querySelectorAll('[data-dock]')].pop()?.getBoundingClientRect();
-        const c = document.querySelector('[data-testid="level-clip"]')?.getBoundingClientRect();
-        const pn = document.querySelector('[data-testid="level-panel"]')?.getBoundingClientRect();
-        return d && c && pn ? { dock: Math.round(d.top), clip: Math.round(c.bottom), panel: Math.round(pn.bottom) } : null;
-      });
-      if (!r) errors.push('levelup-closing: the panel was already gone 110 ms in');
-      else {
-        if (r.clip > r.dock + 1) errors.push(`levelup-closing: the clip ends at ${r.clip}px, below the dock's top (${r.dock}px)`);
-        if (r.panel <= r.dock) errors.push(`levelup-closing: the panel isn't mid-slide (${JSON.stringify(r)})`);
-      }
-      await shot('levelup-closing');
-      await p.evaluate(() => document.getAnimations().forEach((a) => a.play()));
+      await freeze4(70);
+      const mid = await p.evaluate(() => ({ ghosts: document.querySelectorAll('[data-slide-ghost]').length, x: new DOMMatrix(getComputedStyle(document.querySelector('[data-slide="board"]')).transform).m41 }));
+      await shot('puzzle-next-slide');
+      await play4();
+      const w4 = await watch;
+      if (w4.some((x) => x.spin)) errors.push('puzzle-next-slide: a spinner showed between two puzzles');
+      if (w4.some((x) => !x.board)) errors.push('puzzle-next-slide: the board was gone for a moment');
+      if (!mid.ghosts || !(mid.x > 0)) errors.push(`puzzle-next-slide: mid-slide ${JSON.stringify(mid)}`);
     }
     await home();
+    await p.waitForTimeout(400);
   }
-  if (P('path-levelup-closed-tap')) {
-    if (await intoLevelUp({ at: [0, 5, -5] }, 'path-levelup-closed-tap')) {
-      // 1 s into the walk: a tap on the board closes it; the solved board and the coach card are back.
-      await p.waitForTimeout(1000);
-      await dockCheck('path-levelup-closed-tap (open)');
-      await p.locator('[data-testid="levelup-close"]').click({ timeout: 3000 }).catch(() => errors.push('path-levelup-closed-tap: no tap layer over the board'));
-      await p.waitForTimeout(900);
-      if (!(await levelGone())) errors.push('path-levelup-closed-tap: the level-up still shows after a tap on the board');
-      await shot('path-levelup-closed-tap');
-    }
-    await home();
-  }
-  if (P('path-levelup-closed-auto')) {
-    const t0 = await intoLevelUp({ at: [0, 5, -5] }, 'path-levelup-closed-auto');
+  if (['levelup-wipe', 'levelup-stamp', 'levelup-card'].some(P)) {
+    // Level complete: the diagonal wipe to the path, the stamp, the card; Continue opens the next puzzle.
+    const t0 = await intoLevelUp({ at: [0, 5, -5] }, 'levelup-card');
     if (t0) {
-      await p.waitForFunction(() => !document.querySelector('[data-testid="level-panel"]'), null, { timeout: 12000 }).catch(() => {});
-      const took = Date.now() - t0;
-      if (!(await levelGone()) || took > 7000) errors.push(`path-levelup-closed-auto: closed itself after ${took} ms (${(await levelGone()) ? 'closed' : 'still open'})`);
-      await p.waitForTimeout(400);
-      await shot('path-levelup-closed-auto');
-    }
-    await home();
-  }
-  if (P('path-levelup-seepath')) {
-    if (await intoLevelUp({ at: [0, 5, -5] }, 'path-levelup-seepath')) {
-      await p.waitForTimeout(1600);
-      const pill = await p.locator('[data-testid="levelup-seepath"]').boundingBox();
-      if (!pill || pill.height < 44) errors.push(`path-levelup-seepath: the pill's tap target is ${JSON.stringify(pill)}`);
-      await shot('path-levelup-seepath');
-      await p.locator('[data-testid="levelup-seepath"]').click();
+      await p.waitForTimeout(120);
+      await shot('levelup-wipe');
+      const clip = await p.evaluate(() => document.querySelector('[data-testid="level-path"]')?.style.clipPath ?? '');
+      void clip;
+      await p.waitForTimeout(Math.max(0, 1050 - (Date.now() - t0)));
+      await shot('levelup-stamp');
+      await p.waitForSelector('[data-testid="level-card"]', { timeout: 12000 }).catch(() => errors.push('levelup-card: no card'));
+      await p.waitForTimeout(420);
+      await shot('levelup-card-silhouette');
+      await p.waitForSelector('[data-testid="level-card"][data-settled]', { timeout: 6000 }).catch(() => errors.push('levelup-card: never settled'));
+      await p.waitForTimeout(300);
+      const txt = await p.evaluate(() => document.querySelector('[data-testid="level-card-text"]')?.textContent ?? '');
+      if (!/^You Completed Level \d+!$/.test(txt)) errors.push(`levelup-card: the text reads ${txt}`);
+      await shot('levelup-card');
+      // Nothing closes by itself: still there 2.5 s later.
+      await p.waitForTimeout(2500);
+      if (!(await p.evaluate(() => !!document.querySelector('[data-testid="level-card"]')))) errors.push('levelup-card: it closed by itself');
+      const before = await p.evaluate(() => window.__puzzle?.id);
+      await p.locator('[data-testid="level-card-continue"]').click();
       await p.waitForTimeout(1500);
-      const top = await p.evaluate(() => window.__nav.getState().stack.at(-1)?.name);
-      if (top !== 'puzzlePath') errors.push(`path-levelup-seepath: the pill opened ${top}`);
-      await shot('path-levelup-seepath-path');
+      const after = await p.evaluate(() => ({ id: window.__puzzle?.id, card: !!document.querySelector('[data-testid="level-card"]'), path: !!document.querySelector('[data-testid="level-path"]') }));
+      if (after.id === before || after.card || after.path) errors.push(`levelup-card: Continue didn't open the next puzzle (${JSON.stringify(after)})`);
     }
     await home();
+    await p.waitForTimeout(400);
+    // × goes back to the solved puzzle.
+    if (await intoLevelUp({ at: [0, 5, -5] }, 'levelup-card-close')) {
+      await p.locator('[data-testid="level-path"]').click();
+      await p.waitForSelector('[data-testid="level-card"][data-settled]', { timeout: 6000 }).catch(() => {});
+      await p.locator('[data-testid="level-card-close"]').click();
+      await p.waitForTimeout(700);
+      const back = await p.evaluate(() => ({ gone: !document.querySelector('[data-testid="level-card"]') && !document.querySelector('[data-testid="level-path"]'), dock: [...document.querySelectorAll('[data-dock] button')].map((b) => b.getAttribute('aria-label') || b.textContent.trim()).join('|') }));
+      if (!back.gone || !/Analyse/.test(back.dock)) errors.push(`levelup-card-close: ${JSON.stringify(back)}`);
+    }
+    await home();
+    await p.waitForTimeout(400);
+  }
+  if (P('path-clouds') || P('path-jump')) {
+    // Locked boards under clouds that drift slower than the path; ↓ brings your level back.
+    await setPath({ at: [0, 17, 0] });
+    await push({ name: 'puzzlePath' });
+    await p.waitForTimeout(1800);
+    const ty = () => p.evaluate(() => { const c = document.querySelector('[data-testid="path-world"] .cloudW'); return c ? parseFloat((c.style.translate || '0 0').split(' ')[1] || '0') : null; });
+    const a0 = await ty();
+    await p.evaluate(() => document.querySelector('[data-testid="path-world"]').scrollBy(0, -260));
+    await p.waitForTimeout(400);
+    const a1 = await ty();
+    if (a0 === null || a1 === null || Math.abs(a1 - a0 + 0.4 * 260) > 12) errors.push(`path-clouds: cloud offset ${a0} → ${a1} for a 260px scroll`);
+    await shot('path-clouds');
+    await p.evaluate(() => document.querySelector('[data-testid="path-world"]').scrollBy(0, -900));
+    await p.waitForTimeout(500);
+    const jump = await p.evaluate(() => !!document.querySelector('[data-testid="path-jump"]'));
+    if (!jump) errors.push('path-jump: no ↓ button with your level off screen');
+    await shot('path-jump');
+    await p.locator('[data-testid="path-jump"]').click().catch(() => {});
+    await p.waitForTimeout(1800);
+    const gone = await p.evaluate(() => !document.querySelector('[data-testid="path-jump"]'));
+    if (!gone) errors.push('path-jump: the button stays after jumping back');
+    await home();
+    await p.waitForTimeout(400);
   }
   if (P('path-tag-avatar')) {
     // Your avatar on the pawn's tag, bordered in your frame's colour: on the Path, in the panel, on the hub card.
@@ -649,7 +710,7 @@ async function run([W, H], scheme) {
     await home();
     if (await intoLevelUp({ at: [0, 5, -5] }, 'path-tag-avatar')) {
       await p.waitForTimeout(2600);
-      await crop('panel', '[data-testid="level-panel"] .pawn');
+      await crop('panel', '[data-testid="level-path"] .pawn');
     }
     await home();
     await setPath({ at: [0, 4, 30] });
@@ -763,7 +824,7 @@ async function run([W, H], scheme) {
       // Keep climbing: back to the solved puzzle and its dock, nothing left over.
       await p.locator('[data-testid="tierup-keep"]').click();
       await p.waitForTimeout(800);
-      const left = await p.evaluate(() => ['board-complete', 'tierup-card', 'level-panel', 'level-overlay'].filter((t) => document.querySelector(`[data-testid="${t}"]`)));
+      const left = await p.evaluate(() => ['board-complete', 'tierup-card', 'level-path', 'level-card'].filter((t) => document.querySelector(`[data-testid="${t}"]`)));
       if (left.length) errors.push(`board-complete: after Keep climbing ${left.join(', ')} still show`);
       await dockCheck('board-complete (after)');
     }

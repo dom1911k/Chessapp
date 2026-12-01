@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Board } from './Board';
 import { Spinner } from './ui';
 import { CoachBubble } from './Coach';
@@ -16,7 +16,7 @@ import { solvePrompt, solvedPrompt } from '../lib/puzzles/level';
 import { promptFor, WARM_UP_LINE } from '../lib/puzzles/prompts';
 import { boardRing, type BoardRef } from '../lib/puzzles/tally';
 import { sfx } from '../lib/sfx';
-import { buzz, reduced } from '../lib/motion';
+import { animate, buzz, reduced } from '../lib/motion';
 import { analysisLimits } from '../lib/engine/speed';
 import type { PuzzleSpec } from '../lib/puzzles/spec';
 import { themeLabel } from '../lib/puzzles/themes';
@@ -33,10 +33,14 @@ export interface PuzzleResult {
   correctMoves: number;
   /** The square of your last move (the solved square, or the wrong move's). */
   square?: string;
+  /** Solved: the final position (a checkmate gets the Checkmate and Winner pills). */
+  finalFen?: string;
 }
 
 interface Props {
   spec: PuzzleSpec;
+  /** Waiting for the next puzzle: the board and card dim (never a blank screen). */
+  dim?: boolean;
   onFinish: (r: PuzzleResult) => void;
   onNext?: () => void;
   nextLabel?: string;
@@ -65,7 +69,7 @@ interface Props {
   failOnWrong?: boolean;
 }
 
-export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle', footer, progress, markDelayMs = 0, pathMode = false, onBoard, onAgain, solvedStreak = 0, fast = false, combo = 0, overlay, failOnWrong = false }: Props) {
+export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle', footer, progress, markDelayMs = 0, pathMode = false, onBoard, onAgain, solvedStreak = 0, fast = false, combo = 0, overlay, failOnWrong = false, dim = false }: Props) {
   const push = useNav((n) => n.push);
   const startFen = useMemo(() => (spec.setup ? tryMove(spec.fen, spec.setup)!.fen : spec.fen), [spec]);
   const userColor = startFen.split(' ')[1] as 'w' | 'b';
@@ -119,7 +123,17 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
     const seconds = Math.round((Date.now() - (startedAt.current || Date.now())) / 1000);
     const userMoves = Math.ceil(spec.solution.length / 2);
     setLightning(success && !failed && hints === 0 && seconds > 0 && seconds <= 8 + 6 * (userMoves - 1));
-    onFinish({ success: success && !failed, hintsUsed: hints, seconds, correctMoves: correct.current, square: lastSq.current });
+    onFinish({ success: success && !failed, hintsUsed: hints, seconds, correctMoves: correct.current, square: lastSq.current, finalFen: success ? solvedFen() : undefined });
+  };
+  /** The position once the whole solution is on the board. */
+  const solvedFen = () => {
+    let f = startFen;
+    for (const u of spec.solution) {
+      const r = tryMove(f, u);
+      if (!r) break;
+      f = r.fen;
+    }
+    return f;
   };
 
   const lastSq = useRef<string | undefined>(undefined);
@@ -296,6 +310,14 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
     [state, startFen, spec],
   );
   const done = state === 'solved' || state === 'failed';
+  // Next shows muted for 500 ms after the solve, then turns green.
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!done) return setArmed(false);
+    if (reduced()) return setArmed(true);
+    const t = setTimeout(() => setArmed(true), 500);
+    return () => clearTimeout(t);
+  }, [done]);
   const fmt = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   const timer = (
     <span className={`flex items-center gap-1 text-[13px] font-semibold tabular-nums ${done && lightning ? 'text-hue-sky-600' : 'text-stone-500'}`} data-testid="puzzle-timer">
@@ -330,18 +352,10 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
     if (pathMode && hints > 0 && !failed) return { head: 'Solved with a hint', text: note ?? solvedPrompt({ clean, lightning, streak: solvedStreak, seed: spec.id }), tone: 'hint' as const };
     return { head: 'Solved', text: note ?? solvedPrompt({ clean, lightning, streak: solvedStreak, seed: spec.id }), tone: 'good' as const };
   })();
-  // Path mode, chess.com style: while the move resolves the bubble greys briefly, then the verdict rises in.
-  const [greyed, setGreyed] = useState(false);
-  useLayoutEffect(() => {
-    if (!pathMode || reduced() || (state !== 'solved' && state !== 'wrong')) return;
-    setGreyed(true);
-    const t = setTimeout(() => setGreyed(false), 300);
-    return () => clearTimeout(t);
-  }, [state, pathMode]);
 
   return (
     <div className="board-split flex min-h-full flex-col">
-      <div className="board-cell">
+      <div className={`board-cell transition-opacity duration-200 ${dim ? 'opacity-50' : ''}`} data-slide="board">
         <div ref={boardBox} className="relative">
           {mark && <MoveMark key={`m${mark.id}`} mark={mark} orientation={orientation} delayMs={mark.stay ? tagMs : 0} />}
           {burst && <SolveBurst key={`b${burst.id}`} id={burst.id} sq={burst.sq} power={combo + 1} orientation={orientation} />}
@@ -368,13 +382,16 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
       ) : (
         <div className="space-y-2.5 px-3 pt-2.5">
           {/* Coach Sam: whose move, then the verdict. Steady height so nothing jumps. */}
+          <div data-slide="card" className={`transition-opacity duration-200 ${dim ? 'opacity-50' : ''}`}>
           <CoachBubble
             key={pathMode ? 'coach' : bubble.head}
             round={pathMode}
             mood={bubble.tone === 'bad' ? 'concerned' : bubble.tone === 'neutral' && state !== 'solving' ? 'thinking' : 'happy'}
-            className={`min-h-[72px] !py-2.5 transition-colors duration-200 ${greyed ? '!bg-[#e3e0dc]' : ''} ${bubble.tone === 'good' && !pathMode ? '!ring-2 !ring-brand-500/50' : bubble.tone === 'bad' && !pathMode ? '!ring-2 !ring-danger-500/50' : ''}`}
+            className={`min-h-[72px] !py-2.5 ${bubble.tone === 'good' && !pathMode ? '!ring-2 !ring-brand-500/50' : bubble.tone === 'bad' && !pathMode ? '!ring-2 !ring-danger-500/50' : ''}`}
           >
-            <div key={bubble.head} className={pathMode ? (greyed ? 'invisible' : 'pp-rise') : ''}>
+            {/* Path mode, chess.com style (round 10): the old message greys and lifts away as the
+                new one fades in from grey in the same place. Never an empty card. */}
+            <Crossfade k={`${bubble.head}|${bubble.text}`} enabled={pathMode}>
             <p className={`flex items-center gap-2 ${pathMode ? 'text-[13.5px] font-bold' : 'font-semibold'}`}>
               {bubble.tone === 'good' ? (
                 <span className={`flex items-center justify-center rounded-full bg-brand-500 text-white ${pathMode ? 'h-4 w-4' : 'h-5 w-5'}`}><Check size={pathMode ? 11 : 13} strokeWidth={3.5} /></span>
@@ -393,9 +410,10 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
             <p className="text-[14.5px] leading-snug text-stone-700">{bubble.text}</p>
             {done && explanation && <WhyLine text={explanation.text.join(' ')} open={why} onToggle={() => setWhy(!why)} />}
             {why && spec.kind === 'mistake' && spec.explanation?.length ? <p className="mt-1 text-[13px] text-stone-500">In the game: {spec.explanation[0]}</p> : null}
-            </div>
+            </Crossfade>
             {footer}
           </CoachBubble>
+          </div>
 
           {/* Rating, bar and level, with the timer in the card's corner (on its own row without a card). */}
           {progress ? <PuzzleTimer.Provider value={timer}>{progress}</PuzzleTimer.Provider> : <div className="pl-1">{timer}</div>}
@@ -430,7 +448,13 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
             <>
               <DockButton label="Again" ariaLabel="Try the puzzle again" icon={<RotateCcw size={22} />} onClick={again} />
               <DockButton label="Analyse" ariaLabel="Analyse this position" icon={<Microscope size={22} />} onClick={() => push({ name: 'explore', fen: startFen, orientation, title: 'Puzzle analysis', line: spec.solution })} />
-              {onNext && <DockMain onClick={onNext} chess={pathMode} ariaLabel={nextLabel}>{nextLabel} <ChevronRight size={18} strokeWidth={2.75} /></DockMain>}
+              {/* Next waits a moment after the solve (muted, then green): a double tap from the solving
+                  move can't skip the reward (round 10). */}
+              {onNext && (
+                <DockMain onClick={() => armed && onNext()} chess={pathMode && armed} quiet={!armed} disabled={!armed} ariaLabel={nextLabel}>
+                  {nextLabel} <ChevronRight size={18} strokeWidth={2.75} />
+                </DockMain>
+              )}
             </>
           )}
         </Dock>
@@ -473,5 +497,42 @@ export function PuzzleDockWaiting() {
         <Eye size={17} /> Solution
       </DockMain>
     </Dock>
+  );
+}
+
+/**
+ * The coach card's words changing (round 10, chess.com): the old message stays until the new one
+ * is there, then greys and lifts 8 px as it fades (150 ms) while the new one fades in from grey to
+ * full (200 ms) in the same place. Off (or reduced motion): a plain swap.
+ */
+function Crossfade({ k, enabled, children }: { k: string; enabled: boolean; children: ReactNode }) {
+  const inner = useRef<HTMLDivElement>(null);
+  const outEl = useRef<HTMLDivElement>(null);
+  const last = useRef<{ k: string; node: ReactNode }>({ k, node: children });
+  const [out, setOut] = useState<{ k: string; node: ReactNode } | null>(null);
+  useLayoutEffect(() => {
+    if (last.current.k !== k && enabled && !reduced()) {
+      setOut(last.current);
+      void animate(inner.current, [{ opacity: 0.25, filter: 'grayscale(1)' }, { opacity: 1, filter: 'grayscale(0)' }], { d: 200, delay: 40, e: 'ease-out' });
+    }
+    last.current = { k, node: children };
+  });
+  useLayoutEffect(() => {
+    if (!out) return;
+    let alive = true;
+    void animate(outEl.current, [{ opacity: 1, transform: 'none', filter: 'grayscale(0)' }, { opacity: 0, transform: 'translateY(-8px)', filter: 'grayscale(1)' }], { d: 150, e: 'ease-out', fill: 'forwards' }).then(() => alive && setOut(null));
+    return () => {
+      alive = false;
+    };
+  }, [out]);
+  return (
+    <div className="relative" data-testid="coach-words">
+      {out && (
+        <div ref={outEl} aria-hidden className="pointer-events-none absolute inset-x-0 top-0" data-testid="coach-words-out">
+          {out.node}
+        </div>
+      )}
+      <div ref={inner}>{children}</div>
+    </div>
   );
 }

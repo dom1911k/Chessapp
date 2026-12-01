@@ -210,7 +210,7 @@ ISO.build=(W,opt)=>{const G=geom(W,opt.span||8.6),cur=opt.b,lvl=opt.lvl,w0=opt.w
   const dr=rng(w*913+3),DEC=w===0?["tuft","tuft","fl"]:["peb"];for(let gx=w*10;gx<=w*10+9;gx++)for(let gy=gx-6;gy<=gx+6;gy++){const k=gx+","+gy;if(locked||path.has(k)||Math.abs(gx-gy)>5)continue;const n=dr()<(w===0?.38:.18)?1:0;for(let q=0;q<n;q++){const p=sp(G,gx+(dr()-.5)*.8,gy+(dr()-.5)*.8),kd=DEC[(dr()*DEC.length)|0],v=(dr()*3)|0;ground+=`<use href="#${U}_d_${kd}${w===0?"":th.i}${v}" x="${f1(p.x)}" y="${f1(p.y)}"/>`;SYM.set("__d_"+kd+(w===0?"":th.i)+v,[kd,th,v]);}}
   if(!locked)for(let q=0;q<10;q++){const p=sp(G,w*10+dr()*10,w*10+dr()*10+(dr()-.5)*6);over+=`<circle class="pollen" cx="${f1(p.x)}" cy="${f1(p.y)}" r="${f1(1+dr()*1.2)}" style="--px:${f1((dr()-.5)*30)}px;animation-delay:${f1(-dr()*7)}s;animation-duration:${f1(6+dr()*4)}s"/>`;}
   if(locked){/* haze over a locked board, clouds along its border */
-   const hz=[[A,A+D],[A,A-D],[B,B-D],[B,B+D]].map(([gx,gy])=>sp(G,gx,gy));over+=`<polygon class="haze" data-w="${w}" points="${hz.map(p=>f1(p.x)+","+f1(p.y)).join(" ")}" fill="${far?"#e4f1f5":"#f4fafc"}" opacity="${far?.92:.3}"/>`;}
+   const hz=[[A,A+D],[A,A-D],[B,B-D],[B,B+D]].map(([gx,gy])=>sp(G,gx,gy));over+=`<polygon class="haze" data-w="${w}" points="${hz.map(p=>f1(p.x)+","+f1(p.y)).join(" ")}" fill="${far?"#e4f1f5":"#f4fafc"}" opacity="${far?.62:.3}"/>`;}/* round 10: each locked board's colour shows through its clouds */
   if(w===cur+1||(far&&w===cur+2)){}
  }
  /* clouds at the border into the first locked board, a sea of clouds beyond */

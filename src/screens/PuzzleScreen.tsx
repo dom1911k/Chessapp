@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PuzzleDockWaiting, PuzzlePlayer, type PuzzleResult } from '../components/PuzzlePlayer';
+import { usePuzzleSlide } from '../components/puzzleSlide';
 import { Header, Spinner } from '../components/ui';
 import type { PuzzleMode } from '../lib/nav';
 import { recordAttempt, type AttemptOutcome } from '../lib/puzzles/record';
@@ -58,7 +59,10 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
   const [n, setN] = useState(0);
   const [banner, setBanner] = useState<{ id: number; streak: number } | null>(null);
   // The Puzzle Path: the tally, moments and level-up after a solve (points, streak, Daily Solver).
+  // The level card's Continue: the same as Next (round 10).
+  const nextRef = useRef<(() => void) | null>(null);
   const pt = usePathTally({
+    onContinue: () => nextRef.current?.(),
     onLanded: (a) => {
       // A streak banner, unless a streak moment just celebrated it.
       if (isMilestone(a.streak) && a.parts.some((p) => p.kind === 'base') && !a.moments.some((m) => m.kind === 'streak')) setBanner({ id: Date.now(), streak: a.streak });
@@ -70,13 +74,9 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
   // Which source the path scores this mode as (custom themes and learning earn nothing).
   const pathSource: PathSource = rated ? 'full' : mode.kind === 'yours' ? 'yours' : mode.kind === 'dailyPuzzle' ? 'dailyPuzzle' : 'none';
 
-  const load = useCallback(async () => {
-    pt.reset();
-    setSpec(null);
-    setOutcome(null);
-    setBanner(null);
+  /** The next puzzle for this mode (and your current rating). */
+  const fetchNext = useCallback(async (): Promise<{ next: PuzzleSpec | null; rating: number }> => {
     const r = await getRating();
-    setRating(r.rating);
     let next: PuzzleSpec | null = null;
     if (mode.kind === 'yours') {
       // Your own games: the blunders you could have punished, not yet solved.
@@ -96,12 +96,36 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
       const p = await nextPuzzle(theme, r.rating + offset);
       next = p ? fromLichess(p) : null;
     }
-    if (!next) setEmpty(true);
-    else {
+    return { next, rating: r.rating };
+  }, [theme, drill, mode, difficulty]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Round 10 (4.5): the next puzzle is fetched while this one is solved, so Next slides it in
+  // straight away; if it isn't ready yet, the solved board stays (dimmed) until it is.
+  const prefetched = useRef<Promise<{ next: PuzzleSpec | null; rating: number }> | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const slide = usePuzzleSlide(n);
+  const load = useCallback(async () => {
+    const pending = prefetched.current ?? fetchNext();
+    prefetched.current = null;
+    const first = !specRef.current;
+    if (!first) setWaiting(true);
+    const { next, rating: r } = await pending;
+    setRating(r);
+    setWaiting(false);
+    if (!first) slide.capture();
+    pt.reset();
+    setOutcome(null);
+    setBanner(null);
+    if (!next) {
+      setSpec(null);
+      setEmpty(true);
+    } else {
       setSpec(next);
       setN((x) => x + 1);
     }
-  }, [theme, drill, mode, difficulty]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fetchNext]); // eslint-disable-line react-hooks/exhaustive-deps
+  const specRef = useRef<PuzzleSpec | null>(null);
+  specRef.current = spec;
 
   useEffect(() => {
     void load();
@@ -133,7 +157,9 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
     }
     setOutcome(o);
     if (o.ratingAfter) setRating(o.ratingAfter);
-    await pt.show(o.path, r.success, r.square);
+    // The next puzzle, ready for Next (not when Next goes back instead).
+    if (mode.kind !== 'dailyPuzzle' && !(drill && drillSolved + (r.success ? 1 : 0) >= drill.count)) prefetched.current = fetchNext();
+    await pt.show(o.path, r.success, r.square, { fen: r.finalFen, hinted: r.hintsUsed > 0 });
   };
 
 
@@ -158,7 +184,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
           )
         }
       />
-      <div className="mx-auto w-full max-w-xl flex-1 overflow-y-auto land:max-w-6xl">
+      <div ref={slide.root} className="mx-auto w-full max-w-xl flex-1 overflow-y-auto land:max-w-6xl">
         {yoursEmpty ? (
           <div className="flex flex-col items-center px-6 pt-12 pb-6 text-center" data-testid="yours-empty">
             <span className="flex h-14 w-14 items-center justify-center rounded-[12px] bg-hue-rose-100 text-hue-rose-700 dark:bg-hue-rose-900/40 dark:text-hue-rose-300">
@@ -194,6 +220,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
           <PuzzlePlayer
             key={spec.id + n}
             spec={spec}
+            dim={waiting}
             onFinish={onFinish}
             combo={streak}
             solvedStreak={streak}
@@ -208,7 +235,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
               </>
             }
             failOnWrong={rated}
-            onNext={(drill && drillSolved >= drill.count) || (mode.kind === 'dailyPuzzle' && (dailyDone || outcome)) ? pop : load}
+            onNext={(nextRef.current = (drill && drillSolved >= drill.count) || (mode.kind === 'dailyPuzzle' && (dailyDone || outcome)) ? pop : () => void load())}
             nextLabel={drill && drillSolved >= drill.count ? 'Back to practice' : mode.kind === 'dailyPuzzle' ? 'Done' : course && solvedInStep !== null && solvedInStep >= course.count ? 'Keep practising' : 'Next puzzle'}
             progress={
               pathSource === 'none' ? (
