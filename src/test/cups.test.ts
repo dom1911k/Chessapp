@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { momentCard } from '../cups/bridge';
 import { TUNING } from '../cups/tuning';
 import { TIERS, TIER_CHARACTER, YOU, advances, cupXp, defaultColor, levelTier, rng, roundRating, seedBracket, simulateRound, tierInfo, tierOpen, tierTag, winChance } from '../cups/ladder';
-import { applyResult, champion, currentRound, cupMoves, newCup, performance, playRating, summarize, withdraw, yourColor, yourOpponent, type CupState, type RoundRecord } from '../cups/cup';
+import { applyResult, champion, currentRound, cupMoves, isFavourite, newCup, performance, playRating, summarize, withdraw, yourColor, yourOpponent, type CupState, type RoundRecord } from '../cups/cup';
 import { buildField, cupStranger, strangerId } from '../cups/field';
 import { codexAfterGame, codexDone, cupEnd, nemesisAfterCup, starCount, starsEarned, allStars } from '../cups/mastery';
 import { EMPTY_META, MIGRATION_NOTICE, migrateMeta } from '../cups/meta';
@@ -145,6 +145,12 @@ describe('cups · playing a cup', () => {
     expect(champion(c)).toBe(YOU);
     expect(cupMoves(c)).toBe(75);
     expect(c.rounds.map((r) => r.length)).toEqual([8, 4, 2, 1]);
+  });
+
+  it('the favourite is the tier character alone', () => {
+    const c = newCup('gold', 4, 0);
+    expect(c.field.filter((id) => isFavourite(c, id))).toEqual([TIER_CHARACTER.gold]);
+    expect(isFavourite(c, YOU)).toBe(false);
   });
 
   it('a loss puts you out and the bots play the bracket to the end', () => {
@@ -365,6 +371,8 @@ describe('cups · round 10 migration', () => {
     expect(currentRound(c)).toBe(1);
     // It plays on as it was: the all-character field at band ratings.
     expect(playRating(c, yourOpponent(c)!)).toBe(600);
+    // Its old field was all characters: none of them is "the favourite".
+    expect(c.field.some((id) => isFavourite(c, id))).toBe(false);
     for (const k of ['boons', 'charms', 'gold', 'flow', 'shop', 'lastGold', 'charmsUsed', 'hidden', 'levels', 'heat', 'sponsor', 'secondChanceUsed', 'rewards', 'quirks', 'ratings']) expect(Object.keys(c)).not.toContain(k);
     // Older formats can't continue.
     expect(migrateCup({ v: 1 } as never)).toBeNull();

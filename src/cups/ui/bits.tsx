@@ -72,3 +72,16 @@ export function bestFinish(history: CupSummary[], tier: string): string {
 
 /** "You have Black · a draw sends you through". */
 export const colourLine = (color: 'w' | 'b') => (color === 'w' ? 'You have White' : 'You have Black · a draw sends you through');
+
+/** The one-time notice, in gold. */
+export function CupsNotice({ notice }: { notice: string[] }) {
+  return (
+    <>
+      {notice.map((n) => (
+        <p key={n} className="rounded-[10px] bg-[#f2b51c]/15 px-3.5 py-2.5 text-[13.5px] text-stone-700 ring-1 ring-[#f2b51c]/40 dark:text-stone-200" data-testid="cups-notice">
+          {n}
+        </p>
+      ))}
+    </>
+  );
+}

@@ -4,24 +4,24 @@ import { useState } from 'react';
 import { Dialog, Header, useBackHandler } from '../../components/ui';
 import { usePlay } from '../../lib/store/play';
 import { chatter } from '../story';
-import { nameOf, playRating, roundName, yourColor, yourOpponent, type CupState } from '../cup';
+import { isFavourite, nameOf, playRating, roundName, yourColor, yourOpponent, type CupState } from '../cup';
 import { cupGameRunning, playBusy, useCup } from '../store';
 import { Bracket } from '../ui/Bracket';
 import { BusySheet } from '../ui/BusySheet';
-import { PlayerAvatar, TypeChips, bandText, colourLine, tierName } from '../ui/bits';
+import { CupsNotice, PlayerAvatar, TypeChips, bandText, colourLine, tierName } from '../ui/bits';
 import { CupReport } from './CupReport';
 import { CupWon } from './CupWon';
 
-export function CupHub({ c }: { c: CupState }) {
+export function CupHub({ c, notice = [] }: { c: CupState; notice?: string[] }) {
   const s = useCup();
   const back = () => s.setView('list');
   useBackHandler(() => (back(), true));
   if (c.place === 'winner') return <CupWon c={c} animate={false} onDone={() => s.close()} />;
   if (c.place) return <CupReport c={c} />;
-  return <CupHubMain c={c} onBack={back} />;
+  return <CupHubMain c={c} onBack={back} notice={notice} />;
 }
 
-function CupHubMain({ c, onBack }: { c: CupState; onBack: () => void }) {
+function CupHubMain({ c, onBack, notice }: { c: CupState; onBack: () => void; notice: string[] }) {
   const s = useCup();
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -39,6 +39,7 @@ function CupHubMain({ c, onBack }: { c: CupState; onBack: () => void }) {
     <div className="flex h-full flex-col">
       <Header title={tierName(c.tier)} subtitle={`${bandText(c.tier)} · 8 players · 10 min`} back onBack={onBack} />
       <div className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4 pt-2">
+        <CupsNotice notice={notice} />
         {/* Your next match */}
         <section className="card !p-0" data-testid="cup-next">
           <div className="px-3.5 pt-3 text-[13px] font-extrabold text-stone-500 dark:text-stone-400">Your {roundName(c).toLowerCase()}</div>
@@ -48,7 +49,7 @@ function CupHubMain({ c, onBack }: { c: CupState; onBack: () => void }) {
               <div className="truncate text-[19px] leading-tight font-extrabold tracking-[-0.01em]" data-testid="cup-next-name">
                 {nameOf(c, opp)} <span className="text-[15px] font-semibold text-stone-500 tabular-nums">({playRating(c, opp)})</span>
               </div>
-              {p?.character && <div className="text-[12px] font-semibold text-stone-500">The favourite</div>}
+              {isFavourite(c, opp) && <div className="text-[12px] font-semibold text-stone-500">The favourite</div>}
               <TypeChips types={p?.types ?? []} className="mt-1" />
             </div>
           </div>

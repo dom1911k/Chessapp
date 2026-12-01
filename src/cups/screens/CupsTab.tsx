@@ -14,7 +14,7 @@ import { NOTICE_KEY, useCupsMeta } from '../meta';
 import { allStars, starCount } from '../mastery';
 import { useCup } from '../store';
 import { CupCard } from '../ui/CupCard';
-import { Stars, bandText, bestFinish, tierName } from '../ui/bits';
+import { CupsNotice, Stars, bandText, bestFinish, tierName } from '../ui/bits';
 import { Cabinet } from './Cabinet';
 import { CupHub } from './CupHub';
 import { PreMatch } from './PreMatch';
@@ -44,7 +44,9 @@ export function CupsTab() {
     );
   if (cups.view === 'cabinet') return <Cabinet onBack={() => cups.setView('list')} />;
   if (cups.cup && cups.view === 'prematch') return <PreMatch c={cups.cup} />;
-  if (cups.cup && cups.view === 'hub') return <CupHub c={cups.cup} />;
+  // The one-time notice (the old cups' migration) shows wherever the tab opens: a migrated cup in
+  // progress opens on its hub.
+  if (cups.cup && cups.view === 'hub') return <CupHub c={cups.cup} notice={notice} />;
   return <CupList notice={notice} />;
 }
 
@@ -65,11 +67,7 @@ function CupList({ notice }: { notice: string[] }) {
         }
       />
       <div className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4 pt-2">
-        {notice.map((n) => (
-          <p key={n} className="rounded-[10px] bg-[#f2b51c]/15 px-3.5 py-2.5 text-[13.5px] text-stone-700 ring-1 ring-[#f2b51c]/40 dark:text-stone-200" data-testid="cups-notice">
-            {n}
-          </p>
-        ))}
+        <CupsNotice notice={notice} />
         {c && <CupCard c={c} onOpen={() => cups.setView('hub')} />}
 
         {/* The trophy shelf */}

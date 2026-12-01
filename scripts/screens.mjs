@@ -2823,6 +2823,11 @@ async function run([W, H], scheme) {
         window.__cup.setState({ loaded: false, cup: null });
       });
       await toCups();
+      await p.waitForTimeout(600);
+      // A migrated cup in progress opens on its hub: the notice shows there too (it shows only once).
+      const first = await p.evaluate(() => ({ view: window.__cup.getState().view, notice: !!document.querySelector('[data-testid="cups-notice"]') }));
+      if (!first.notice) errors.push(`cups-notice: the tab opened on the ${first.view} without the notice`);
+      if (first.view === 'hub') await shot('cups-notice-hub');
       await p.evaluate(() => window.__cup.getState().setView('list'));
       await p.waitForTimeout(600);
       const n = await p.evaluate(() => document.querySelector('[data-testid="cups-notice"]')?.textContent ?? null);

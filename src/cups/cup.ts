@@ -116,6 +116,9 @@ export const yourColor = (c: CupState): 'w' | 'b' => defaultColor(currentRound(c
 /** A stranger's own small offset from the round's rating (−15…+15, from their seed). */
 const jitter = (seed: number) => ((seed >>> 0) % (2 * TUNING.ladder.strangerJitter + 1)) - TUNING.ladder.strangerJitter;
 
+/** The cup's favourite: the character who fits the tier (none in a migrated cup, whose old field was all characters). */
+export const isFavourite = (c: CupState, id: string) => !c.legacyField && !!c.players[id]?.character;
+
 /**
  * The rating someone plays you at in a round. A character: their own rating (always). A stranger:
  * the round's rating in the band (rising to the final), give or take their own few points, plus a
