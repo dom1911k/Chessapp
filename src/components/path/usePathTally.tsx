@@ -12,8 +12,7 @@ import { usePathUi } from '../../lib/puzzles/pathUi';
 import { barAt, boardHold, boardMark, boardRing, clearBoardFx, flameOut, runTally, type BoardRef, type TallyOpts } from '../../lib/puzzles/tally';
 import { sfx } from '../../lib/sfx';
 import { useNav } from '../../lib/nav';
-import { LevelBanner, TierUpCard } from './LevelUp';
-import { LevelComplete } from './LevelComplete';
+import { LevelBanner, LevelUpPanel, TierUpCard } from './LevelUp';
 import { BoardComplete } from './BoardComplete';
 
 /** Show a saved state in the header and card. */
@@ -22,7 +21,7 @@ export const syncPathUi = (st: PathState, gain = 0) => usePathUi.getState().set(
 export interface PathTallyOpts {
   /** After an award has landed with no level-up: e.g. a streak banner. */
   onLanded?: (a: PathAward) => void;
-  /** The level card's Continue (and the new-board card's Keep climbing): straight to the next puzzle. */
+  /** The new-board card's Keep climbing: straight to the next puzzle. */
   onContinue?: () => void;
 }
 
@@ -35,7 +34,7 @@ export function usePathTally(opts: PathTallyOpts = {}) {
   const [tallying, setTallying] = useState(false);
   const moms = useRef<MomToken | null>(null);
   const [momenting, setMomenting] = useState(false);
-  const [levelUp, setLevelUp] = useState<{ from: number; to: number; instant: boolean } | null>(null);
+  const [levelUp, setLevelUp] = useState<{ from: number; to: number; instant: boolean; closing?: boolean } | null>(null);
   const [banner, setBanner] = useState<number | null>(null);
   const [tierCard, setTierCard] = useState<number | null>(null);
   // Finishing a board: its own moment (round 8) instead of the level-up panel, then the new-board card.
@@ -171,11 +170,15 @@ export function usePathTally(opts: PathTallyOpts = {}) {
     else skipTally();
   };
 
-  /** The level card: × goes back to the solved puzzle; Continue goes on to the next one. */
-  const levelClosed = () => setLevelUp(null);
-  const levelContinue = () => {
+  /**
+   * Close the level-up (a tap on the board or the panel, or its own timer): the panel plays its exit,
+   * then `levelUp` clears (and the new-board card shows if the walk crossed a board). It doesn't
+   * touch `banner` or `tierCard`.
+   */
+  const closeLevelUp = () => setLevelUp((l) => (l && !l.closing ? { ...l, closing: true } : l));
+  const levelClosed = (tierBoard?: number) => {
     setLevelUp(null);
-    live.current.opts.onContinue?.();
+    if (tierBoard !== undefined) setTierCard(tierBoard);
   };
 
   /** The header badge, "See path" or "See your new board": land everything, open the Path. */
@@ -253,17 +256,19 @@ export function usePathTally(opts: PathTallyOpts = {}) {
   const boardOverlay: ReactNode = (
     <>
       {active && <div className="absolute inset-0 z-40" onClick={tap} data-testid="tally-skip" />}
+      {/* While the level-up shows, a tap on the (dimmed) board closes it. */}
+      {!active && levelUp && !levelUp.closing && <div className="absolute inset-0 z-40" onClick={closeLevelUp} data-testid="levelup-close" />}
       {banner !== null && <LevelBanner points={banner} onDone={() => setBanner(null)} />}
     </>
   );
   /** Rendered at the screen's root: the level-up panel and the new-board card. */
   const panels: ReactNode = (
     <>
-      {levelUp && board.current && <LevelComplete key={`${levelUp.from}-${levelUp.to}`} from={levelUp.from} to={levelUp.to} top={board.current.el.getBoundingClientRect().top} instant={levelUp.instant} onContinue={levelContinue} onClose={levelClosed} />}
+      {levelUp && board.current && <LevelUpPanel key={`${levelUp.from}-${levelUp.to}`} from={levelUp.from} to={levelUp.to} board={board.current.el} instant={levelUp.instant} closing={!!levelUp.closing} onClose={closeLevelUp} onClosed={levelClosed} onOpenPath={openPath} />}
       {boardDone && <BoardComplete key={`${boardDone.from}-${boardDone.to}`} from={boardDone.from} to={boardDone.to} still={boardDone.still} record={live.current.path?.boards?.[levelAt(boardDone.from).board]} onLanded={boardLanded} onDone={boardEnded} />}
       {tierCard !== null && <TierUpCard board={tierCard} onClose={tierContinue} onOpenPath={openPath} />}
     </>
   );
 
-  return { path, award, onBoard, begin, show, reset, tap, active, landed, boardOverlay, panels, openPath, levelUp: !!levelUp };
+  return { path, award, onBoard, begin, show, reset, tap, active, landed, boardOverlay, panels, openPath, closeLevelUp, levelUp: !!levelUp };
 }
