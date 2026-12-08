@@ -115,7 +115,7 @@ export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boo
           <p className="mt-1.5 text-center text-small text-white/85">
             {newStars.some(Boolean) ? (
               <>
-                <b className="text-[#f2b51c]">New:</b> {STAR_NAMES.filter((_, i) => newStars[i]).join(' · ')}
+                <b className="text-[#f2b51c]">New:</b> {STAR_NAMES.filter((_, i) => newStars[i]).join('\u00a0· ')}
               </>
             ) : (
               `${stars.filter(Boolean).length} of 3 stars in the ${tierName(c.tier)}`

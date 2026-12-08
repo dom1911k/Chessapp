@@ -266,3 +266,13 @@ describe('round 11 · 5 Play Coach’s settings in one place', () => {
     });
   });
 });
+
+describe('round 11 · 6 wrapping leftovers', () => {
+  it('a cup’s rating range never breaks at its dash', async () => {
+    const { bandText } = await import('../cups/ui/bits');
+    expect(bandText('bronze')).toMatch(/^\d+–\u2060\d+$/);
+  });
+  it('the cup-won stars line never starts a line with its “·”', () => {
+    expect(readFileSync(join(SRC, 'cups/screens/CupWon.tsx'), 'utf8')).toContain("join('\\u00a0· ')");
+  });
+});

@@ -55,7 +55,8 @@ export function Stars({ have, size = 14, className = '' }: { have: boolean[]; si
 }
 
 export const tierName = (t: CupTier) => tierInfo(t).name;
-export const bandText = (t: CupTier) => tierInfo(t).band.join('–');
+/** "100–300": a word joiner after the dash keeps the range on one line. */
+export const bandText = (t: CupTier) => tierInfo(t).band.join('–\u2060');
 
 const PLACE_RANK = { winner: 4, final: 3, semi: 2, quarter: 1 } as const;
 const PLACE_BEST = { winner: 'won', final: 'final', semi: 'semi-final', quarter: 'quarter-final' } as const;

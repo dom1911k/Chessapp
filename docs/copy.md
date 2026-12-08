@@ -21,6 +21,7 @@ How the app's words should read. Use it for every new string, and for any string
 | `›` | Navigation paths in text. | Settings › Coach feedback | Settings → Coach feedback |
 | `→` | Not in text. Arrows are icons (an `ArrowRight`), or a rating change drawn as one. | | "Import them in More → chess.com import" |
 | ` \| ` | Time controls take thin spaces (U+2009) around the bar, as on chess.com. | 3 \| 2 · 15 \| 10 | 3\|2 |
+| Wrapping | A line that can wrap never starts with “·” or “—”: a no-break space (U+00A0) goes before the mark. A range stays whole: a word joiner (U+2060) goes after its dash. (/ marks the line break.) | Win every game · / Win the final · 100–300 players | Win every game / · Win the final · 100– / 300 players |
 
 Spelling is British: centre, colour, practise (verb), analysed. Names keep their own spelling: opening and trap names stay exactly as chess.com writes them (King's Gambit), because imported games are matched and grouped by them.
 
