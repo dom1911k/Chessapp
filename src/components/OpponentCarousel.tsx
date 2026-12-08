@@ -94,14 +94,13 @@ export function OpponentCarousel({ records, selected, onSelect, allOpen = false 
           <Card key={o.id} o={o} i={i} rec={records[o.id]} open={allOpen || isUnlocked(o.id, records)} active={i === centered && selected !== 'custom'} onTap={() => goTo(i)} />
         ))}
       </div>
-      <div className="flex justify-center gap-1.5">
+      <div className="-my-3 flex justify-center" data-testid="opponent-dots">
         {OPPONENTS.map((o, i) => (
-          <button
-            key={o.id}
-            aria-label={o.name}
-            onClick={() => goTo(i)}
+          <button key={o.id} aria-label={o.name} onClick={() => goTo(i)} className="flex h-11 w-8 items-center justify-center" data-no-press>
+          <span
             className={`h-1.5 rounded-full transition-all ${i === centered ? 'w-5 bg-brand-600' : allOpen || isUnlocked(o.id, records) ? 'w-1.5 bg-stone-300 dark:bg-stone-600' : 'w-1.5 bg-stone-200 dark:bg-stone-800'}`}
           />
+          </button>
         ))}
       </div>
     </div>

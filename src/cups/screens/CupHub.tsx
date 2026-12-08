@@ -81,7 +81,7 @@ function CupHubMain({ c, onBack, notice }: { c: CupState; onBack: () => void; no
         )}
 
         <div className="flex justify-center pt-1 pb-2">
-          <button className="rounded-lg px-3 py-2 text-body font-semibold text-stone-500 active:text-stone-800 dark:active:text-stone-200" onClick={() => setLeaving(true)} data-testid="cup-leave">
+          <button className="hit-y-1 rounded-lg px-3 py-2 text-body font-semibold text-stone-500 active:text-stone-800 dark:active:text-stone-200" onClick={() => setLeaving(true)} data-testid="cup-leave">
             Leave the cup
           </button>
         </div>

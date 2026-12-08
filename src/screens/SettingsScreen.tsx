@@ -70,7 +70,7 @@ export function SettingsScreen() {
                 value={s.soundVolume}
                 onChange={(e) => s.set({ soundVolume: Number(e.target.value) })}
                 onPointerUp={() => playSound('move')}
-                className="flex-1 accent-brand-600"
+                className="h-11 flex-1 accent-brand-600"
               />
             </label>
           )}
@@ -97,7 +97,7 @@ export function SettingsScreen() {
                     <span className="block text-body font-semibold">{pack.label}{s.soundPack === id ? <Check size={14} strokeWidth={3} className="ml-1 inline -translate-y-px text-ok" /> : null}</span>
                     <span className="block text-meta text-stone-500">{pack.description}</span>
                   </button>
-                  <button className="btn-secondary !px-3 !py-1.5" aria-label={`Preview ${pack.label}`} onClick={() => previewPack(id)}><Play size={14} className="fill-current" /></button>
+                  <button className="btn-secondary hit-x-1 !px-3 !py-1.5" aria-label={`Preview ${pack.label}`} onClick={() => previewPack(id)}><Play size={14} className="fill-current" /></button>
                 </div>
               ))}
               </Arrive>

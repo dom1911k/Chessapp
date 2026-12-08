@@ -118,7 +118,7 @@ export function PuzzlesScreen() {
           </div>
           <div className="grid grid-cols-3 gap-2">
             {(['3', '5', 'survival'] as RushMode[]).map((m) => (
-              <button key={m} className="flex flex-col items-center rounded-[10px] bg-stone-100 py-2.5 active:scale-[0.97] dark:bg-stone-800" onClick={() => push({ name: 'rush', mode: m })} data-testid={`rush-${m}`}>
+              <button key={m} className="flex flex-col items-center rounded-[10px] bg-stone-100 py-2.5 dark:bg-stone-800" onClick={() => push({ name: 'rush', mode: m })} data-testid={`rush-${m}`}>
                 {m === 'survival' ? <Shield size={20} className="text-hue-sky-600" /> : <Timer size={20} className="text-hue-amber-600" />}
                 <span className="mt-0.5 text-body font-semibold">{RUSH_LABEL[m]}</span>
                 {/* No run yet: nothing, rather than "Best 0" or an invitation. */}

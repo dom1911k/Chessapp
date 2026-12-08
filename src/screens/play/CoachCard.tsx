@@ -172,7 +172,7 @@ export function CoachCard({ safetyMessages, onHistory }: { safetyMessages: strin
           ) : null}
         </span>
         {earlier > 0 && (
-          <button className="flex items-center gap-1 font-semibold text-stone-500 active:text-stone-800" onClick={onHistory}>
+          <button className="hit-y-3.5 flex items-center gap-1 font-semibold text-stone-500 active:text-stone-800" onClick={onHistory}>
             <MessagesSquare size={14} /> {earlier} earlier
           </button>
         )}
@@ -202,7 +202,7 @@ export function QuizBubble() {
         </p>
       ) : (
         <div className="mt-2 flex justify-end">
-          <button className="rounded-[8px] bg-brand-500/15 px-3 py-1.5 text-small font-bold text-ok press" onClick={skip} data-testid="quiz-skip">Skip</button>
+          <button className="hit-y-2 rounded-[8px] bg-brand-500/15 px-3 py-1.5 text-small font-bold text-ok" onClick={skip} data-testid="quiz-skip">Skip</button>
         </div>
       )}
     </div>

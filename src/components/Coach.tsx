@@ -139,7 +139,7 @@ export function FlagIconButton({ fen, uci, comment }: { fen: string; uci: string
   const [done, setDone] = useState(false);
   return (
     <button
-      className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${done ? 'text-ok' : 'text-stone-400 active:bg-black/5 active:text-stone-600'}`}
+      className={`hit-1.5 flex h-8 w-8 items-center justify-center rounded-md transition-colors ${done ? 'text-ok' : 'text-stone-400 active:bg-black/5 active:text-stone-600'}`}
       aria-label={done ? 'Saved in Settings › Coach feedback' : 'This explanation seems wrong'}
       title={done ? 'Thanks. Saved in Settings › Coach feedback.' : 'This explanation seems wrong'}
       disabled={done}

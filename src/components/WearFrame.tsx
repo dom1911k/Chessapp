@@ -13,7 +13,7 @@ export function WearFrame({ id, onDark = false }: { id: string; onDark?: boolean
     );
   return (
     <button
-      className={`h-10 shrink-0 rounded-[10px] px-3.5 text-body font-bold transition-transform active:scale-[0.97] ${onDark ? 'bg-white/15 text-white ring-1 ring-white/20 active:bg-white/25' : 'btn-secondary !min-h-10 !py-0'}`}
+      className={`h-10 shrink-0 rounded-[10px] px-3.5 text-body font-bold transition-transform ${onDark ? 'bg-white/15 text-white ring-1 ring-white/20 active:bg-white/25' : 'btn-secondary !min-h-10 !py-0'}`}
       onClick={(e) => {
         e.stopPropagation();
         useSettings.getState().set({ avatarFrame: id });

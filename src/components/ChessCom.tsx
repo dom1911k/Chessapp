@@ -115,7 +115,7 @@ export function ChessComCard() {
             <button className="btn-secondary flex-1 !text-bad" onClick={() => void clearImports().then(() => setConfirmClear(false))}>Delete imported games</button>
           </div>
         ) : (
-          <button className="text-meta text-stone-500 underline" onClick={() => setConfirmClear(true)}>Remove imported games from this phone</button>
+          <button className="hit-y-3.5 text-meta text-stone-500 underline" onClick={() => setConfirmClear(true)}>Remove imported games from this phone</button>
         ))}
     </div>
   );

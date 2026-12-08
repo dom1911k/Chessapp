@@ -4,7 +4,9 @@
 //   size      a font size off the type scale (art exempt: svg text, [data-art] subtrees)
 //   weight    a font weight off the scale
 //   contrast  text under 18 px below 4.5:1, or bold text 18 px and over below 3:1
-//   target    a button or link under 40 px in either dimension (a `hit` pad counts)
+//   target    a button or link under 40 px in either dimension (a `hit-*` pad counts)
+//   press     a wide button (a row or a card) without a row or card press state, so it would scale
+//   muted     a working (enabled) button that looks disabled
 // `report` writes .cache/screens/<label>/quality.txt: every finding not on the allow-list, then the
 // allowed ones with their reasons.
 import { writeFileSync } from 'node:fs';
@@ -22,6 +24,9 @@ export const ALLOW = [
   { kind: 'contrast', scene: /(-mid|crossfade|reveal-\d+)$/, why: 'captured mid-transition on purpose: the colours are a passing frame' },
   { kind: 'contrast', where: /^(level-text|moment-layer)$/, why: 'celebration overlays: the text sits on a dark scrim and art the audit cannot composite' },
   { kind: 'contrast', scene: /opponent-picker/, why: 'the neighbouring cards peek in dimmed; the centred card is full strength' },
+  { kind: 'target', where: /^opponent-dots$/, why: 'the carousel’s page dots: 44 px tall and as wide as ten fit in the row; swiping is the main way through' },
+  { kind: 'target', text: /^Cancel promotion$/, why: 'chess.com’s half-square ×; a tap anywhere off the strip also cancels' },
+  { kind: 'target', scene: /analys/, text: /^(\d+(\.|…)\s?)?[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?[+#]?$|^O-O(-O)?[+#]?$/, why: 'analysis notation is running text: each move is a word in a line, as on chess.com; the arrows under the board step through it' },
 ];
 
 /** In the page: the findings for what is on screen now. */
@@ -187,11 +192,22 @@ export function audit(scale) {
     if (el.disabled || el.closest('[data-quality-skip]')) continue;
     if (el.parentElement?.closest('button, a[href], [role="button"]')) continue;
     if (!onScreen(el)) continue;
-    const r = el.getBoundingClientRect();
-    const pad = parseFloat(getComputedStyle(el).getPropertyValue('--hit')) || 0;
-    const w = r.width + 2 * pad;
-    const h = r.height + 2 * pad;
+    // A switch inside its <label> takes taps anywhere on the label's row.
+    const r = (el.closest('label') ?? el).getBoundingClientRect();
+    // A `hit-*` pad (index.css) counts: --hit-x / --hit-y are registered lengths, so they read in px.
+    const cs = getComputedStyle(el);
+    const padded = /\bhit-/.test(el.getAttribute('class') ?? '');
+    const w = r.width + (padded ? 2 * (parseFloat(cs.getPropertyValue('--hit-x')) || 0) : 0);
+    const h = r.height + (padded ? 2 * (parseFloat(cs.getPropertyValue('--hit-y')) || 0) : 0);
     if (w < 40 || h < 40) out.push({ kind: 'target', text: txt(el) || el.getAttribute('aria-label') || el.tagName.toLowerCase(), value: `${Math.round(w)}x${Math.round(h)}`, where: where(el) });
+    // Press (round 11, 4.2): buttons scale 0.97 and darken; a row or a card tints (`press` / `tile`)
+    // and never scales. A wide control with none of these would scale like a button.
+    const own = el.getBoundingClientRect();
+    if (el.matches('button, [role="button"]') && own.width >= 240 && own.height >= 44 && !el.matches('.press, .tile, .btn, .btn-primary, .btn-secondary, .btn-ghost, [data-no-press], [data-lip], [role="switch"]') && !el.closest('[data-segmented]'))
+      out.push({ kind: 'press', text: txt(el) || el.getAttribute('aria-label') || 'button', value: `${Math.round(own.width)}x${Math.round(own.height)}`, where: where(el) });
+    // Disabled versus muted (4.3): a working button never looks disabled (40% is for disabled ones).
+    if (!animating(el) && Number(getComputedStyle(el).opacity) < 0.75)
+      out.push({ kind: 'muted', text: txt(el) || el.getAttribute('aria-label') || 'button', value: `opacity ${getComputedStyle(el).opacity}`, where: where(el) });
   }
   return out;
 }

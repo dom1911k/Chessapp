@@ -288,7 +288,7 @@ export function TierUpCard({ board, onClose, onOpenPath }: { board: number; onCl
         <button className="btn-primary w-full !py-3 text-cta" onClick={onClose} data-testid="tierup-keep">
           Keep climbing
         </button>
-        <button className="text-body font-bold text-white underline" onClick={onOpenPath ?? onClose}>
+        <button className="hit-y-3 text-body font-bold text-white underline" onClick={onOpenPath ?? onClose}>
           See your new board
         </button>
       </div>

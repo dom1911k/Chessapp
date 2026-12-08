@@ -134,12 +134,12 @@ function TierRow({ t, rating }: { t: CupTier; rating: number }) {
         <Stars have={meta.stars[t] ?? [false, false, false]} size={12} className="mt-1" />
       </span>
       {open && busy?.tier !== t && (
-        <button className="btn-primary !min-h-9 shrink-0 !px-4 !py-1.5 text-body" disabled={!!busy} onClick={() => void cups.enter(t)} data-testid={`enter-${t}`}>
+        <button className="btn-primary hit-y-1 !min-h-9 shrink-0 !px-4 !py-1.5 text-body" disabled={!!busy} onClick={() => void cups.enter(t)} data-testid={`enter-${t}`}>
           Enter
         </button>
       )}
       {busy?.tier === t && (
-        <button className="btn-secondary !min-h-9 shrink-0 !px-3 !py-1.5 text-body" onClick={() => cups.setView('hub')}>
+        <button className="btn-secondary hit-y-1 !min-h-9 shrink-0 !px-3 !py-1.5 text-body" onClick={() => cups.setView('hub')}>
           Open
         </button>
       )}

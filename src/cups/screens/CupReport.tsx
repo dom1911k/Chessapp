@@ -62,7 +62,7 @@ export function CupReport({ c }: { c: CupState }) {
           <section data-testid="report-turn">
             <h2 className="section-title">Where it turned</h2>
             <div className="card flex gap-3 !p-3">
-              <div className="w-[118px] shrink-0">
+              <div className="w-[118px] shrink-0" data-quality-skip>
                 <Board fen={turn.fenBefore} orientation={lost.color === 'w' ? 'white' : 'black'} movable={null} arrows={[{ from: turn.uci.slice(0, 2), to: turn.uci.slice(2, 4), tone: 'bad' }]} showCoordinates={false} quiet />
               </div>
               <div className="min-w-0 flex-1">
@@ -72,7 +72,7 @@ export function CupReport({ c }: { c: CupState }) {
                 {turn.text && <p className="mt-0.5 line-clamp-3 text-small text-stone-600 dark:text-stone-300">{turn.text}</p>}
                 {turn.reviewAdded && <p className="mt-1 text-meta font-semibold text-brand-700 dark:text-brand-500">Added to your reviews.</p>}
                 {lost.gameId !== undefined && (
-                  <button className="btn-secondary mt-2 !min-h-9 !px-3 !py-1.5 text-body" onClick={() => push({ name: 'review', gameId: lost.gameId!, ply: turn.ply })} data-testid="report-see-game">
+                  <button className="btn-secondary hit-y-1 mt-2 !min-h-9 !px-3 !py-1.5 text-body" onClick={() => push({ name: 'review', gameId: lost.gameId!, ply: turn.ply })} data-testid="report-see-game">
                     See the game
                   </button>
                 )}
@@ -91,7 +91,7 @@ export function CupReport({ c }: { c: CupState }) {
           <SectionHead
             title="The story"
             right={
-              <button className="flex shrink-0 items-center gap-1 text-small font-bold text-brand-700 dark:text-brand-500" onClick={() => void shareChronicle(chronicle(c, myName), c.tier)} data-testid="report-share">
+              <button className="hit-y-3.5 flex shrink-0 items-center gap-1 text-small font-bold text-brand-700 dark:text-brand-500" onClick={() => void shareChronicle(chronicle(c, myName), c.tier)} data-testid="report-share">
                 <Share2 size={14} /> Share as image
               </button>
             }

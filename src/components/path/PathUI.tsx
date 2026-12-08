@@ -137,7 +137,7 @@ export function LiveCrest({ size = 32, onClick }: { size?: number; onClick?: () 
   const behind = usePathUi((s) => s.behind);
   const pos = levelAt(points);
   return (
-    <button ref={reg('crest')} className="relative block [perspective:400px]" onClick={onClick} aria-label="Puzzle path" data-testid="path-crest">
+    <button ref={reg('crest')} className="hit-1.5 relative block [perspective:400px]" onClick={onClick} aria-label="Puzzle path" data-testid="path-crest">
       <PathBadge tier={pos.tier} level={pos.level} size={size} />
       {behind && <GreenDot className="-top-0.5 -right-1" />}
     </button>

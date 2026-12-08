@@ -226,7 +226,7 @@ function RunStrip({ run, tappable = false }: { run: { spec: PuzzleSpec; ok: bool
     push({ name: 'explore', fen, orientation: fen.split(' ')[1] === 'w' ? 'white' : 'black', title: 'Puzzle analysis', line: spec.solution });
   };
   return (
-    <div ref={row} className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 pt-2 pb-1" data-testid={tappable ? 'rush-end-strip' : 'rush-strip'}>
+    <div ref={row} className="no-scrollbar flex gap-0.5 overflow-x-auto px-3 pt-2 pb-1" data-testid={tappable ? 'rush-end-strip' : 'rush-strip'}>
       <div className="ml-auto" />
       {run.map((r, i) => {
         const cell = (
@@ -236,11 +236,11 @@ function RunStrip({ run, tappable = false }: { run: { spec: PuzzleSpec; ok: bool
           </>
         );
         return tappable ? (
-          <button key={i} className="press flex shrink-0 flex-col items-center gap-1" onClick={() => open(r.spec)} aria-label={`${r.ok ? 'Solved' : 'Missed'} puzzle ${r.spec.rating ?? ''}: see the solution`} data-run={r.ok ? 'ok' : 'miss'}>
+          <button key={i} className="press flex shrink-0 flex-col items-center gap-1 rounded-[8px] px-[5px]" onClick={() => open(r.spec)} aria-label={`${r.ok ? 'Solved' : 'Missed'} puzzle ${r.spec.rating ?? ''}: see the solution`} data-run={r.ok ? 'ok' : 'miss'}>
             {cell}
           </button>
         ) : (
-          <span key={i} className="flex shrink-0 flex-col items-center gap-1" data-run={r.ok ? 'ok' : 'miss'}>
+          <span key={i} className="flex shrink-0 flex-col items-center gap-1 px-[5px]" data-run={r.ok ? 'ok' : 'miss'}>
             {cell}
           </span>
         );

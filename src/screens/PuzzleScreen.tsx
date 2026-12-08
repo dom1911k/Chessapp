@@ -203,7 +203,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
             >
               Play a game
             </button>
-            <button className="mt-3 text-body font-semibold text-stone-500 active:text-stone-800" onClick={pop}>
+            <button className="hit-y-3 mt-3 text-body font-semibold text-stone-500 active:text-stone-800" onClick={pop}>
               Back to puzzles
             </button>
           </div>

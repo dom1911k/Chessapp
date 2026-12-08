@@ -30,7 +30,7 @@ export function Header({ title, back = false, right, subtitle, leading, onBack }
     <header className="safe-top sticky top-0 z-20 bg-stone-100 dark:bg-stone-950">
       <div className="flex min-h-14 items-center gap-1 px-2">
         {back && (
-          <button className="flex h-10 w-10 items-center justify-center rounded-full text-stone-700 active:bg-stone-200 dark:text-stone-200 dark:active:bg-stone-800" onClick={onBack ?? pop} aria-label="Back">
+          <button className="hit-0.5 flex h-10 w-10 items-center justify-center rounded-full text-stone-700 active:bg-stone-200 dark:text-stone-200 dark:active:bg-stone-800" onClick={onBack ?? pop} aria-label="Back">
             <ChevronLeft size={24} strokeWidth={2.2} />
           </button>
         )}
@@ -93,7 +93,7 @@ function FitTitle({ title }: { title: string }) {
 
 export function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button aria-label={label} onClick={onClick} className="flex h-10 w-10 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-stone-800">
+    <button aria-label={label} onClick={onClick} className="hit-0.5 flex h-10 w-10 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-stone-800">
       {children}
     </button>
   );
@@ -201,7 +201,7 @@ export function Segmented<T extends string>({ value, options, onChange, dense = 
           onClick={() => onChange(o.value)}
           data-value={o.value}
           aria-pressed={value === o.value}
-          className={`relative flex min-w-0 flex-1 items-center justify-center rounded-[6px] py-2 font-bold whitespace-nowrap transition-colors duration-200 ${dense ? 'gap-1 px-1 text-body' : 'gap-1.5 px-3 text-item'} ${value === o.value ? 'text-stone-900 dark:text-white' : 'text-stone-600 active:text-stone-800 dark:text-stone-400'}`}
+          className={`hit-y-1 relative flex min-w-0 flex-1 items-center justify-center rounded-[6px] py-2 font-bold whitespace-nowrap transition-colors duration-200 ${dense ? 'gap-1 px-1 text-body' : 'gap-1.5 px-3 text-item'} ${value === o.value ? 'text-stone-900 dark:text-white' : 'text-stone-600 active:text-stone-800 dark:text-stone-400'}`}
         >
           {o.label}
         </button>

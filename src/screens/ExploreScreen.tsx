@@ -101,15 +101,15 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
           <span className="flex items-center gap-1">
             <button
               aria-label={engineOn ? 'Turn the engine off' : 'Turn the engine on'}
-              className={`flex h-9 items-center gap-1 rounded-full px-2.5 text-meta font-bold transition-colors ${engineOn ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100' : 'bg-stone-200/70 text-stone-500 dark:bg-white/[0.06]'}`}
+              className={`hit-y-1 flex h-9 items-center gap-1 rounded-full px-2.5 text-meta font-bold transition-colors ${engineOn ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100' : 'bg-stone-200/70 text-stone-500 dark:bg-white/[0.06]'}`}
               onClick={() => setEngineOn(!engineOn)}
             >
               <Cpu size={15} /> {engineOn ? 'On' : 'Off'}
             </button>
-            <button aria-label="Flip board" className="flex h-9 w-9 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-white/10" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>
+            <button aria-label="Flip board" className="hit-1 flex h-9 w-9 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-white/10" onClick={() => setOrientation(orientation === 'white' ? 'black' : 'white')}>
               <FlipVertical2 size={19} />
             </button>
-            <button aria-label="More" className="flex h-9 w-9 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-white/10" onClick={() => setMenu(true)}>
+            <button aria-label="More" className="hit-1 flex h-9 w-9 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-white/10" onClick={() => setMenu(true)}>
               <EllipsisVertical size={19} />
             </button>
           </span>
@@ -246,7 +246,7 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
 
 function Nav({ children, onClick, disabled, label, primary }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; label: string; primary?: boolean }) {
   return (
-    <button aria-label={label} disabled={disabled} onClick={onClick} className={`flex h-12 items-center justify-center rounded-xl transition active:scale-95 disabled:opacity-30 ${primary ? 'bg-brand-700 text-white' : 'bg-white ring-1 ring-stone-200 dark:bg-white/[0.04] dark:ring-white/10'}`}>
+    <button aria-label={label} disabled={disabled} onClick={onClick} className={`flex h-12 items-center justify-center rounded-xl transition disabled:opacity-40 ${primary ? 'bg-brand-700 text-white' : 'bg-white ring-1 ring-stone-200 dark:bg-white/[0.04] dark:ring-white/10'}`}>
       {children}
     </button>
   );

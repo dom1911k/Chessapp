@@ -488,7 +488,7 @@ function WhyLine({ text, open, onToggle, lines = 2 }: { text: string; open: bool
     </p>
   );
   return cut || open ? (
-    <button className="block w-full text-left" onClick={onToggle} aria-expanded={open} data-testid="why-toggle">
+    <button className="hit-y-3 block w-full text-left" onClick={onToggle} aria-expanded={open} data-testid="why-toggle">
       {body}
     </button>
   ) : (

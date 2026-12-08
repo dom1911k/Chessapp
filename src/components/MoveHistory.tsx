@@ -57,7 +57,7 @@ export function MoveHistory({ plies, startFen, view, onView, arrows = true }: { 
         data-active={shown === i}
         aria-label={figurine(plies[i].san)}
         onClick={() => go(i)}
-        className={`rounded-lg px-2 py-1 text-left font-semibold tabular-nums transition ${
+        className={`hit-y-0.5 min-h-10 rounded-lg px-2 py-1 text-left font-semibold tabular-nums transition ${
           shown === i ? 'bg-brand-700 text-white shadow-sm' : 'text-stone-700 active:bg-stone-100 dark:text-stone-200 dark:active:bg-stone-800'
         }`}
       >
@@ -76,7 +76,7 @@ export function MoveHistory({ plies, startFen, view, onView, arrows = true }: { 
             { icon: <ChevronRight size={20} />, label: 'Next move', to: shown + 1, off: shown >= last },
             { icon: <ChevronLast size={20} />, label: 'Latest move', to: last, off: shown >= last },
           ].map((b) => (
-            <button key={b.label} aria-label={b.label} disabled={b.off} onClick={() => go(b.to)} className="rounded-lg p-1.5 text-stone-600 active:bg-stone-100 disabled:opacity-25 dark:text-stone-300 dark:active:bg-stone-800">
+            <button key={b.label} aria-label={b.label} disabled={b.off} onClick={() => go(b.to)} className="hit-y-1.5 flex h-8 w-10 items-center justify-center rounded-lg text-stone-600 active:bg-stone-100 disabled:opacity-40 dark:text-stone-300 dark:active:bg-stone-800">
               {b.icon}
             </button>
           ))}

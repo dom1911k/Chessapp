@@ -189,6 +189,51 @@ body {
   :is(.font-extrabold, .font-display, .pp-mom) :is(b, strong) { font-weight: 800; }
 }
 
+/* Tap targets (round 11): an invisible pad around a control whose visual must stay small, so the
+   finger gets at least 44 px. hit-N pads every side, hit-x-N / hit-y-N one axis and combine (N on
+   the spacing scale: hit-y-1 = 4 px). Keep a pad within the gap to the next control, so it never
+   reaches into a neighbour. The pad is the control's ::after; the harness reads --hit-x / --hit-y. */
+@property --hit-x { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --hit-y { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@utility hit-* {
+  --hit-x: calc(var(--spacing) * --value(number));
+  --hit-y: calc(var(--spacing) * --value(number));
+  &:not(.absolute, .fixed, .sticky) { position: relative; }
+  &::after { content: ''; position: absolute; inset: calc(-1 * var(--hit-y)) calc(-1 * var(--hit-x)); }
+}
+@utility hit-x-* {
+  --hit-x: calc(var(--spacing) * --value(number));
+  &:not(.absolute, .fixed, .sticky) { position: relative; }
+  &::after { content: ''; position: absolute; inset: calc(-1 * var(--hit-y)) calc(-1 * var(--hit-x)); }
+}
+@utility hit-y-* {
+  --hit-y: calc(var(--spacing) * --value(number));
+  &:not(.absolute, .fixed, .sticky) { position: relative; }
+  &::after { content: ''; position: absolute; inset: calc(-1 * var(--hit-y)) calc(-1 * var(--hit-x)); }
+}
+
+/* Press and disabled (round 11). Every button scales to 0.97 and darkens while pressed (data-down
+   holds it 80 ms after a quick tap, see lib/press.ts); a list row (`press`) or a card (`tile`)
+   tints instead, and never scales. Reduced motion keeps the darken and drops the scale. Disabled is
+   40% everywhere. In the base layer, so a control's own utilities still win. */
+@layer base {
+  :where(button, [role='button']) {
+    transition-property: scale, filter, background-color, color, box-shadow, translate, opacity;
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
+  }
+  :where(button, [role='button']):where(:not(:disabled, [aria-disabled='true'], .press, .tile, [data-no-press])):is(:active, [data-down]) {
+    scale: 0.97;
+    filter: brightness(0.9);
+  }
+  :where(button, [role='button']):where(:disabled, [aria-disabled='true']) {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(button, [role='button']):is(:active, [data-down]) { scale: none !important; }
+}
+
 /* Keyboard focus: a clear brand ring, never on touch. */
 :where(button, a, input, select, [role='switch']):focus-visible {
   outline: 2px solid var(--color-brand-500);

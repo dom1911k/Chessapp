@@ -81,7 +81,7 @@ export function RepertoireScreen() {
                 {SYSTEMS.filter((s) => s.slot === slot.id).map((s) => {
                   const on = chosen?.id === s.id;
                   return (
-                    <button key={s.id} aria-pressed={on} className={`chip !px-3.5 !py-2 !text-body transition active:scale-95 ${on ? 'bg-brand-700 text-white shadow' : 'bg-white ring-1 ring-stone-200 dark:bg-white/5 dark:ring-white/10'}`} onClick={() => pick(slot.id, s.id)}>
+                    <button key={s.id} aria-pressed={on} className={`chip !px-3.5 !py-2 !text-body transition ${on ? 'bg-brand-700 text-white shadow' : 'bg-white ring-1 ring-stone-200 dark:bg-white/5 dark:ring-white/10'}`} onClick={() => pick(slot.id, s.id)}>
                       {on && <Check size={14} strokeWidth={3} />} {s.name}
                     </button>
                   );

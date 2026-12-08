@@ -17,7 +17,7 @@ export function DockButton({ label, icon, onClick, disabled, primary, ariaLabel 
       disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`flex min-w-[58px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-semibold transition-colors active:bg-black/5 disabled:opacity-30 dark:active:bg-white/5 ${
+      className={`flex min-w-[58px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-caption font-semibold transition-colors active:bg-black/5 disabled:opacity-40 dark:active:bg-white/5 ${
         primary ? 'text-[#946a00] dark:text-[#f7c045]' : 'text-stone-900 dark:text-stone-100'
       }`}
     >
@@ -35,7 +35,7 @@ export function DockMain({ children, onClick, disabled, quiet, chess, ariaLabel 
       onClick={onClick}
       aria-label={ariaLabel}
       data-lip
-      className={`flex flex-[2.2] items-center justify-center gap-1.5 rounded-[10px] px-4 text-cta font-bold transition duration-[60ms] disabled:opacity-35 ${
+      className={`flex flex-[2.2] items-center justify-center gap-1.5 rounded-[10px] px-4 text-cta font-bold transition duration-[60ms] disabled:opacity-40 ${
         quiet
           ? 'bg-stone-100 text-stone-800 active:bg-stone-200 data-[down]:bg-stone-200 dark:bg-stone-800 dark:text-stone-100 dark:data-[down]:bg-stone-700'
           : chess

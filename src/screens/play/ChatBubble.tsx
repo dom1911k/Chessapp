@@ -21,7 +21,7 @@ export function ChatBubble() {
   return (
     <button
       key={key}
-      className="animate-chat absolute top-1 left-[50px] z-30 max-w-[70%] text-left"
+      className="hit-y-2.5 animate-chat absolute top-1 left-[50px] z-30 max-w-[70%] text-left"
       onClick={() => (usedChat.add(key), bump((n) => n + 1))}
       aria-label="Dismiss"
       data-testid="chat-bubble"

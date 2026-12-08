@@ -134,7 +134,7 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
           <div className="truncate text-h2 font-bold">{p.san} <span className={`text-body font-semibold ${ink.className}`} style={ink.style}>· {RC[cls].label}</span></div>
           <div className="text-meta text-stone-500">{isUser ? 'Your move' : 'Their move'} explained</div>
         </div>
-        <button aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full text-stone-500 active:bg-stone-200 dark:active:bg-stone-800" onClick={onClose}>
+        <button aria-label="Close" className="hit-1 flex h-9 w-9 items-center justify-center rounded-full text-stone-500 active:bg-stone-200 dark:active:bg-stone-800" onClick={onClose}>
           <X size={22} />
         </button>
       </header>
@@ -196,7 +196,7 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                   <button
                     aria-label={playing ? 'Pause' : 'Play the line'}
                     onClick={() => (k >= n ? (setK(0), setPlaying(true)) : setPlaying(!playing))}
-                    className="flex h-10 flex-[1.6] items-center justify-center gap-1.5 rounded-xl bg-brand-700 text-body font-semibold text-white shadow-[0_6px_14px_-8px_rgba(27,90,60,0.8)] active:scale-[0.98]"
+                    className="flex h-10 flex-[1.6] items-center justify-center gap-1.5 rounded-xl bg-brand-700 text-body font-semibold text-white shadow-[0_6px_14px_-8px_rgba(27,90,60,0.8)]"
                   >
                     {playing ? <><Pause size={17} /> Pause</> : <><Play size={17} /> {k >= n ? 'Replay' : 'Play line'}</>}
                   </button>
@@ -388,7 +388,7 @@ function Swing({ wpBefore, wpAfter, before, after, you }: { wpBefore: number; wp
 
 function StepBtn({ children, onClick, disabled, label, primary }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; label: string; primary?: boolean }) {
   return (
-    <button aria-label={label} disabled={disabled} onClick={onClick} className={`flex h-10 flex-1 items-center justify-center rounded-xl transition active:scale-95 disabled:opacity-30 ${primary ? 'bg-brand-700 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 dark:bg-white/[0.04] dark:text-stone-200 dark:ring-white/10'}`}>
+    <button aria-label={label} disabled={disabled} onClick={onClick} className={`flex h-10 flex-1 items-center justify-center rounded-xl transition disabled:opacity-40 ${primary ? 'bg-brand-700 text-white' : 'bg-white text-stone-700 ring-1 ring-stone-200 dark:bg-white/[0.04] dark:text-stone-200 dark:ring-white/10'}`}>
       {children}
     </button>
   );

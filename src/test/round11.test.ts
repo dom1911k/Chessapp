@@ -182,3 +182,38 @@ describe('no shares from one game', () => {
     expect(three).toContain('bg-danger-500');
   });
 });
+
+describe('round 11 · 4 touch and feedback', async () => {
+  const css = readFileSync(join(SRC, 'index.css'), 'utf8');
+  const { PRESS_SEL } = await import('../lib/press');
+  it('every button holds its press for a quick tap, rows and cards too', () => {
+    for (const sel of ['button', '[role="button"]', '.press', '.tile']) expect(PRESS_SEL.split(',').map((x) => x.trim())).toContain(sel);
+  });
+  it('buttons scale to 0.97 and darken; rows and cards tint instead; reduced motion keeps only the darken', () => {
+    const rule = css.match(/:where\(:not\(:disabled, \[aria-disabled='true'\], \.press, \.tile, \[data-no-press\]\)\):is\(:active, \[data-down\]\) \{([^}]*)\}/);
+    expect(rule?.[1]).toMatch(/scale: 0\.97/);
+    expect(rule?.[1]).toMatch(/filter: brightness\(0\.9\)/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*:where\(button, \[role='button'\]\):is\(:active, \[data-down\]\) \{ scale: none !important; \}/);
+  });
+  it('no control brings its own press scale', () => {
+    expect(SOURCES.filter(({ s }) => /active:scale-/.test(s)).map(({ f }) => f)).toEqual([]);
+  });
+  it('disabled is 40% everywhere', () => {
+    expect(css).toMatch(/:where\(:disabled, \[aria-disabled='true'\]\) \{\s*opacity: 0\.4;/);
+    const off = SOURCES.flatMap(({ f, s }) => [...s.matchAll(/disabled:opacity-(\d+)/g)].filter((m) => m[1] !== '40').map(() => f));
+    expect(off).toEqual([]);
+  });
+  it('tap pads: hit-N, hit-x-N and hit-y-N are registered lengths the harness can read', () => {
+    expect(css).toMatch(/@property --hit-x \{ syntax: '<length>'/);
+    expect(css).toMatch(/@property --hit-y \{ syntax: '<length>'/);
+    for (const u of ['hit-*', 'hit-x-*', 'hit-y-*']) expect(css).toContain(`@utility ${u} {`);
+  });
+  it('the brief’s small controls have their pads: header back and gear, Options, the ⋮, sheet ×, review move chips', () => {
+    const ui = readFileSync(join(SRC, 'components/ui.tsx'), 'utf8');
+    expect(ui).toMatch(/hit-0\.5 flex h-10 w-10[^"]*" onClick=\{onBack \?\? pop\} aria-label="Back"/);
+    expect(ui).toMatch(/aria-label=\{label\} onClick=\{onClick\} className="hit-0\.5 flex h-10 w-10/); // IconButton: gear, ⋮
+    expect(readFileSync(join(SRC, 'screens/play/SetupView.tsx'), 'utf8')).toMatch(/hit-y-3 [^"]*" onClick=\{onOptions\}>Options/);
+    expect(readFileSync(join(SRC, 'components/RewardsOverlay.tsx'), 'utf8')).toMatch(/hit-2 absolute top-1\.5 right-1\.5.*aria-label="Close"/);
+    expect(readFileSync(join(SRC, 'screens/review/StepView.tsx'), 'utf8')).toMatch(/hit-y-2 flex min-w-11 shrink-0/);
+  });
+});

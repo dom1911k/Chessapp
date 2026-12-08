@@ -46,7 +46,7 @@ export function BadgeLine({ opponentId, rec }: { opponentId: string; rec?: Oppon
   return (
     <>
       <button
-        className="press flex w-full min-w-0 items-center gap-2 rounded-[8px] bg-stone-100 px-2.5 py-2 text-left text-meta dark:bg-white/[0.05]"
+        className="press hit-y-1.5 flex w-full min-w-0 items-center gap-2 rounded-[8px] bg-stone-100 px-2.5 py-2 text-left text-meta dark:bg-white/[0.05]"
         onClick={() => setOpen(true)}
         data-testid="badge-line"
         data-held={n}
@@ -83,7 +83,7 @@ export function BadgeSheet({ open, onClose, opponentId, rec }: { open: boolean; 
               {n} of 8{next ? ` · Next: ${next.label}` : ' · all eight'}
             </p>
           </div>
-          <button className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 dark:bg-white/[0.08] dark:text-stone-300" onClick={onClose} aria-label="Close">
+          <button className="hit-1 -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 dark:bg-white/[0.08] dark:text-stone-300" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>

@@ -55,7 +55,7 @@ export function AvatarPicker({ onClose }: { onClose: () => void }) {
       <div className="min-h-0 overflow-y-auto px-5 pb-5">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-h2 font-semibold">Your look</h2>
-          <button className="rounded-full p-1.5 text-stone-400" onClick={close} aria-label="Close">
+          <button className="hit-2 rounded-full p-1.5 text-stone-400" onClick={close} aria-label="Close">
             <X size={20} />
           </button>
         </div>
@@ -65,7 +65,7 @@ export function AvatarPicker({ onClose }: { onClose: () => void }) {
         <h3 className="section-title mt-4">Avatar</h3>
         <div className="mt-2 grid grid-cols-4 gap-3">
           {AVATARS.map((a) => (
-            <button key={a.id} aria-label={`Avatar ${a.id}`} aria-pressed={avatarId(s.avatar) === a.id} className={`relative justify-self-center rounded-md transition-transform active:scale-95 ${avatarId(s.avatar) === a.id ? 'ring-[3px] ring-brand-600 ring-offset-2 ring-offset-white dark:ring-offset-stone-900' : ''}`} onClick={() => s.set({ avatar: a.id })}>
+            <button key={a.id} aria-label={`Avatar ${a.id}`} aria-pressed={avatarId(s.avatar) === a.id} className={`relative justify-self-center rounded-md transition-transform ${avatarId(s.avatar) === a.id ? 'ring-[3px] ring-brand-600 ring-offset-2 ring-offset-white dark:ring-offset-stone-900' : ''}`} onClick={() => s.set({ avatar: a.id })}>
               <AvatarImg id={a.id} size={68} />
             </button>
           ))}
@@ -75,7 +75,7 @@ export function AvatarPicker({ onClose }: { onClose: () => void }) {
           {FRAMES.map((f) => {
             const ok = open(f.unlock);
             return (
-              <button key={f.id} disabled={!ok} aria-pressed={s.avatarFrame === f.id} className="flex flex-col items-center gap-1 text-center active:scale-95 disabled:active:scale-100" onClick={() => s.set({ avatarFrame: f.id })}>
+              <button key={f.id} disabled={!ok} aria-pressed={s.avatarFrame === f.id} className="flex flex-col items-center gap-1 text-center" onClick={() => s.set({ avatarFrame: f.id })}>
                 <span className={`relative rounded-md ${s.avatarFrame === f.id ? 'ring-[3px] ring-brand-600 ring-offset-2 ring-offset-white dark:ring-offset-stone-900' : ''} ${ok ? '' : 'opacity-60'}`}>
                   <AvatarImg id={s.avatar} frame={f} size={56} />
                   {!ok && <Lock size={16} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white drop-shadow" />}

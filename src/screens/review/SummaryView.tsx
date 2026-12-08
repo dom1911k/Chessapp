@@ -261,7 +261,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                   </p>
                   {samOpen ? r.summary.map((t, i) => <p key={i} className="mt-1.5 text-stone-600 dark:text-stone-300">{t}</p>) : null}
                   {r.summary.length > 0 && (
-                    <button className="mt-1.5 text-small font-bold text-brand-700 dark:text-brand-500" onClick={() => setSamOpen(!samOpen)}>{samOpen ? 'Less' : 'More from Sam'}</button>
+                    <button className="hit-y-3.5 mt-1.5 text-small font-bold text-brand-700 dark:text-brand-500" onClick={() => setSamOpen(!samOpen)}>{samOpen ? 'Less' : 'More from Sam'}</button>
                   )}
                 </>
               )}
@@ -378,7 +378,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                 <CauseBreakdown bare r={{ mistakes: causes.length, totals, top: topCause ? { cause: topCause as MistakeCause['cause'], share: totals[topCause] / causes.length } : null }} />
               </div>
               {topCause && lessonById(CAUSE_LESSON[topCause]) && (
-                <button className="mx-3.5 mb-3 flex w-[calc(100%-1.75rem)] items-center gap-3 rounded-[10px] bg-brand-50 px-3 py-2.5 text-left ring-1 ring-brand-100 transition active:scale-[0.98] dark:bg-brand-700/15 dark:ring-brand-700/30" onClick={() => push({ name: 'lesson', lessonId: CAUSE_LESSON[topCause] })}>
+                <button className="tile mx-3.5 mb-3 flex w-[calc(100%-1.75rem)] items-center gap-3 rounded-[10px] bg-brand-50 px-3 py-2.5 text-left ring-1 ring-brand-100 transition dark:bg-brand-700/15 dark:ring-brand-700/30" onClick={() => push({ name: 'lesson', lessonId: CAUSE_LESSON[topCause] })}>
                   <GraduationCap size={20} className="shrink-0 text-brand-700 dark:text-brand-500" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-label font-bold text-brand-700 uppercase dark:text-brand-500">Lesson for this</span>
@@ -484,7 +484,7 @@ function Sec({ title, children, fold, preview, startOpen = false, remember }: { 
   );
   return (
     <section>
-      <button className="flex w-full items-center gap-2 rounded-xl py-1 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button className="hit-y-2.5 flex w-full items-center gap-2 rounded-xl py-1 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="section-title !mb-0">{title}</span>
         {!open && preview && <span className="min-w-0 flex-1 truncate text-meta text-stone-500">{preview}</span>}
         <ChevronRight size={16} className={`ml-auto shrink-0 text-stone-400 transition-transform ${open ? 'rotate-90' : ''}`} />

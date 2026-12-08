@@ -88,7 +88,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             <p className="mt-1 text-stone-600 dark:text-stone-300">This is you in games and on your profile. You can change it any time.</p>
             <div className="mt-5 grid grid-cols-4 gap-3">
               {AVATARS.map((a) => (
-                <button key={a.id} aria-label={`Avatar ${a.id}`} aria-pressed={settings.avatar === a.id} className={`justify-self-center rounded-md transition-transform active:scale-95 ${settings.avatar === a.id ? 'ring-[3px] ring-brand-600 ring-offset-2 ring-offset-stone-100 dark:ring-offset-stone-950' : ''}`} onClick={() => settings.set({ avatar: a.id })}>
+                <button key={a.id} aria-label={`Avatar ${a.id}`} aria-pressed={settings.avatar === a.id} className={`justify-self-center rounded-md transition-transform ${settings.avatar === a.id ? 'ring-[3px] ring-brand-600 ring-offset-2 ring-offset-stone-100 dark:ring-offset-stone-950' : ''}`} onClick={() => settings.set({ avatar: a.id })}>
                   <AvatarImg id={a.id} size={70} />
                 </button>
               ))}
@@ -121,7 +121,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             <p className="mt-1 text-stone-600 dark:text-stone-300">A day counts when you play a game, solve a puzzle or finish a lesson. Rest days never reset anything.</p>
             <div className="mt-6 flex justify-between gap-2">
               {GOAL_CHOICES.map((n) => (
-                <button key={n} aria-pressed={goal === n} className={`flex h-16 flex-1 flex-col items-center justify-center rounded-[10px] transition active:scale-95 ${goal === n ? 'bg-brand-700 text-white shadow-[0_8px_18px_-8px_rgba(27,90,60,0.8)]' : 'bg-white ring-1 ring-stone-200 dark:bg-white/5 dark:ring-white/10'}`} onClick={() => setGoal(n)}>
+                <button key={n} aria-pressed={goal === n} className={`flex h-16 flex-1 flex-col items-center justify-center rounded-[10px] transition ${goal === n ? 'bg-brand-700 text-white shadow-[0_8px_18px_-8px_rgba(27,90,60,0.8)]' : 'bg-white ring-1 ring-stone-200 dark:bg-white/5 dark:ring-white/10'}`} onClick={() => setGoal(n)}>
                   <span className="font-display text-h1 leading-none font-semibold">{n}</span>
                   <span className={`mt-1 text-meta font-semibold ${goal === n ? 'text-white/80' : 'text-stone-500'}`}>{n === 7 ? 'every day' : 'days'}</span>
                 </button>

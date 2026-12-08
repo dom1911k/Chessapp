@@ -205,7 +205,7 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
                         key={k}
                         disabled={state !== 'todo'}
                         onClick={() => pick(k)}
-                        className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-body ring-1 transition active:scale-[0.98] ${
+                        className={`tile flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-body ring-1 transition ${
                           right
                             ? 'bg-brand-50 font-semibold text-brand-800 ring-brand-500 dark:bg-brand-500/15 dark:text-brand-100'
                             : wrong

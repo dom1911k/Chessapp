@@ -357,7 +357,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
         <div data-sheet-handle className="absolute inset-x-12 top-0 z-10 flex h-5 cursor-grab touch-none justify-center pt-1.5" aria-hidden>
           <span className="h-1 w-10 rounded-full bg-stone-300 dark:bg-stone-600" />
         </div>
-        <button className="absolute top-1.5 right-1.5 z-20 rounded-full p-1.5 text-stone-500 active:bg-stone-100 dark:active:bg-stone-800" onClick={(e) => (e.stopPropagation(), close())} aria-label="Close">
+        <button className="hit-2 absolute top-1.5 right-1.5 z-20 rounded-full p-1.5 text-stone-500 active:bg-stone-100 dark:active:bg-stone-800" onClick={(e) => (e.stopPropagation(), close())} aria-label="Close">
           <X size={18} />
         </button>
         {/* The header and the stats stay put; only the rows below them scroll. */}

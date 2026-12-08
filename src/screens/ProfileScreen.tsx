@@ -130,7 +130,7 @@ export function ProfileScreen() {
       {picking && <AvatarPicker onClose={() => setPicking(false)} />}
       <div className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4">
         <div className="flex items-center gap-3 px-1">
-          <button className="relative active:scale-95" aria-label="Change your avatar" onClick={() => setPicking(true)}>
+          <button className="relative" aria-label="Change your avatar" onClick={() => setPicking(true)}>
             <UserAvatar size={72} />
             <span className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full bg-white text-stone-600 shadow ring-1 ring-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-700"><Pencil size={12} /></span>
           </button>

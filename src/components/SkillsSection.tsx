@@ -16,7 +16,7 @@ function SkillNode({ skill, st, onClick }: { skill: Skill; st: SkillState; onCli
   const next = TIERS[Math.min(3, st.tier + 1) as 0 | 1 | 2 | 3];
   const C = 2 * Math.PI * 30;
   return (
-    <button onClick={onClick} className="flex w-full flex-col items-center gap-1 active:scale-95">
+    <button onClick={onClick} className="flex w-full flex-col items-center gap-1">
       <span className="relative flex h-[72px] w-[72px] items-center justify-center rounded-full bg-stone-100 dark:bg-stone-950">
         <svg viewBox="0 0 68 68" className="absolute inset-0 -rotate-90">
           <circle cx="34" cy="34" r="30" fill="none" stroke="rgba(120,113,108,0.18)" strokeWidth="5" />

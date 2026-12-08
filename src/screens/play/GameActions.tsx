@@ -44,7 +44,7 @@ export function GameActions({ kind, onMore, onBackToCup }: { kind: ActionKind; o
         </div>
         {!s.precheck.revealed && (
           <div className="flex justify-center">
-            <button className="btn-ghost !min-h-9 !py-1 text-body" onClick={s.confirmPrecheck}>Play it anyway</button>
+            <button className="btn-ghost hit-y-1 !min-h-9 !py-1 text-body" onClick={s.confirmPrecheck}>Play it anyway</button>
           </div>
         )}
       </div>

@@ -27,12 +27,12 @@ export function TurningPrompt() {
   return (
     <div className="card flex items-center gap-3 !p-3" data-testid="turning-prompt">
       <Crosshair size={20} className="shrink-0 text-ok" />
-      <button className="min-w-0 flex-1 text-left text-body" onClick={() => push({ name: 'turning', gameId: g.id! })}>
+      <button className="hit-y-1 min-w-0 flex-1 text-left text-body" onClick={() => push({ name: 'turning', gameId: g.id! })}>
         <b>Where did it turn?</b> <span className="text-stone-500">(10 s)</span>
         <span className="block truncate text-meta text-stone-500">Your loss vs {who(g)} · {when(g.endedAt)}</span>
       </button>
       <button className="btn-primary !px-3 !py-1.5 text-body" onClick={() => push({ name: 'turning', gameId: g.id! })}>Try</button>
-      <button aria-label="Not now" className="text-stone-400" onClick={() => setG(null)}><X size={16} /></button>
+      <button aria-label="Not now" className="-my-2 -mr-3 -ml-3 flex h-11 w-11 shrink-0 items-center justify-center text-stone-400" onClick={() => setG(null)}><X size={16} /></button>
     </div>
   );
 }

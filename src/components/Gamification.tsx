@@ -44,7 +44,7 @@ export function WeeklyGoalCard({ editable = false }: { editable?: boolean }) {
           <select
             value={w.goal}
             onChange={(e) => void kvSet(GOAL_KEY, Number(e.target.value)).then(load)}
-            className="rounded-lg bg-stone-100 px-2 py-1 text-body dark:bg-stone-800"
+            className="h-11 rounded-lg bg-stone-100 px-2.5 text-body dark:bg-stone-800"
             aria-label="Days per week"
           >
             {[2, 3, 4, 5, 6, 7].map((n) => (

@@ -48,7 +48,7 @@ export function CollectionScreen() {
             <button
               key={c.id}
               onClick={() => tap(c)}
-              className={`card flex flex-col items-center gap-2 !p-3 text-center transition active:scale-[0.98] ${on ? '!ring-2 !ring-brand-500' : ''}`}
+              className={`card tile flex flex-col items-center gap-2 !p-3 text-center ${on ? '!ring-2 !ring-brand-500' : ''}`}
             >
               <div className="relative">
                 <div className={open ? '' : 'opacity-75 grayscale-[0.7]'}>

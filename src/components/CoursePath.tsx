@@ -95,7 +95,7 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
                     const sub =
                       s.kind === 'puzzles' ? `${Math.min(st.puzzles[s.id] ?? 0, s.count)}/${s.count} solved` : s.kind === 'game' ? 'Play a full game (any result)' : s.kind === 'model' ? 'Guess the moves of a famous game' : s.kind === 'lesson' ? `${lessonById(s.lessonId)?.steps.length ?? ''} short steps` : 'Reach the goal once';
                     return (
-                      <button key={s.id} onClick={() => openStep(s)} className="flex w-full items-center gap-3 rounded-xl bg-white/70 px-3 py-2 text-left ring-1 ring-stone-200 active:scale-[0.99] dark:bg-stone-900/70 dark:ring-stone-800">
+                      <button key={s.id} onClick={() => openStep(s)} className="tile flex w-full items-center gap-3 rounded-xl bg-white/70 px-3 py-2 text-left ring-1 ring-stone-200 dark:bg-stone-900/70 dark:ring-stone-800">
                         {o ? <Portrait id={o.id} size={28} /> : <Medallion name={s.kind === 'lesson' ? 'cap' : s.kind === 'puzzles' ? 'sparkles' : s.kind === 'model' ? 'scroll' : 'flag'} size={28} tint={done ? 'green' : 'stone'} />}
                         <span className="flex-1">
                           <span className="block text-body font-semibold">{s.label}</span>

@@ -48,7 +48,7 @@ export function YourWeekSheet({ open, onClose, initial = 'this' }: { open: boole
               {weekLabel(tab === 'this' ? weekStart(Date.now()) : nextWeek(weekStart(Date.now()), -1))}
             </p>
           </div>
-          <button className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 dark:bg-white/[0.08] dark:text-stone-300" onClick={onClose} aria-label="Close">
+          <button className="hit-1 -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 dark:bg-white/[0.08] dark:text-stone-300" onClick={onClose} aria-label="Close">
             <X size={18} />
           </button>
         </div>

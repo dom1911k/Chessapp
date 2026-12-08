@@ -296,8 +296,8 @@ export function GameView() {
                 <div className="animate-pop absolute inset-x-2 top-2 z-30 flex items-center gap-2 rounded-[10px] bg-stone-900/90 py-1.5 pr-1.5 pl-3 text-white shadow-lg backdrop-blur" data-testid="draw-offer">
                   <Handshake size={16} className="shrink-0 text-gold-300" />
                   <span className="min-w-0 flex-1 truncate text-small font-semibold">{opponentName(g)} offers a draw</span>
-                  <button className="rounded-[8px] bg-white/10 px-3 py-1.5 text-small font-bold" onClick={s.declineDraw} data-testid="draw-decline">Decline</button>
-                  <button className="rounded-[8px] bg-brand-500 px-3 py-1.5 text-small font-bold" onClick={() => void s.acceptDraw()} data-testid="draw-accept">Accept</button>
+                  <button className="hit-y-2 rounded-[8px] bg-white/10 px-3 py-1.5 text-small font-bold" onClick={s.declineDraw} data-testid="draw-decline">Decline</button>
+                  <button className="hit-y-2 rounded-[8px] bg-brand-500 px-3 py-1.5 text-small font-bold" onClick={() => void s.acceptDraw()} data-testid="draw-accept">Accept</button>
                 </div>
               )}
               {declinedPill && !botOffer && (

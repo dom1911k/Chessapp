@@ -44,7 +44,7 @@ export function HistoryScreen() {
       <div className="mx-auto w-full max-w-xl flex-1 space-y-2 overflow-y-auto p-4">
         <TurningList />
         {games && games.length > 0 && (
-          <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]" data-testid="history-chips">
+          <div className="-mx-4 -my-2 flex gap-1.5 overflow-x-auto px-4 py-2 [scrollbar-width:none]" data-testid="history-chips">
             <Chip on={!f.result && !f.source} onClick={() => setFilter(NO_FILTER)}>All</Chip>
             <Chip on={f.result === 'win'} onClick={() => toggle({ result: f.result === 'win' ? null : 'win' })}>Wins</Chip>
             <Chip on={f.result === 'loss'} onClick={() => toggle({ result: f.result === 'loss' ? null : 'loss' })}>Losses</Chip>
@@ -128,7 +128,7 @@ export function HistoryScreen() {
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
-      className={`shrink-0 rounded-full px-2.5 py-1.5 text-small font-semibold whitespace-nowrap transition-colors ${on ? 'bg-stone-800 text-white dark:bg-white dark:text-stone-900' : 'bg-stone-200 text-stone-700 dark:bg-white/[0.08] dark:text-stone-300'}`}
+      className={`hit-y-2 shrink-0 rounded-full px-2.5 py-1.5 text-small font-semibold whitespace-nowrap transition-colors ${on ? 'bg-stone-800 text-white dark:bg-white dark:text-stone-900' : 'bg-stone-200 text-stone-700 dark:bg-white/[0.08] dark:text-stone-300'}`}
       onClick={onClick}
       aria-pressed={on}
       data-on={on || undefined}

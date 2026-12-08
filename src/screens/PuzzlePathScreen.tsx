@@ -179,7 +179,7 @@ export function PuzzlePathScreen() {
           <div className="isoIn" />
         </div>
         {offLevel && (
-          <button className="animate-pop absolute right-3 bottom-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-stone-800 shadow-[0_4px_14px_rgba(0,0,0,.35)] active:scale-95" onClick={backToLevel} aria-label="Back to your level" data-testid="path-jump">
+          <button className="animate-pop absolute right-3 bottom-4 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white text-stone-800 shadow-[0_4px_14px_rgba(0,0,0,.35)]" onClick={backToLevel} aria-label="Back to your level" data-testid="path-jump">
             <ArrowDown size={22} strokeWidth={2.4} />
           </button>
         )}

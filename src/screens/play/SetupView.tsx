@@ -155,7 +155,7 @@ export function SetupView() {
           {/* Your badges with them, in one place on Home: a line that opens the badge sheet. */}
           {opp && <PlaysLine o={opp} />}
           {opp && <BadgeLine opponentId={opp.id} rec={rec} />}
-          <button className="flex w-full flex-wrap items-center gap-1.5 rounded-[8px] p-1 text-left press" onClick={() => setSheet('options')}>
+          <button className="hit-y-2 flex w-full flex-wrap items-center gap-1.5 rounded-[8px] p-1 text-left press" onClick={() => setSheet('options')}>
             {/* The next game's colour (Alternate: a two-tone dot). */}
             <span className="chip bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" data-testid="colour-chip" data-dot={chip.dot}>
               <ColourDot kind={chip.dot} size={12} /> {chip.label}
@@ -325,7 +325,7 @@ function QuickSide({ running, onPlay }: { running: boolean; onPlay: () => void }
             role="radio"
             aria-checked={t === tc}
             data-value={t}
-            className={`min-w-0 flex-1 rounded-[8px] px-1 py-2 text-small font-bold whitespace-nowrap tabular-nums press ${t === tc ? 'bg-brand-500 text-white on-green' : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200'}`}
+            className={`hit-y-1.5 min-w-0 flex-1 rounded-[8px] px-1 py-2 text-small font-bold whitespace-nowrap tabular-nums ${t === tc ? 'bg-brand-500 text-white on-green' : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200'}`}
             onClick={() => settings.set({ quickTimeControl: t })}
           >
             {timeControlLabel(t)}
@@ -350,7 +350,7 @@ function PlayCoachCard({ running, onPlay, onOptions }: { running: boolean; onPla
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
             <span className="flex-1 text-title font-extrabold tracking-[-0.01em]">Play Coach</span>
-            <button className="text-body font-semibold text-brand-700 dark:text-brand-500" onClick={onOptions}>Options</button>
+            <button className="hit-y-3 text-body font-semibold text-brand-700 dark:text-brand-500" onClick={onOptions}>Options</button>
           </div>
           <p className="text-meta leading-snug text-stone-500 dark:text-stone-400">Sam plays at your level and teaches as you go.</p>
           <div className="mt-2">
@@ -501,7 +501,7 @@ export function TimeControlPicker({ value, options, onChange, mine }: { value: s
         <button
           key={tc}
           onClick={() => onChange(tc)}
-          className={`rounded-xl px-3 py-1.5 text-body font-semibold ring-1 ${value === tc ? 'bg-brand-700 text-white ring-brand-700' : 'ring-stone-200 dark:ring-stone-700'}`}
+          className={`hit-y-1.5 rounded-xl px-3 py-1.5 text-body font-semibold ring-1 ${value === tc ? 'bg-brand-700 text-white ring-brand-700' : 'ring-stone-200 dark:ring-stone-700'}`}
         >
           {tc === 'off' ? 'Off' : timeControlLabel(tc)}
           {mine === tc && <span className={`ml-1 text-meta font-normal ${value === tc ? 'text-white/80' : 'text-stone-500'}`}>your usual</span>}
