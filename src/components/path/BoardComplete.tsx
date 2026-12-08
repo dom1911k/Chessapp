@@ -60,8 +60,8 @@ function Stats({ record, run, instant = false }: { record?: BoardRecord; run: bo
     <div className="mt-4 grid w-full max-w-[330px] grid-cols-4 gap-2" data-testid="bc-stats">
       {tiles.map(([k, v]) => (
         <div key={k} className="bc-tile flex flex-col items-center rounded-[10px] bg-white/10 px-1 py-2 ring-1 ring-white/10">
-          <span className="font-display text-[22px] leading-none font-extrabold tabular-nums">{v === null ? '–' : <CountUp from={0} to={v} ms={600} run={run} instant={instant} />}</span>
-          <span className="mt-1 text-[10.5px] font-semibold text-white/70">{k}</span>
+          <span className="font-display text-h2 leading-none font-extrabold tabular-nums">{v === null ? '–' : <CountUp from={0} to={v} ms={600} run={run} instant={instant} />}</span>
+          <span className="mt-1 text-caption font-semibold text-white/70">{k}</span>
         </div>
       ))}
     </div>
@@ -274,8 +274,8 @@ export function BoardComplete({ from, to, record, still = false, onLanded, onDon
     return (
       <div ref={root} className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#141210] px-6 text-center text-white" onClick={finish} data-testid="board-complete" data-still>
         <BoardTrophy board={oldBoard} size={150} />
-        <div className="mt-3 text-[11px] font-extrabold tracking-[0.14em] text-[#f7c631] uppercase">Board complete</div>
-        <div className="mt-1 text-[30px] font-extrabold tracking-[-0.01em]">{name}</div>
+        <div className="mt-3 text-label font-extrabold text-[#f7c631] uppercase">Board complete</div>
+        <div className="mt-1 text-num-l font-extrabold tracking-[-0.01em]">{name}</div>
         <Stats record={record} run instant />
       </div>
     );
@@ -286,13 +286,13 @@ export function BoardComplete({ from, to, record, still = false, onLanded, onDon
         <div className="isoIn absolute top-0 left-0 will-change-transform" />
       </div>
       <div className="wlight" />
-      <div ref={pill} className="absolute top-[max(16px,env(safe-area-inset-top))] left-1/2 rounded-full bg-[rgba(20,18,14,.72)] px-3.5 py-1.5 text-[14px] font-extrabold whitespace-nowrap text-white opacity-0 shadow-lg backdrop-blur" data-testid="bc-pill">
+      <div ref={pill} className="absolute top-[max(16px,env(safe-area-inset-top))] left-1/2 rounded-full bg-[rgba(20,18,14,.72)] px-3.5 py-1.5 text-body font-extrabold whitespace-nowrap text-white opacity-0 shadow-lg backdrop-blur" data-testid="bc-pill">
         {name} · <span className="text-[#ffd84a]">20 of 20</span>
       </div>
       <div ref={grad} className="pointer-events-none absolute inset-x-0 top-0 h-[60%] opacity-0" style={{ background: 'linear-gradient(180deg, rgba(14,12,10,.94), rgba(14,12,10,.82) 55%, rgba(14,12,10,0))' }}>
         <div className="flex flex-col items-center px-4 pt-[max(56px,9vh)] text-center text-white">
-          <div className="bc-lab text-[11px] font-extrabold tracking-[0.14em] text-[#f7c631] uppercase opacity-0">Board complete</div>
-          <div className="bc-name mt-1 text-[30px] font-extrabold tracking-[-0.01em]">
+          <div className="bc-lab text-label font-extrabold text-[#f7c631] uppercase opacity-0">Board complete</div>
+          <div className="bc-name mt-1 text-num-l font-extrabold tracking-[-0.01em]">
             {[...name].map((c, i) => (
               <span key={i} className="inline-block">
                 {c === ' ' ? '\u00a0' : c}
@@ -308,7 +308,7 @@ export function BoardComplete({ from, to, record, still = false, onLanded, onDon
       <div ref={prize} className="pointer-events-none absolute top-0 left-0 opacity-0" data-testid="bc-trophy">
         <BoardTrophy board={oldBoard} size={TROPHY} />
       </div>
-      <div ref={newPill} className="absolute top-[max(16px,env(safe-area-inset-top))] left-1/2 rounded-full bg-[#f7c631] px-3.5 py-1.5 text-[14px] font-extrabold whitespace-nowrap text-[#3a2a00] opacity-0 shadow-lg" data-testid="bc-newpill">
+      <div ref={newPill} className="absolute top-[max(16px,env(safe-area-inset-top))] left-1/2 rounded-full bg-[#f7c631] px-3.5 py-1.5 text-body font-extrabold whitespace-nowrap text-[#3a2a00] opacity-0 shadow-lg" data-testid="bc-newpill">
         {boardName(newBoard)} board
       </div>
     </div>

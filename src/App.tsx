@@ -388,7 +388,7 @@ export function App() {
       </svg>
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 bottom-20 flex justify-center">
-          <div className="rounded-full bg-stone-800 px-4 py-2 text-sm text-white shadow-lg">Press back again to exit — your game is saved</div>
+          <div className="rounded-full bg-stone-800 px-4 py-2 text-body text-white shadow-lg">Press back again to exit — your game is saved</div>
         </div>
       )}
     </div>
@@ -467,7 +467,7 @@ function TabBar({ tabs, shown, onPick }: { tabs: typeof TABS; shown: Tab; onPick
                 <Icon size={22} strokeWidth={active ? 2.3 : 1.8} />
                 {isRun && cupWaiting && <span className="absolute top-0.5 right-3 h-2 w-2 rounded-full bg-[#f2b51c] ring-2 ring-white dark:ring-stone-900" data-testid="cups-dot" />}
               </span>
-              <span className={`text-[11px] font-semibold transition-colors duration-[180ms] ${active ? 'text-stone-900 dark:text-white' : 'text-stone-500'}`}>{t.label}</span>
+              <span className={`text-caption font-semibold transition-colors duration-[180ms] ${active ? 'text-stone-900 dark:text-white' : 'text-stone-500'}`}>{t.label}</span>
             </button>
           );
         })}
@@ -481,7 +481,7 @@ function Splash() {
   return (
     <div className="fixed inset-0 flex flex-col items-center justify-center gap-[18px] bg-[#312e2b]">
       <img src="./icon.svg" alt="" width={112} height={112} className="rounded-[14px] shadow-[0_12px_32px_rgba(0,0,0,0.28)]" />
-      <div className="font-display text-[26px] text-white">Chess Coach</div>
+      <div className="font-display text-h1 text-white">Chess Coach</div>
     </div>
   );
 }

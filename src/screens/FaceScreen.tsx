@@ -39,7 +39,7 @@ export function FaceScreen() {
           <>
             <Segmented value={color} onChange={setColor} options={[{ value: 'w', label: 'As White' }, { value: 'b', label: 'As Black' }]} />
             <ImportProgress />
-            {shown.length === 0 && <p className="text-center text-sm text-stone-500">No opening with 2+ games as {color === 'w' ? 'White' : 'Black'} yet.</p>}
+            {shown.length === 0 && <p className="text-center text-body text-stone-500">No opening with 2+ games as {color === 'w' ? 'White' : 'Black'} yet.</p>}
             {shown.map((o) => (
               <OpeningCard key={o.name} o={o} />
             ))}
@@ -60,21 +60,21 @@ function OpeningCard({ o }: { o: FacedOpening }) {
       <button className="flex w-full items-start gap-2 text-left" onClick={() => setOpen(!open)}>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{o.name}</span>
-          <span className="block text-xs text-stone-500">
+          <span className="block text-meta text-stone-500">
             <ChessComBadge /> {plural(o.games, 'game')} · <b className="text-brand-700">{o.w}W</b> {o.d}D <b className="text-danger-700">{o.l}L</b>
           </span>
         </span>
-        <span className={`text-xl font-bold ${o.score >= 55 ? 'text-brand-700' : o.score < 45 ? 'text-danger-700' : ''}`}>{o.score}%</span>
+        <span className={`text-h2 font-bold ${o.score >= 55 ? 'text-brand-700' : o.score < 45 ? 'text-danger-700' : ''}`}>{o.score}%</span>
       </button>
       {o.line.length > 0 && (
-        <div className="text-sm">
+        <div className="text-body">
           <span className="text-stone-500">Usual line: </span>
           {formatLine(START_FEN, o.line)}
           <span className="text-stone-500"> — then your games go different ways.</span>
         </div>
       )}
       {o.trouble && (
-        <div className="rounded-xl bg-warn-50 p-2 text-sm dark:bg-warn-900/20">
+        <div className="rounded-xl bg-warn-50 p-2 text-body dark:bg-warn-900/20">
           You've gone wrong here <b>{o.trouble.times} times</b>: move {Math.floor(o.trouble.ply / 2) + 1}, you played <b>{o.trouble.played}</b>
           {o.trouble.better ? <> — {o.trouble.better} was better.</> : '.'}
         </div>
@@ -86,12 +86,12 @@ function OpeningCard({ o }: { o: FacedOpening }) {
       )}
       <div className="flex gap-2">
         {o.line.length >= 2 && (
-          <button className="btn-primary flex-1 !py-2 text-sm" onClick={practise}>
+          <button className="btn-primary flex-1 !py-2 text-body" onClick={practise}>
             Practise this line
           </button>
         )}
         {o.trouble && (
-          <button className="btn-secondary flex-1 !py-2 text-sm" onClick={() => push({ name: 'review', gameId: o.trouble!.gameId, ply: o.trouble!.ply })}>
+          <button className="btn-secondary flex-1 !py-2 text-body" onClick={() => push({ name: 'review', gameId: o.trouble!.gameId, ply: o.trouble!.ply })}>
             See the game
           </button>
         )}

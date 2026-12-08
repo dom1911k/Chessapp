@@ -27,7 +27,7 @@ export function ChatBubble() {
       data-testid="chat-bubble"
     >
       <span className="absolute top-[11px] -left-[6px] h-0 w-0 border-y-[6px] border-r-[7px] border-y-transparent border-r-white" aria-hidden />
-      <span className="line-clamp-2 rounded-[10px] rounded-tl-[3px] bg-white px-2.5 py-1 text-[13px] leading-[1.3] font-medium text-[#312e2b] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">{chat.text}</span>
+      <span className="line-clamp-2 rounded-[10px] rounded-tl-[3px] bg-white px-2.5 py-1 text-small leading-[1.3] font-semibold text-[#312e2b] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">{chat.text}</span>
     </button>
   );
 }

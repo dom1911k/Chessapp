@@ -77,9 +77,9 @@ function PlayerChip({ g, me }: { g: AnyGame; me: boolean }) {
       ) : 'stranger' in g && g.stranger ? (
         <StrangerAvatar avatar={g.stranger.avatar} size={44} />
       ) : (
-        <span className="flex h-11 w-11 items-center justify-center rounded-md bg-chesscom text-lg font-black text-white">{oppName(g)[0]?.toUpperCase()}</span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-md bg-chesscom text-h2 font-extrabold text-white">{oppName(g)[0]?.toUpperCase()}</span>
       )}
-      <span className="max-w-full truncate text-xs font-semibold">{me ? 'You' : oppName(g)}</span>
+      <span className="max-w-full truncate text-meta font-semibold">{me ? 'You' : oppName(g)}</span>
     </span>
   );
 }
@@ -112,7 +112,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
   // No analysed moves on a side (resigned before moving): "—", no count-up.
   const accShown = (side: { accuracy: number; moves: number }) => (side.moves ? side.accuracy.toFixed(1) : '—');
   const accNum = (white: boolean, mine: boolean) => (
-    <span ref={mine ? accMe : accThem} className={`inline-flex w-[84px] justify-center rounded-[6px] py-1.5 text-[24px] leading-none font-extrabold tabular-nums ${white ? 'bg-white text-[#312e2b] ring-1 ring-black/10' : 'bg-[#403d39] text-white'}`} data-testid={mine ? 'review-acc-me' : undefined}>
+    <span ref={mine ? accMe : accThem} className={`inline-flex w-[84px] justify-center rounded-[6px] py-1.5 text-num-l leading-none font-extrabold tabular-nums ${white ? 'bg-white text-[#312e2b] ring-1 ring-black/10' : 'bg-[#403d39] text-white'}`} data-testid={mine ? 'review-acc-me' : undefined}>
       {accShown(mine ? r.me : r.them)}
     </span>
   );
@@ -225,8 +225,8 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
         {/* Hero: result, players and accuracy, and Coach Sam's take */}
         <div className="card overflow-hidden !p-0">
           <div className="flex items-center justify-center gap-2 pt-3.5">
-            <span className={`chip !px-3 !py-1 text-[13px] ${resultTone}`}>{resultText}</span>
-            <span className="text-[13px] text-stone-500">by {g.reason}</span>
+            <span className={`chip !px-3 !py-1 text-small ${resultTone}`}>{resultText}</span>
+            <span className="text-small text-stone-500">by {g.reason}</span>
             {g.source === 'chess.com' && <ChessComBadge />}
             {/* Every game but Play Coach is a real game now (round 7): only practice gets a tag. */}
             {g.coach && <span className="chip bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100">Coach game</span>}
@@ -238,7 +238,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
               <PlayerChip g={g} me />
               {!pending(g) && accNum(meWhite, true)}
             </div>
-            <span className="text-[11px] font-semibold tracking-wider text-stone-500 uppercase">{pending(g) ? 'vs' : 'Accuracy'}</span>
+            <span className="text-label font-semibold text-stone-500 uppercase">{pending(g) ? 'vs' : 'Accuracy'}</span>
             <div className="flex flex-col items-center gap-2">
               <PlayerChip g={g} me={false} />
               {!pending(g) && accNum(!meWhite, false)}
@@ -253,15 +253,15 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
           </div>
           <div className="flex gap-3 border-t border-stone-100 bg-stone-50/70 px-4 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
             <CoachAvatar mood={g.userResult === 'loss' ? 'concerned' : 'happy'} size={36} />
-            <div ref={verdictBox} className={`min-w-0 flex-1 text-[14.5px] leading-snug ${rvDone ? '' : 'opacity-0'}`}>
+            <div ref={verdictBox} className={`min-w-0 flex-1 text-body ${rvDone ? '' : 'opacity-0'}`}>
               {pending(g) ? <p>I haven't analysed this chess.com game yet — it's in the queue. You can already step through the moves.</p> : (
                 <>
-                  <p className="text-[18px] leading-snug font-bold tracking-[-0.01em]" data-testid="verdict">
+                  <p className="text-h2 font-bold tracking-[-0.01em]" data-testid="verdict">
                     {verdict}
                   </p>
                   {samOpen ? r.summary.map((t, i) => <p key={i} className="mt-1.5 text-stone-600 dark:text-stone-300">{t}</p>) : null}
                   {r.summary.length > 0 && (
-                    <button className="mt-1.5 text-[13px] font-bold text-brand-700 dark:text-brand-500" onClick={() => setSamOpen(!samOpen)}>{samOpen ? 'Less' : 'More from Sam'}</button>
+                    <button className="mt-1.5 text-small font-bold text-brand-700 dark:text-brand-500" onClick={() => setSamOpen(!samOpen)}>{samOpen ? 'Less' : 'More from Sam'}</button>
                   )}
                 </>
               )}
@@ -271,7 +271,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
 
         {r.moments.length > 0 && (
           <section>
-            <h2 className="section-title mb-1.5">Key moments</h2>
+            <h2 className="section-title">Key moments</h2>
             <div className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1" data-testid="moments-strip">
               {r.moments.map((m) => {
                 const q = g.plies[m.ply];
@@ -282,11 +282,11 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                       <Board fen={q.fenAfter} orientation={meWhite ? 'white' : 'black'} movable={null} lastMove={{ from: q.uci.slice(0, 2), to: q.uci.slice(2, 4) }} showCoordinates={false} />
                       <SquareIcon sq={q.uci.slice(2, 4)} cls={r.plies[m.ply].cls} orientation={meWhite ? 'white' : 'black'} small />
                     </div>
-                    <div className="mt-1.5 flex items-center gap-1 text-[13px] font-semibold">
+                    <div className="mt-1.5 flex items-center gap-1 text-small font-semibold">
                       <ReviewIcon cls={r.plies[m.ply].cls} size={15} /> {moveNo(g.plies, m.ply)} {q.san}
-                      <span className="ml-auto text-xs font-normal text-stone-500">{q.isUser ? 'you' : 'them'}</span>
+                      <span className="ml-auto text-meta font-normal text-stone-500">{q.isUser ? 'you' : 'them'}</span>
                     </div>
-                    <div className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-stone-600 dark:text-stone-300">{line}</div>
+                    <div className="mt-0.5 line-clamp-2 text-meta leading-snug text-stone-600 dark:text-stone-300">{line}</div>
                   </button>
                 );
               })}
@@ -297,22 +297,22 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
         {canRematch(g) && (
           <button className="card flex w-full items-center gap-3 !p-3.5 text-left" data-testid="rematch" onClick={() => void startRematch(g)}>
             <Swords size={20} className="shrink-0 text-brand-700" />
-            <span className="flex-1 text-sm"><b>Rematch {oppName(g)}</b> <span className="block text-stone-500">A stand-in at {g.elo}: opens like they did against you, same clock, Match conditions.</span></span>
-            <span className="btn-primary !px-3 !py-1.5 text-sm">Rematch</span>
+            <span className="flex-1 text-body"><b>Rematch {oppName(g)}</b> <span className="block text-stone-500">A stand-in at {g.elo}: opens like they did against you, same clock, Match conditions.</span></span>
+            <span className="btn-primary !px-3 !py-1.5 text-body">Rematch</span>
           </button>
         )}
         {isEligible(g) && (
           <button className="card flex w-full items-center gap-3 !p-3.5 text-left" onClick={() => push({ name: 'turning', gameId: g.id! })} data-testid="turning-entry">
-            <span className="flex-1 text-sm"><b>Where did it turn?</b> <span className="text-stone-500">Find the move that lost it yourself first (10 s).</span></span>
-            <span className="btn-primary !px-3 !py-1.5 text-sm">Try</span>
+            <span className="flex-1 text-body"><b>Where did it turn?</b> <span className="text-stone-500">Find the move that lost it yourself first (10 s).</span></span>
+            <span className="btn-primary !px-3 !py-1.5 text-body">Try</span>
           </button>
         )}
         {trap && (
           <div className="card flex items-center gap-3 !p-3.5 ring-2 !ring-danger-500/60">
-            <span className="flex-1 text-sm">
+            <span className="flex-1 text-body">
               <b>Lost to a known trap: {trapById(trap)!.name}.</b> It's in your daily reviews now.
             </span>
-            <button className="btn-secondary !py-1.5 text-sm" onClick={() => push({ name: 'trap', trapId: trap })}>Learn it</button>
+            <button className="btn-secondary !py-1.5 text-body" onClick={() => push({ name: 'trap', trapId: trap })}>Learn it</button>
           </div>
         )}
 
@@ -321,7 +321,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
             <div className="card !px-3 !py-2">
               <div ref={movesBox} className="divide-y divide-stone-100 dark:divide-white/[0.05]">
                 {rows.map((c) => (
-                  <div key={c} data-rv-row={c} data-n={r.me.counts[c] + r.them.counts[c]} className={`relative grid grid-cols-[2.5rem_1fr_2.5rem] items-center overflow-hidden rounded-[6px] py-1.5 text-[14px] ${rvDone ? '' : 'opacity-30'}`}>
+                  <div key={c} data-rv-row={c} data-n={r.me.counts[c] + r.them.counts[c]} className={`relative grid grid-cols-[2.5rem_1fr_2.5rem] items-center overflow-hidden rounded-[6px] py-1.5 text-body ${rvDone ? '' : 'opacity-30'}`}>
                     <span className="rv-shine pointer-events-none absolute inset-y-0 -left-1/4 w-1/6 skew-x-[-20deg] bg-white/40 opacity-0" />
                     <span className={`text-center font-bold tabular-nums ${r.me.counts[c] ? classInk(c).className : 'opacity-25'}`} style={r.me.counts[c] ? classInk(c).style : undefined}>{r.me.counts[c]}</span>
                     <span className="flex items-center justify-center gap-2">
@@ -335,7 +335,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                 ))}
               </div>
               {rows.length < REVIEW_ORDER.length || allRows ? (
-                <button className="mt-1 w-full py-1.5 text-xs font-semibold text-stone-500 active:text-stone-800" onClick={() => setAllRows(!allRows)}>
+                <button className="mt-1 w-full py-1.5 text-meta font-semibold text-stone-500 active:text-stone-800" onClick={() => setAllRows(!allRows)}>
                   {allRows ? 'Show fewer' : 'Show all move types'}
                 </button>
               ) : null}
@@ -343,10 +343,10 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
             <div className="mt-2 grid grid-cols-3 gap-2">
               {PHASES.map((ph) => (
                 <div key={ph} className="card flex flex-col items-center gap-1 !px-2 !py-2.5">
-                  <span className="text-[12px] font-semibold text-stone-500 capitalize dark:text-stone-400">{ph}</span>
+                  <span className="text-meta font-semibold text-stone-500 capitalize dark:text-stone-400">{ph}</span>
                   <span className="flex items-center gap-2">
                     {r.me.phases[ph] ? <ReviewIcon cls={r.me.phases[ph]!.cls} size={22} /> : <span className="w-[22px] text-center text-stone-300">–</span>}
-                    <span className="text-xs text-stone-500">vs</span>
+                    <span className="text-meta text-stone-500">vs</span>
                     {r.them.phases[ph] ? <ReviewIcon cls={r.them.phases[ph]!.cls} size={18} className="opacity-70" /> : <span className="w-[18px] text-center text-stone-300">–</span>}
                   </span>
                 </div>
@@ -360,7 +360,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
             <div className="card !p-3">
               <EvalGraph plies={g.plies} onSelect={onStart} times={times} classes={cls} />
               {times && (
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-stone-500 dark:text-stone-400">
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-stone-500 dark:text-stone-400">
                   <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-[#81b64c]" /> Your time</span>
                   <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-[#989795]" /> Theirs</span>
                   <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-sm bg-[#f7c045]" /> Longest thinks</span>
@@ -381,10 +381,10 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                 <button className="mx-3.5 mb-3 flex w-[calc(100%-1.75rem)] items-center gap-3 rounded-[10px] bg-brand-50 px-3 py-2.5 text-left ring-1 ring-brand-100 transition active:scale-[0.98] dark:bg-brand-700/15 dark:ring-brand-700/30" onClick={() => push({ name: 'lesson', lessonId: CAUSE_LESSON[topCause] })}>
                   <GraduationCap size={20} className="shrink-0 text-brand-700 dark:text-brand-500" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] font-bold tracking-wider text-brand-700 uppercase dark:text-brand-500">Lesson for this</span>
+                    <span className="block text-label font-bold text-brand-700 uppercase dark:text-brand-500">Lesson for this</span>
                     <span className="block truncate font-semibold">{lessonById(CAUSE_LESSON[topCause])!.title}</span>
                   </span>
-                  <span className="text-sm font-semibold text-brand-700 dark:text-brand-500">Study</span>
+                  <span className="text-body font-semibold text-brand-700 dark:text-brand-500">Study</span>
                 </button>
               )}
               <div className="divide-y divide-stone-100 border-t border-stone-100 dark:divide-white/[0.05] dark:border-white/[0.05]">
@@ -392,9 +392,9 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                   <Row key={m.ply} onClick={() => onStart(m.ply)} icon={<ReviewIcon cls={r.plies[m.ply].cls} size={20} />}>
                     <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold">
                       {moveNo(g.plies, m.ply)} {g.plies[m.ply].san}
-                      <span className="chip bg-stone-100 !px-2 !text-[11px] font-semibold text-stone-600 dark:bg-white/[0.06] dark:text-stone-300"><CauseIcon c={m.cause} /> {CAUSE_INFO[m.cause].label}</span>
+                      <span className="chip bg-stone-100 !px-2 !text-caption font-semibold text-stone-600 dark:bg-white/[0.06] dark:text-stone-300"><CauseIcon c={m.cause} /> {CAUSE_INFO[m.cause].label}</span>
                     </span>
-                    <span className="mt-0.5 block text-[13px] text-stone-600 dark:text-stone-300">
+                    <span className="mt-0.5 block text-small text-stone-600 dark:text-stone-300">
                       {m.text}
                       {m.secs !== undefined && <span className={`whitespace-nowrap ${m.fast || m.timeTrouble ? 'font-semibold text-warn-700 dark:text-warn-500' : 'text-stone-500'}`}> · {m.secs < 10 ? m.secs.toFixed(1) : Math.round(m.secs)} s{m.timeTrouble ? ', time trouble' : m.fast ? ', fast' : ''}</span>}
                     </span>
@@ -409,7 +409,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
           <Sec title="Missed chances" fold preview={`${missed.length} chance${missed.length === 1 ? '' : 's'} to punish them`}>
             <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.05]">
               {missed.map((m) => (
-                <Row key={m.ply} onClick={() => onStart(m.ply)} icon={<span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-[11px] font-black text-white">!</span>}>
+                <Row key={m.ply} onClick={() => onStart(m.ply)} icon={<span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-caption font-extrabold text-white">!</span>}>
                   <b>{moveNo(g.plies, m.ply)} {m.bestSan}</b> would have {m.what.startsWith('mate') ? `forced ${m.what}` : m.what.replace(/^win/, 'won')}
                   <span className="text-stone-500"> — you played {m.played}</span>
                 </Row>
@@ -423,21 +423,21 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
         {lesson && !pending(g) && (
           <div className="card flex items-center gap-3 !p-3.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-warn-100 text-warn-700 dark:bg-warn-500/15 dark:text-warn-500"><Lightbulb size={20} /></span>
-            <span className="flex-1 text-sm">
+            <span className="flex-1 text-body">
               <span className="block font-semibold">Practise: {THEMES[lesson].label}</span>
-              <span className="block text-xs text-stone-500">{g.summary.pattern ? `It came up in ${g.summary.pattern.count} of your last ${g.summary.pattern.of} games.` : '2 minutes on what tripped you up.'}</span>
+              <span className="block text-meta text-stone-500">{g.summary.pattern ? `It came up in ${g.summary.pattern.count} of your last ${g.summary.pattern.of} games.` : '2 minutes on what tripped you up.'}</span>
             </span>
-            <button className="btn-secondary !py-1.5 text-sm" onClick={() => push({ name: 'practice', theme: lesson })}>Start</button>
+            <button className="btn-secondary !py-1.5 text-body" onClick={() => push({ name: 'practice', theme: lesson })}>Start</button>
           </div>
         )}
       </div>
       <div className="safe-pb-2 fixed inset-x-0 bottom-0 z-20 border-t border-black/[0.08] bg-white px-4 pt-2.5 dark:border-white/[0.06] dark:bg-stone-900" data-testid="review-startbar">
         <div className="mx-auto flex max-w-xl gap-2">
-          <button className="btn-primary !min-h-14 flex-1 text-[17px] !font-extrabold" onClick={go(() => onStart(-1))} data-testid="start-review">
+          <button className="btn-primary !min-h-14 flex-1 text-cta !font-extrabold" onClick={go(() => onStart(-1))} data-testid="start-review">
             <Sparkles size={18} /> Start Review
           </button>
           {fix && !pending(g) && (
-            <button className="btn-secondary !min-h-14 text-[14px]" onClick={go(fix.start)} data-testid="fix-moments">
+            <button className="btn-secondary !min-h-14 text-body" onClick={go(fix.start)} data-testid="fix-moments">
               <Target size={16} />{' '}
               {fix.again ? (
                 <>
@@ -478,15 +478,15 @@ function Sec({ title, children, fold, preview, startOpen = false, remember }: { 
   };
   if (!fold) return (
     <section>
-      <h2 className="section-title mb-1.5">{title}</h2>
+      <h2 className="section-title">{title}</h2>
       {children}
     </section>
   );
   return (
     <section>
       <button className="flex w-full items-center gap-2 rounded-xl py-1 text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="section-title">{title}</span>
-        {!open && preview && <span className="min-w-0 flex-1 truncate text-[12.5px] text-stone-500">{preview}</span>}
+        <span className="section-title !mb-0">{title}</span>
+        {!open && preview && <span className="min-w-0 flex-1 truncate text-meta text-stone-500">{preview}</span>}
         <ChevronRight size={16} className={`ml-auto shrink-0 text-stone-400 transition-transform ${open ? 'rotate-90' : ''}`} />
       </button>
       {open && <div className="mt-1.5">{children}</div>}
@@ -498,8 +498,8 @@ function Sec({ title, children, fold, preview, startOpen = false, remember }: { 
 function GameRating({ value, testId }: { value: number; testId?: string }) {
   return (
     <span className="flex flex-col items-center leading-tight" data-testid={testId}>
-      <span className="text-[13px] font-semibold text-stone-500">Game rating</span>
-      <span className="text-base font-extrabold tabular-nums">{value}{value >= 2000 ? '+' : ''}</span>
+      <span className="text-small font-semibold text-stone-500">Game rating</span>
+      <span className="text-title font-extrabold tabular-nums">{value}{value >= 2000 ? '+' : ''}</span>
     </span>
   );
 }
@@ -507,7 +507,7 @@ function GameRating({ value, testId }: { value: number; testId?: string }) {
 /** A tappable row inside a summary card. */
 function Row({ icon, children, onClick }: { icon: ReactNode; children: ReactNode; onClick: () => void }) {
   return (
-    <button className="flex w-full items-start gap-3 px-3.5 py-2.5 text-left text-[14px] leading-snug press" onClick={onClick}>
+    <button className="flex w-full items-start gap-3 px-3.5 py-2.5 text-left text-body leading-snug press" onClick={onClick}>
       <span className="mt-0.5 shrink-0">{icon}</span>
       <span className="min-w-0 flex-1">{children}</span>
       <ChevronRight size={16} className="mt-0.5 shrink-0 text-stone-300 dark:text-stone-600" />

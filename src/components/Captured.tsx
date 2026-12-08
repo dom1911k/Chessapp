@@ -36,7 +36,7 @@ export function Captured({ fen, startFen, side, className = '' }: { fen: string;
           ))}
         </span>
       ))}
-      {lead > 0 && <span className="ml-0.5 text-xs font-bold text-stone-600 tabular-nums dark:text-stone-300">+{lead}</span>}
+      {lead > 0 && <span className="ml-0.5 text-meta font-bold text-stone-600 tabular-nums dark:text-stone-300">+{lead}</span>}
     </div>
   );
 }

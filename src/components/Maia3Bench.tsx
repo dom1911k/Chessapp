@@ -28,19 +28,19 @@ export function Maia3Bench() {
   };
   return (
     <div className="py-2" data-testid="maia3-bench">
-      <div className="mb-1 text-sm">Maia-3 speed test</div>
-      <p className="mb-2 text-xs text-stone-500">Times 50 positions on this device. Target: under 300 ms per move.</p>
+      <div className="mb-1 text-body">Maia-3 speed test</div>
+      <p className="mb-2 text-meta text-stone-500">Times 50 positions on this device. Target: under 300 ms per move.</p>
       <div className="flex flex-wrap gap-1.5">
         {RUNS.map((r) => (
-          <button key={r.label} className="btn-secondary px-3 py-1.5 text-xs" disabled={!!busy} onClick={() => void run([r])}>{r.label}</button>
+          <button key={r.label} className="btn-secondary px-3 py-1.5 text-meta" disabled={!!busy} onClick={() => void run([r])}>{r.label}</button>
         ))}
       </div>
-      {busy && <p className="mt-2 text-xs text-stone-500">Running {busy}… {done}/50</p>}
-      {error && <p className="mt-2 text-xs text-danger-700">{error}</p>}
+      {busy && <p className="mt-2 text-meta text-stone-500">Running {busy}… {done}/50</p>}
+      {error && <p className="mt-2 text-meta text-danger-700">{error}</p>}
       {results.length > 0 && (
-        <table className="mt-2 w-full text-left text-xs tabular-nums">
+        <table className="mt-2 w-full text-left text-meta tabular-nums">
           <thead className="text-stone-500">
-            <tr><th className="py-0.5 font-medium">Model</th><th className="font-medium">Ran on</th><th className="font-medium">Avg</th><th className="font-medium">p95</th><th className="font-medium">Worst</th><th className="font-medium">Load</th></tr>
+            <tr><th className="py-0.5 font-semibold">Model</th><th className="font-semibold">Ran on</th><th className="font-semibold">Avg</th><th className="font-semibold">p95</th><th className="font-semibold">Worst</th><th className="font-semibold">Load</th></tr>
           </thead>
           <tbody>
             {results.map((r) => (

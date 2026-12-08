@@ -66,17 +66,17 @@ export function CustomPuzzlesScreen() {
               { value: 'unrated', label: 'Unrated' },
             ]}
           />
-          <p className="mt-1.5 px-1 text-[12px] text-stone-500 dark:text-stone-400" data-testid="custom-rated-note">{rated ? 'Your puzzle rating moves' : 'No clock, no rating change'}</p>
+          <p className="mt-1.5 px-1 text-meta text-stone-500 dark:text-stone-400" data-testid="custom-rated-note">{rated ? 'Your puzzle rating moves' : 'No clock, no rating change'}</p>
         </div>
         <section>
-          <h2 className="mb-1.5 section-title">Quick start</h2>
+          <h2 className="section-title">Quick start</h2>
           <div className="card divide-y divide-stone-100 !p-0 dark:divide-stone-800">
             {quick.map((q) => (
               <button key={q.id} className="flex w-full items-center gap-3 px-3 py-2.5 text-left press" onClick={q.go} data-testid={`custom-${q.id}`}>
                 <Medallion name={q.icon} tint="gold" size={34} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{q.label}</span>
-                  <span className="block truncate text-xs text-stone-500 dark:text-stone-400">{q.sub}</span>
+                  <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{q.sub}</span>
                 </span>
                 <ChevronRight size={16} className="text-stone-400" />
               </button>
@@ -84,7 +84,7 @@ export function CustomPuzzlesScreen() {
           </div>
         </section>
         <div>
-          <div className="mb-1.5 section-title">Difficulty</div>
+          <div className="section-title">Difficulty</div>
           <Segmented
             value={diff}
             onChange={choose}
@@ -99,7 +99,7 @@ export function CustomPuzzlesScreen() {
         </div>
         {THEME_GROUPS.map((g) => (
           <section key={g}>
-            <h2 className="mb-1.5 section-title">{g}</h2>
+            <h2 className="section-title">{g}</h2>
             <div className="card divide-y divide-stone-100 !p-0 dark:divide-stone-800">
               {THEME_SETS.filter((t) => t.group === g && (counts[t.id] ?? 1) > 0).map((t) => {
                 const s = stats[t.id];
@@ -109,11 +109,11 @@ export function CustomPuzzlesScreen() {
                     <Medallion name={t.icon} size={34} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{t.label}</span>
-                      <span className="block truncate text-xs text-stone-500">{t.description}</span>
-                      {s && s.solved > 0 && <span className="mt-0.5 block text-[12px] font-semibold text-stone-500 dark:text-stone-400">{s.solved} solved</span>}
+                      <span className="block truncate text-meta text-stone-500">{t.description}</span>
+                      {s && s.solved > 0 && <span className="mt-0.5 block text-meta font-semibold text-stone-500 dark:text-stone-400">{s.solved} solved</span>}
                     </span>
-                    {pct !== null && <span className={`text-xs font-bold ${pct >= 70 ? 'text-brand-700' : pct < 45 ? 'text-danger-700' : 'text-stone-500'}`}>{pct}%</span>}
-                    {counts[t.id] ? <span className="text-xs text-stone-500">{counts[t.id] >= 1000 ? `${(counts[t.id] / 1000).toFixed(1)}k` : counts[t.id]}</span> : null}
+                    {pct !== null && <span className={`text-meta font-bold ${pct >= 70 ? 'text-brand-700' : pct < 45 ? 'text-danger-700' : 'text-stone-500'}`}>{pct}%</span>}
+                    {counts[t.id] ? <span className="text-meta text-stone-500">{counts[t.id] >= 1000 ? `${(counts[t.id] / 1000).toFixed(1)}k` : counts[t.id]}</span> : null}
                     <ChevronRight size={16} className="text-stone-400" />
                   </button>
                 );

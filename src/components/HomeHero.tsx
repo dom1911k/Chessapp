@@ -74,19 +74,19 @@ export function HomeHero({ right }: { right?: ReactNode }) {
           <UserAvatar size={40} />
         </button>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-[12px] font-medium text-stone-500 dark:text-stone-400">{GREETING[part]}</div>
-          <div className="truncate text-[18px] font-extrabold tracking-[-0.01em]">{name}</div>
-          <div className="mt-0.5 flex items-center gap-1 text-[12px] text-stone-500 dark:text-stone-400" data-testid="home-rating">
+          <div className="truncate text-meta font-semibold text-stone-500 dark:text-stone-400">{GREETING[part]}</div>
+          <div className="truncate text-h2 font-extrabold tracking-[-0.01em]">{name}</div>
+          <div className="mt-0.5 flex items-center gap-1 text-meta text-stone-500 dark:text-stone-400" data-testid="home-rating">
             <span className="font-semibold">Rating</span>
             <span className="font-bold text-stone-800 tabular-nums dark:text-stone-100">{seen.shown === null ? '\u00a0' : Math.round(seen.shown)}</span>
-            {seen.delta && seen.delta.d !== 0 && <DeltaChip key={seen.delta.id} d={seen.delta.d} className="!ml-0.5 !text-[12px]" />}
+            {seen.delta && seen.delta.d !== 0 && <DeltaChip key={seen.delta.id} d={seen.delta.d} className="!ml-0.5 !text-meta" />}
           </div>
         </div>
         {/* The streak chip once there's a streak (a new profile sees no "0"). */}
         {streak >= 1 && (
           <span
             title={line}
-            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-bold tabular-nums transition-colors ${
+            className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-body font-bold tabular-nums transition-colors ${
               streak && doneToday ? 'bg-hue-orange-500/15 text-hue-orange-600 dark:text-hue-orange-400' : 'bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-300'
             }`}
           >
@@ -108,14 +108,14 @@ export function HomeHero({ right }: { right?: ReactNode }) {
       </div>
       {streak > 0 && !doneToday && (
         <button
-          className="animate-fade-in mx-auto mb-2 flex w-[calc(100%-2rem)] max-w-md items-center gap-2 rounded-[10px] bg-white px-3 py-2 text-left text-[13px] ring-1 ring-black/[0.06] active:brightness-95 dark:bg-stone-900 dark:ring-0"
+          className="animate-fade-in mx-auto mb-2 flex w-[calc(100%-2rem)] max-w-md items-center gap-2 rounded-[10px] bg-white px-3 py-2 text-left text-small ring-1 ring-black/[0.06] active:brightness-95 dark:bg-stone-900 dark:ring-0"
           onClick={() => push({ name: 'puzzle', mode: { kind: 'rated' } })}
         >
           <Flame size={16} className="animate-flame-breathe shrink-0 fill-hue-orange-400 text-hue-orange-500" />
           <span className="flex-1">
             Keep your <b>{streak}-day streak</b> going
           </span>
-          <span className="rounded-md bg-brand-700 px-2.5 py-0.5 text-xs font-bold text-white">Go</span>
+          <span className="rounded-md bg-brand-700 px-2.5 py-0.5 text-meta font-bold text-white">Go</span>
         </button>
       )}
     </div>

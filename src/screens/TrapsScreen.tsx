@@ -48,11 +48,11 @@ export function TrapsScreen() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold leading-tight">{t.name}</span>
-                  <span className="mt-0.5 block truncate text-xs text-stone-500">
+                  <span className="mt-0.5 block truncate text-meta text-stone-500">
                     {t.opening} · against {t.victim === 'w' ? 'White' : 'Black'}
                   </span>
                   {s && (
-                    <span className="mt-0.5 flex items-center gap-1 text-xs">
+                    <span className="mt-0.5 flex items-center gap-1 text-meta">
                       <ChessComBadge />
                       {s.faced > 0 && <span className={s.fell ? 'text-danger-700' : 'text-brand-700'}>faced {s.faced}×{s.fell ? `, fell for it ${s.fell}×` : ', never fell for it'}</span>}
                       {s.set > 0 && <span className="text-stone-500">{s.faced ? ' · ' : ''}you set it {s.set}×</span>}
@@ -81,7 +81,7 @@ export function TrapScreen({ trapId }: { trapId: string }) {
           <Segmented value={tab} onChange={setTab} options={[{ value: 'learn', label: 'See the trap' }, { value: 'drill', label: 'Drill vs Maia' }]} />
         </div>
         {st && (
-          <p className="flex items-center gap-1.5 px-3 text-sm">
+          <p className="flex items-center gap-1.5 px-3 text-body">
             <ChessComBadge /> In your games: {st.faced ? `faced ${st.faced}×${st.fell ? `, fell for it ${st.fell}×` : ''}` : ''}
             {st.set ? `${st.faced ? ' · ' : ''}you set it ${st.set}×` : ''}
           </p>
@@ -123,7 +123,7 @@ function TrapWalkthrough({ t, onDrill }: { t: Trap; onDrill: () => void }) {
           <button className="btn-secondary !px-0" aria-label="Forward" disabled={n >= t.line.length} onClick={() => setN(n + 1)}><ChevronRight size={20} /></button>
           <button className="btn-secondary !px-0" aria-label="To the end" onClick={() => setN(t.line.length)}><ChevronsRight size={20} /></button>
         </div>
-        <p className="text-center text-xs text-stone-500">
+        <p className="text-center text-meta text-stone-500">
           {n === 0 ? 'Start position' : formatLine(START_FEN, t.line.slice(0, n)).split(' ').slice(-2).join(' ')}
           {atCritical ? ' — the critical moment: red = the trap move, green = the safe move' : n > t.critical ? ' — the trap springs' : ''}
         </p>
@@ -131,7 +131,7 @@ function TrapWalkthrough({ t, onDrill }: { t: Trap; onDrill: () => void }) {
           {t.text.map((x, i) => (
             <p key={i}>{x}</p>
           ))}
-          <p className="text-sm text-stone-500">Warning sign: {t.sign}</p>
+          <p className="text-body text-stone-500">Warning sign: {t.sign}</p>
         </CoachBubble>
       </div>
     </>
@@ -251,7 +251,7 @@ function TrapDrill({ t }: { t: Trap }) {
           actions={(phase === 'won' || phase === 'failed') && <button className="btn-primary" onClick={reset}>{phase === 'won' ? 'Again' : 'Try again'}</button>}
         >
           <p>{phase === 'thinking' ? 'Checking…' : msg}</p>
-          {phase === 'move' && made > 0 && <p className="text-sm text-stone-500">Move {made + 1} of {DRILL_MOVES}</p>}
+          {phase === 'move' && made > 0 && <p className="text-body text-stone-500">Move {made + 1} of {DRILL_MOVES}</p>}
         </CoachBubble>
       </div>
     </>

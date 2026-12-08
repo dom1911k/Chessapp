@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Star } from 'lucide-react';
 import { Medallion } from '../components/Glyph';
-import { Header } from '../components/ui';
+import { Header, SectionHead } from '../components/ui';
 import { CHAPTERS, STAGES } from '../lib/course';
 import { kvGet } from '../lib/db';
 import { lessonById } from '../lib/lessons/data';
@@ -31,17 +31,14 @@ export function LibraryScreen() {
           const games = steps.flatMap((s) => (s.kind === 'model' ? [modelGameById(s.gameId)!] : [])).filter(Boolean);
           return (
             <section key={st.id}>
-              <div className="mb-2 flex items-baseline justify-between px-1">
-                <h2 className="section-title">Stage {si + 1} · {st.title}</h2>
-                <span className="text-xs font-semibold text-stone-500">{lessons.filter((l) => done.includes(l.id)).length}/{lessons.length}</span>
-              </div>
+              <SectionHead title={`Stage ${si + 1} · ${st.title}`} right={`${lessons.filter((l) => done.includes(l.id)).length} of ${lessons.length}`} />
               <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
                 {lessons.map((l) => (
                   <button key={l.id} className="flex w-full items-center gap-3 px-3 py-2.5 text-left press" onClick={() => push({ name: 'lesson', lessonId: l.id })}>
                     <Medallion name={l.icon} size={34} tint={done.includes(l.id) ? 'green' : 'stone'} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{l.title}</span>
-                      <span className="block truncate text-xs text-stone-500">{l.summary}</span>
+                      <span className="block truncate text-meta text-stone-500">{l.summary}</span>
                     </span>
                     {done.includes(l.id) && <Check size={17} strokeWidth={3} className="text-brand-700" />}
                   </button>
@@ -51,7 +48,7 @@ export function LibraryScreen() {
                     <Medallion name={g.icon} size={34} tint="gold" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{g.title}</span>
-                      <span className="block truncate text-xs text-stone-500">Model game · {g.theme}</span>
+                      <span className="block truncate text-meta text-stone-500">Model game · {g.theme}</span>
                     </span>
                     {g.id in models && (
                       <span className="flex">

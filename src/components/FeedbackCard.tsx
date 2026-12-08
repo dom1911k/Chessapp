@@ -8,7 +8,7 @@ export function FeedbackCard() {
   return (
     <div className="card space-y-2">
       <div className="section-title">Coach feedback</div>
-      <p className="text-sm text-stone-600 dark:text-stone-300">
+      <p className="text-body text-stone-600 dark:text-stone-300">
         {n === 0
           ? 'When an explanation looks wrong, tap "This explanation seems wrong" under it. The positions are collected here.'
           : `${n} flagged explanation${n === 1 ? '' : 's'}. Share the file so the coach rules can be improved.`}

@@ -100,30 +100,30 @@ export function VisionScreen() {
           {phase === 'playing' ? (
             <>
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] font-bold tracking-wider text-stone-500 uppercase">{mode === 'find' ? 'Tap the square' : 'Which square is lit?'}</div>
-                {mode === 'find' ? <div key={target} className="font-display animate-pop text-[34px] leading-none font-semibold">{target}</div> : <div className="text-sm text-stone-500">Pick its name below</div>}
+                <div className="text-label font-bold text-stone-500 uppercase">{mode === 'find' ? 'Tap the square' : 'Which square is lit?'}</div>
+                {mode === 'find' ? <div key={target} className="font-display animate-pop text-num-xl leading-none font-semibold">{target}</div> : <div className="text-body text-stone-500">Pick its name below</div>}
               </div>
               <div className="text-right">
-                <div className="font-display text-[28px] leading-none font-semibold tabular-nums">{score}</div>
-                <div className="text-[12px] text-stone-500 dark:text-stone-400">{misses ? `${misses} miss${misses === 1 ? '' : 'es'}` : 'correct'}</div>
+                <div className="font-display text-num-l leading-none font-semibold tabular-nums">{score}</div>
+                <div className="text-meta text-stone-500 dark:text-stone-400">{misses ? `${misses} miss${misses === 1 ? '' : 'es'}` : 'correct'}</div>
               </div>
             </>
           ) : phase === 'done' ? (
             <>
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] font-bold tracking-wider text-stone-500 uppercase">Time’s up</div>
-                <div className="font-display text-[30px] leading-none font-semibold">{score} <span className="text-base font-normal text-stone-500">correct</span></div>
-                <div className="mt-0.5 text-xs text-stone-500">{misses ? `${misses} wrong · ${Math.round((score / Math.max(1, score + misses)) * 100)}% right` : 'No mistakes!'}</div>
+                <div className="text-label font-bold text-stone-500 uppercase">Time’s up</div>
+                <div className="font-display text-num-l leading-none font-semibold">{score} <span className="text-title font-normal text-stone-500">correct</span></div>
+                <div className="mt-0.5 text-meta text-stone-500">{misses ? `${misses} wrong · ${Math.round((score / Math.max(1, score + misses)) * 100)}% right` : 'No mistakes!'}</div>
               </div>
-              {newBest ? <span className="chip bg-gold-300/40 text-stone-800 ring-1 ring-gold-400/60 dark:text-gold-300"><Trophy size={13} /> New best</span> : <span className="text-right text-xs text-stone-500">Best<br /><b className="text-base text-stone-800 tabular-nums dark:text-stone-100">{best}</b></span>}
+              {newBest ? <span className="chip bg-gold-300/40 text-stone-800 ring-1 ring-gold-400/60 dark:text-gold-300"><Trophy size={13} /> New best</span> : <span className="text-right text-meta text-stone-500">Best<br /><b className="text-title text-stone-800 tabular-nums dark:text-stone-100">{best}</b></span>}
             </>
           ) : (
             <>
               <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-hue-sky-100 text-hue-sky-700 dark:bg-hue-sky-500/15 dark:text-hue-sky-300"><Eye size={22} /></span>
-              <div className="min-w-0 flex-1 text-sm leading-snug">
+              <div className="min-w-0 flex-1 text-body leading-snug">
                 {mode === 'find' ? 'A square’s name appears — tap it on the board as fast as you can.' : 'A square lights up — pick its name.'} {ROUND_SECS} seconds.
               </div>
-              <span className="text-right text-xs text-stone-500">Best<br /><b className="text-base text-stone-800 tabular-nums dark:text-stone-100">{best}</b></span>
+              <span className="text-right text-meta text-stone-500">Best<br /><b className="text-title text-stone-800 tabular-nums dark:text-stone-100">{best}</b></span>
             </>
           )}
         </div>
@@ -156,8 +156,8 @@ export function VisionScreen() {
                   {isFlash && <span className={`absolute inset-0 ${flash!.ok ? 'bg-brand-500/55' : 'bg-danger-500/55'}`} />}
                   {(coords || phase !== 'playing') && (
                     <>
-                      {col === 0 && <span className="absolute top-0.5 left-1 text-[10px] font-bold opacity-60" style={{ color: light ? theme.dark : theme.light }}>{sq[1]}</span>}
-                      {row === 7 && <span className="absolute right-1 bottom-0 text-[10px] font-bold opacity-60" style={{ color: light ? theme.dark : theme.light }}>{sq[0]}</span>}
+                      {col === 0 && <span data-art className="absolute top-0.5 left-1 text-[10px] font-bold opacity-60" style={{ color: light ? theme.dark : theme.light }}>{sq[1]}</span>}
+                      {row === 7 && <span data-art className="absolute right-1 bottom-0 text-[10px] font-bold opacity-60" style={{ color: light ? theme.dark : theme.light }}>{sq[0]}</span>}
                     </>
                   )}
                 </button>
@@ -170,7 +170,7 @@ export function VisionScreen() {
         {phase === 'playing' && mode === 'name' && (
           <div className="grid grid-cols-4 gap-2">
             {options.map((o) => (
-              <button key={o} className="btn-secondary !py-3 text-lg font-bold tracking-wide" onClick={() => answer(o)}>
+              <button key={o} className="btn-secondary !py-3 text-cta font-bold tracking-wide" onClick={() => answer(o)}>
                 {o}
               </button>
             ))}
@@ -193,10 +193,10 @@ export function VisionScreen() {
             <div className="px-1">
               <Toggle checked={coords} onChange={setCoords} label="Show coordinates while playing" />
             </div>
-            <button className="btn-primary w-full !py-3.5 text-base" onClick={start}>
+            <button className="btn-primary w-full !py-3.5 text-cta" onClick={start}>
               {phase === 'done' ? <><RotateCcw size={18} /> Play again</> : <><Play size={18} /> Start</>}
             </button>
-            {sidePick === 'random' && <p className="text-center text-xs text-stone-500">Random side rounds don’t count towards your best.</p>}
+            {sidePick === 'random' && <p className="text-center text-meta text-stone-500">Random side rounds don’t count towards your best.</p>}
           </div>
         )}
       </div>

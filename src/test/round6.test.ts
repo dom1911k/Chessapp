@@ -224,7 +224,7 @@ describe('round 6 · 2 Your week', async () => {
     await db.games.add(game(nextWeek(mon, -1) + 3600e3, { summary: { accuracy: 54, counts: { best: 2, good: 0, inaccuracy: 0, mistake: 0, blunder: 2 }, biggestMistakePly: null } }) as never);
     const prev = await weekStats(nextWeek(mon, -1));
     const html2 = renderToStaticMarkup(createElement(WeekBody, { week: w, prev, tab: 'last', onClose: () => undefined }));
-    expect(html2).toContain('was 54%');
+    expect(html2).toContain('was 54.0');
     expect(html2).toContain('was 2.0');
     // Fewer blunders (1 vs 2): the trend icon is green; accuracy up too.
     expect(html2.match(/data-better="true"/g)).toHaveLength(2);

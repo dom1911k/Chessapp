@@ -65,8 +65,8 @@ export function CollectionScreen() {
                   </span>
                 )}
               </div>
-              <span className="text-sm leading-tight font-semibold">{c.name}</span>
-              <span className={`text-[12px] leading-tight ${open ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`}>
+              <span className="text-body leading-tight font-semibold">{c.name}</span>
+              <span className={`text-meta leading-tight ${open ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`}>
                 {on ? 'In use' : open ? (c.unlock.kind === 'free' ? 'Tap to use' : 'Unlocked · tap to use') : unlockText(c.unlock)}
               </span>
             </button>

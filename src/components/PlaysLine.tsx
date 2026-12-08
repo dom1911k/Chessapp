@@ -10,7 +10,7 @@ export function PlaysLine({ o }: { o: Opponent }) {
   const qs = ids.map(quirkById).filter((q): q is NonNullable<typeof q> => !!q);
   if (!qs.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-[12px]" data-testid="plays-line">
+    <div className="flex flex-wrap items-center gap-1.5 text-meta" data-testid="plays-line">
       <span className="text-stone-500 dark:text-stone-400">{o.typePool ? 'Plays one of:' : 'Plays:'}</span>
       {qs.map((q) => (
         <span key={q.id} className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-200" data-type={q.id}>

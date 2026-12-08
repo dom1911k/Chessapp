@@ -55,14 +55,14 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
             <span key={k} className={`h-1.5 flex-1 rounded-full transition-colors ${k <= step ? 'bg-brand-500' : 'bg-stone-300 dark:bg-stone-800'}`} />
           ))}
         </div>
-        <button className="px-2 py-2 text-sm font-semibold text-stone-500" onClick={() => void close(false)}>Skip</button>
+        <button className="px-2 py-2 text-body font-semibold text-stone-500" onClick={() => void close(false)}>Skip</button>
       </div>
 
       <div key={step} className="animate-pop mx-auto flex w-full max-w-md flex-1 flex-col overflow-y-auto px-6 pt-6 pb-4">
         {step === 0 && (
           <div className="flex flex-1 flex-col items-center justify-center text-center">
             <Portrait id="coach" mood="happy" size={132} className="shadow-[0_18px_40px_-16px_rgba(27,90,60,0.6)]" />
-            <h1 className="mt-5 font-display text-[30px] leading-tight font-semibold">Hi, I’m Coach Sam</h1>
+            <h1 className="mt-5 font-display text-h1 font-semibold">Hi, I’m Coach Sam</h1>
             <p className="mt-2 text-stone-600 dark:text-stone-300">I’ll help you get better at chess — a little every day, at your own pace.</p>
             <div className="mt-6 w-full space-y-2.5 text-left">
               {[
@@ -74,17 +74,17 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[32%] bg-brand-100 text-brand-700 dark:bg-brand-700/25 dark:text-brand-100">{icon}</span>
                   <span className="min-w-0">
                     <span className="block font-semibold leading-tight">{t}</span>
-                    <span className="mt-0.5 block text-xs text-stone-500">{s}</span>
+                    <span className="mt-0.5 block text-meta text-stone-500">{s}</span>
                   </span>
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-xs text-stone-500">Everything works offline, and your data stays on your phone.</p>
+            <p className="mt-4 text-meta text-stone-500">Everything works offline, and your data stays on your phone.</p>
           </div>
         )}
         {step === 1 && (
           <>
-            <h1 className="font-display text-[26px] leading-tight font-semibold">Choose your picture</h1>
+            <h1 className="font-display text-h1 font-semibold">Choose your picture</h1>
             <p className="mt-1 text-stone-600 dark:text-stone-300">This is you in games and on your profile. You can change it any time.</p>
             <div className="mt-5 grid grid-cols-4 gap-3">
               {AVATARS.map((a) => (
@@ -97,7 +97,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         )}
         {step === 2 && (
           <>
-            <h1 className="font-display text-[26px] leading-tight font-semibold">How much chess do you know?</h1>
+            <h1 className="font-display text-h1 font-semibold">How much chess do you know?</h1>
             <p className="mt-1 text-stone-600 dark:text-stone-300">So I can start you in the right place.</p>
             <div className="mt-5 space-y-3">
               {EXPERIENCE.map((e) => {
@@ -106,8 +106,8 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                   <button key={e.id} aria-pressed={on} className={`card tile flex w-full items-center gap-3 !p-4 text-left ${on ? '!ring-2 !ring-brand-500' : ''}`} onClick={() => setExp(e.id)}>
                     <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${on ? 'bg-brand-700 text-white' : 'ring-2 ring-stone-300 dark:ring-stone-600'}`}>{on && <Check size={14} strokeWidth={3.5} />}</span>
                     <span>
-                      <span className="block text-[17px] font-semibold leading-tight">{e.title}</span>
-                      <span className="mt-0.5 block text-sm text-stone-500">{e.sub}</span>
+                      <span className="block text-item font-bold">{e.title}</span>
+                      <span className="mt-0.5 block text-body text-stone-500">{e.sub}</span>
                     </span>
                   </button>
                 );
@@ -117,17 +117,17 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         )}
         {step === 3 && (
           <>
-            <h1 className="font-display text-[26px] leading-tight font-semibold">How often do you want to train?</h1>
+            <h1 className="font-display text-h1 font-semibold">How often do you want to train?</h1>
             <p className="mt-1 text-stone-600 dark:text-stone-300">A day counts when you play a game, solve a puzzle or finish a lesson. Rest days never reset anything.</p>
             <div className="mt-6 flex justify-between gap-2">
               {GOAL_CHOICES.map((n) => (
                 <button key={n} aria-pressed={goal === n} className={`flex h-16 flex-1 flex-col items-center justify-center rounded-[10px] transition active:scale-95 ${goal === n ? 'bg-brand-700 text-white shadow-[0_8px_18px_-8px_rgba(27,90,60,0.8)]' : 'bg-white ring-1 ring-stone-200 dark:bg-white/5 dark:ring-white/10'}`} onClick={() => setGoal(n)}>
-                  <span className="font-display text-2xl leading-none font-semibold">{n}</span>
-                  <span className={`mt-1 text-xs font-semibold ${goal === n ? 'text-white/80' : 'text-stone-500'}`}>{n === 7 ? 'every day' : 'days'}</span>
+                  <span className="font-display text-h1 leading-none font-semibold">{n}</span>
+                  <span className={`mt-1 text-meta font-semibold ${goal === n ? 'text-white/80' : 'text-stone-500'}`}>{n === 7 ? 'every day' : 'days'}</span>
                 </button>
               ))}
             </div>
-            <p className="mt-4 text-center text-sm text-stone-500">{goal <= 3 ? 'A steady pace. Small and regular beats big and rare.' : goal <= 5 ? 'A solid habit — you will notice the difference within weeks.' : 'Every day! Even ten minutes counts.'} · {goal} days a week</p>
+            <p className="mt-4 text-center text-body text-stone-500">{goal <= 3 ? 'A steady pace. Small and regular beats big and rare.' : goal <= 5 ? 'A solid habit — you will notice the difference within weeks.' : 'Every day! Even ten minutes counts.'} · {goal} days a week</p>
           </>
         )}
         {step === 4 && (
@@ -136,12 +136,12 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
               <AvatarImg id={settings.avatar} size={84} />
               {plan.first === 'game' && opp && (
                 <>
-                  <span className="text-xs font-bold tracking-widest text-stone-500 uppercase">vs</span>
+                  <span className="text-meta font-bold tracking-widest text-stone-500 uppercase">vs</span>
                   <Portrait id={opp.id} size={84} mood="happy" />
                 </>
               )}
             </div>
-            <h1 className="mt-5 font-display text-[28px] leading-tight font-semibold">You’re all set</h1>
+            <h1 className="mt-5 font-display text-h1 font-semibold">You’re all set</h1>
             <p className="mt-2 text-stone-600 dark:text-stone-300">{plan.line}</p>
           </div>
         )}
@@ -149,11 +149,11 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
       <div className="safe-pb-4 mx-auto w-full max-w-md px-6 pt-1">
         {step < STEPS - 1 ? (
-          <button className="btn-primary w-full !rounded-[10px] !py-4 font-display text-lg" onClick={next}>{step === 0 ? 'Let’s go' : 'Continue'}</button>
+          <button className="btn-primary w-full !rounded-[10px] !py-4 font-display text-cta" onClick={next}>{step === 0 ? 'Let’s go' : 'Continue'}</button>
         ) : (
           <>
-            <button className="btn-primary w-full !rounded-[10px] !py-4 font-display text-lg" onClick={() => void close(true)}>{plan.cta}</button>
-            <button className="mt-2 w-full py-2 text-sm font-semibold text-stone-500" onClick={() => void close(false)}>Look around first</button>
+            <button className="btn-primary w-full !rounded-[10px] !py-4 font-display text-cta" onClick={() => void close(true)}>{plan.cta}</button>
+            <button className="mt-2 w-full py-2 text-body font-semibold text-stone-500" onClick={() => void close(false)}>Look around first</button>
           </>
         )}
       </div>

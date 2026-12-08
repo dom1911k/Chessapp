@@ -58,7 +58,7 @@ export function Bracket({ c }: { c: CupState }) {
         const next = c.rounds[col + 1];
         return (
           <div key={label} className="flex min-w-0 flex-col" data-col={col}>
-            <div className="mb-1.5 text-center text-[11px] font-bold tracking-wider text-stone-500 uppercase dark:text-stone-400">{label}</div>
+            <div className="mb-1.5 text-center text-label font-bold text-stone-500 uppercase dark:text-stone-400">{label}</div>
             <div className="flex flex-1 flex-col justify-around gap-1">
               {Array.from({ length: SIZES[col] }, (_, i) => {
                 const id = players[i];
@@ -75,7 +75,7 @@ export function Bracket({ c }: { c: CupState }) {
                     data-player={id}
                   >
                     <PlayerAvatar c={c} id={id} size={18} className="shrink-0 rounded-[4px]" />
-                    <span className={`relative min-w-0 truncate text-[12px] ${win || (col === 2 && champ === id) ? 'font-extrabold' : 'font-medium'} ${you ? 'text-brand-700 dark:text-brand-500' : ''}`}>
+                    <span className={`relative min-w-0 truncate text-meta ${win || (col === 2 && champ === id) ? 'font-extrabold' : 'font-semibold'} ${you ? 'text-brand-700 dark:text-brand-500' : ''}`}>
                       {bracketName(nameOf(c, id))}
                       {out && <i aria-hidden className="br-strike absolute inset-x-0 top-1/2 h-px origin-left bg-current" />}
                     </span>
@@ -85,7 +85,7 @@ export function Bracket({ c }: { c: CupState }) {
               {col === 2 && (
                 <div className="mt-1 flex flex-col items-center text-center" data-testid="bracket-trophy">
                   <CupTrophy tier={c.tier} size={40} lit={champ === YOU} />
-                  <span className="mt-0.5 text-[11px] leading-tight font-semibold text-stone-500 dark:text-stone-400">{champ ? (champ === YOU ? 'Yours' : `${nameOf(c, champ)} won`) : 'Win 3 to lift it'}</span>
+                  <span className="mt-0.5 text-caption leading-tight font-semibold text-stone-500 dark:text-stone-400">{champ ? (champ === YOU ? 'Yours' : `${nameOf(c, champ)} won`) : 'Win 3 to lift it'}</span>
                 </div>
               )}
             </div>

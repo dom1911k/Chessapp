@@ -52,17 +52,17 @@ export function MoreScreen() {
         <button className="card tile flex w-full items-center gap-3 !p-3 text-left transition-[filter] active:brightness-95" onClick={() => push({ name: 'profile' })}>
           <UserAvatar size={56} />
           <span className="flex-1">
-            <span className="block text-lg font-bold">{ccUser || 'You'}</span>
-            <span className="mt-0.5 flex items-center gap-1 text-[13px] text-stone-500 dark:text-stone-400" data-testid="more-rating">
+            <span className="block text-title font-bold">{ccUser || 'You'}</span>
+            <span className="mt-0.5 flex items-center gap-1 text-small text-stone-500 dark:text-stone-400" data-testid="more-rating">
               Rating <SeenNumber k="more.rating" value={rating} className="font-bold text-stone-800 dark:text-stone-100" />
             </span>
           </span>
-          <span className="text-sm font-semibold text-brand-700 dark:text-brand-500">Profile and stats</span>
+          <span className="text-body font-semibold text-brand-700 dark:text-brand-500">Profile and stats</span>
           <ChevronRight size={18} className="text-stone-400" />
         </button>
         {GROUPS.map((g) => (
           <section key={g.title}>
-            <h2 className="mb-1.5 section-title">{g.title}</h2>
+            <h2 className="section-title">{g.title}</h2>
             <div className="card divide-y divide-stone-100 overflow-hidden !p-0 dark:divide-white/[0.06]">
               {g.items.map((it) => (
                 <Row key={it.label} item={it} tint={g.title === 'Rewards' ? 'gold' : 'green'} onClick={() => push(it.to)} />
@@ -108,9 +108,9 @@ function BackupReminder() {
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-300">
           <HardDriveDownload size={18} />
         </span>
-        <p className="min-w-0 flex-1 pt-1.5 text-[15px] leading-snug font-semibold">Your games and progress live only on this phone.</p>
+        <p className="min-w-0 flex-1 pt-1.5 text-item leading-snug font-semibold">Your games and progress live only on this phone.</p>
       </div>
-      {err && <p className="text-[13px] text-danger-700">{err}</p>}
+      {err && <p className="text-small text-danger-700">{err}</p>}
       <div className="flex gap-2">
         <button className="btn-primary flex-1" disabled={busy} onClick={() => void backUp()} data-testid="backup-now">
           Back up
@@ -144,7 +144,7 @@ function Row({ item, onClick, tint = 'stone' }: { item: Item; onClick: () => voi
       <span className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[32%] ${TINT[tint]}`}>{item.icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold leading-tight">{item.label}</span>
-        {item.sub && <span className="mt-0.5 block truncate text-xs text-stone-500">{item.sub}</span>}
+        {item.sub && <span className="mt-0.5 block truncate text-meta text-stone-500">{item.sub}</span>}
       </span>
       <ChevronRight size={17} className="shrink-0 text-stone-400" />
     </button>

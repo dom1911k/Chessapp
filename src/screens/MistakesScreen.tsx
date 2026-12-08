@@ -59,7 +59,7 @@ export function MistakesScreen() {
               <p>
                 Your most common mistake is <b>{THEMES[top.theme].label.toLowerCase()}</b>: it came up in {top.games} of {plural(r.games, 'game')} ({Math.round(top.share * 100)}%), most often in the {mostPhase(top.phases).toLowerCase()}.
               </p>
-              <p className="text-sm">{THEMES[top.theme].lesson}</p>
+              <p className="text-body">{THEMES[top.theme].lesson}</p>
             </CoachBubble>
             {causes && <CauseBreakdown r={causes} title="Why your mistakes happen" />}
             <PhaseBar phases={r.phases} />
@@ -85,7 +85,7 @@ function PhaseBar({ phases }: { phases: Record<Phase, number> }) {
       <div className="flex h-3 overflow-hidden rounded-full">
         {PHASES.map((p) => phases[p] > 0 && <div key={p} className={color[p]} style={{ width: `${(phases[p] / total) * 100}%` }} />)}
       </div>
-      <div className="flex justify-between text-xs text-stone-500">
+      <div className="flex justify-between text-meta text-stone-500">
         {PHASES.map((p) => (
           <span key={p} className="flex items-center gap-1">
             <span className={`h-2 w-2 rounded-full ${color[p]}`} /> {PHASE_LABEL[p]} {Math.round((phases[p] / total) * 100)}%
@@ -114,7 +114,7 @@ function ThemeRow({ t, total, max, open, onToggle }: { t: MistakeTheme; total: n
           <span className="mt-1 block h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
             <span className="block h-full rounded-full bg-hue-amber-500" style={{ width: `${(t.share / max) * 100}%` }} />
           </span>
-          <span className="mt-0.5 block text-xs text-stone-500">
+          <span className="mt-0.5 block text-meta text-stone-500">
             {t.games} of {plural(total, 'game')} · {t.count}× in all · most in the {mostPhase(t.phases).toLowerCase()} · as White {t.colors.w}, as Black {t.colors.b}
           </span>
         </span>
@@ -122,31 +122,31 @@ function ThemeRow({ t, total, max, open, onToggle }: { t: MistakeTheme; total: n
       </button>
       {open && (
         <div className="mt-2 space-y-2">
-          <p className="text-sm">{info.lesson}</p>
+          <p className="text-body">{info.lesson}</p>
           {t.trend && (
-            <p className="text-xs text-stone-500">
+            <p className="text-meta text-stone-500">
               Last 20 games: {Math.round(t.trend.recent * 100)}% · the 20 before: {Math.round(t.trend.before * 100)}%
             </p>
           )}
-          <button className="btn-primary w-full !py-2 text-sm" onClick={() => push({ name: 'practice', theme: t.theme })}>
+          <button className="btn-primary w-full !py-2 text-body" onClick={() => push({ name: 'practice', theme: t.theme })}>
             Practise {info.label.toLowerCase()}
           </button>
           <div className="section-title">Where it happened</div>
           {t.examples.slice(0, shown).map((e, k) => (
             <div key={`${e.gameId}:${e.ply}`} className="rounded-xl bg-stone-50 p-2 dark:bg-stone-800/50">
               <div className="flex items-center gap-2">
-                <button className="min-w-0 flex-1 text-left text-sm" onClick={() => setPeek(peek === k ? null : k)}>
+                <button className="min-w-0 flex-1 text-left text-body" onClick={() => setPeek(peek === k ? null : k)}>
                   <span className={`font-bold ${e.cls === 'blunder' ? 'text-danger-700' : 'text-warn-700'}`}>
                     {Math.floor(e.ply / 2) + 1}{e.color === 'w' ? '.' : '…'} {e.san}
                   </span>
                   {e.better && <span className="text-stone-500"> — better {e.better}</span>}
-                  <span className="block truncate text-xs text-stone-500">
+                  <span className="block truncate text-meta text-stone-500">
                     {e.source === 'chess.com' && <ChessComBadge className="mr-1" />}
                     {formatDate(e.endedAt)}
                     {e.opponent ? ` · vs ${e.opponent}` : ''} · {PHASE_LABEL[e.phase].toLowerCase()}
                   </span>
                 </button>
-                <button className="btn-secondary !px-2.5 !py-1 text-xs" onClick={() => push({ name: 'review', gameId: e.gameId, ply: e.ply })}>
+                <button className="btn-secondary !px-2.5 !py-1 text-meta" onClick={() => push({ name: 'review', gameId: e.gameId, ply: e.ply })}>
                   Open
                 </button>
               </div>
@@ -158,7 +158,7 @@ function ThemeRow({ t, total, max, open, onToggle }: { t: MistakeTheme; total: n
             </div>
           ))}
           {t.examples.length > shown && (
-            <button className="btn-ghost w-full text-sm" onClick={() => setShown(shown + 10)}>
+            <button className="btn-ghost w-full text-body" onClick={() => setShown(shown + 10)}>
               Show more ({t.examples.length - shown} left)
             </button>
           )}

@@ -184,7 +184,7 @@ export function LevelUpPanel({ from, to, board, instant, closing, onClose, onClo
         <div ref={badge} className="absolute top-[46%] left-1/2 opacity-0" style={{ transform: 'translate(-50%,-50%)' }}>
           <PathBadge tier={a.i} level={done} size={86} tilt={-14} />
         </div>
-        <div ref={text} className="absolute inset-x-0 top-[calc(46%+52px)] text-center text-[15px] font-extrabold text-white opacity-0 [text-shadow:0_2px_8px_rgba(0,0,0,.6)]" data-testid="level-text">
+        <div ref={text} className="absolute inset-x-0 top-[calc(46%+52px)] text-center text-item font-extrabold text-white opacity-0 [text-shadow:0_2px_8px_rgba(0,0,0,.6)]" data-testid="level-text">
           You Completed Level {done}!
         </div>
       </div>
@@ -204,7 +204,7 @@ export function LevelUpPanel({ from, to, board, instant, closing, onClose, onClo
             }}
             data-testid="levelup-seepath"
           >
-            <span className="flex items-center gap-0.5 rounded-full py-1 pr-1.5 pl-2.5 text-[13px] font-bold text-white backdrop-blur-sm" style={{ background: 'rgba(20,30,15,.55)' }}>
+            <span className="flex items-center gap-0.5 rounded-full py-1 pr-1.5 pl-2.5 text-small font-bold text-white backdrop-blur-sm" style={{ background: 'rgba(20,30,15,.55)' }}>
               See path <ChevronRight size={15} strokeWidth={2.6} />
             </span>
           </button>
@@ -263,11 +263,11 @@ export function TierUpCard({ board, onClose, onOpenPath }: { board: number; onCl
     // shows un-animated while its window onto the new board is being drawn).
     <div ref={root} className="fixed inset-0 z-[70] flex flex-col items-center justify-center overflow-hidden px-6 text-center text-white" style={{ background: `radial-gradient(circle at 50% 24%, color-mix(in srgb, ${MAT[t][1]} 38%, #161412), #141210 62%)`, animation: 'fade-in 300ms ease both' }} data-testid="tierup-card">
       <div className="tc-rays pointer-events-none absolute top-[30%] left-1/2 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'repeating-conic-gradient(rgba(255,236,190,.22) 0 7deg,transparent 7deg 18deg)', animation: 'ppspin 30s linear infinite' }} />
-      <div className="tc-lab relative mb-2 text-[11px] font-extrabold tracking-[0.14em] text-[#f7c631] uppercase opacity-0">New board unlocked</div>
+      <div className="tc-lab relative mb-2 text-label font-extrabold text-[#f7c631] uppercase opacity-0">New board unlocked</div>
       <div ref={crest} className="relative opacity-0">
         <PathBadge tier={t} level={1} size={120} />
       </div>
-      <div className="tc-name relative mt-2 text-[30px] font-extrabold tracking-[-0.01em]">
+      <div className="tc-name relative mt-2 text-num-l font-extrabold tracking-[-0.01em]">
         {[...name].map((c, i) => (
           <span key={i} className="inline-block opacity-0">
             {c === ' ' ? ' ' : c}
@@ -277,7 +277,7 @@ export function TierUpCard({ board, onClose, onOpenPath }: { board: number; onCl
       <div ref={win} className="isoWin relative mt-3 overflow-hidden rounded-2xl opacity-0 shadow-[0_18px_40px_rgba(0,0,0,.55)] ring-1 ring-white/15" style={{ width: 310, height: 150, background: ISO.TH[t].g[0] }}>
         <div className="isoIn absolute inset-x-0 top-0" />
       </div>
-      <ul className="relative mt-4 space-y-1 text-[14px] font-semibold text-white/90">
+      <ul className="relative mt-4 space-y-1 text-body font-semibold text-white/90">
         <li className="tc-perk opacity-0">
           Every puzzle pays ×{BOARD_FACTORS[t]} <s className="text-white/45">×{BOARD_FACTORS[prev]}</s>
         </li>
@@ -285,10 +285,10 @@ export function TierUpCard({ board, onClose, onOpenPath }: { board: number; onCl
         <li className="tc-perk opacity-0">{board > 7 ? `Levels cost a little more · ${round5(60 * BOARD_FACTORS[7])}+ a day` : PROMPT_LINE[t]}</li>
       </ul>
       <div className="tc-btns relative mt-6 flex w-full max-w-xs flex-col items-center gap-3 opacity-0">
-        <button className="btn-primary w-full !py-3 text-base" onClick={onClose} data-testid="tierup-keep">
+        <button className="btn-primary w-full !py-3 text-cta" onClick={onClose} data-testid="tierup-keep">
           Keep climbing
         </button>
-        <button className="text-sm font-bold text-white underline" onClick={onOpenPath ?? onClose}>
+        <button className="text-body font-bold text-white underline" onClick={onOpenPath ?? onClose}>
           See your new board
         </button>
       </div>
@@ -306,7 +306,7 @@ export function LevelBanner({ points, onDone }: { points: number; onDone: () => 
   return (
     <div className="pointer-events-none absolute inset-0 z-40 flex flex-col items-center justify-center bg-black/55" data-testid="level-banner">
       <PathBadge tier={p.tier} level={p.level} size={86} />
-      <div className="mt-2 text-lg font-extrabold text-white">Level {p.level}</div>
+      <div className="mt-2 text-h2 font-extrabold text-white">Level {p.level}</div>
     </div>
   );
 }

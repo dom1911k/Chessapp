@@ -18,6 +18,9 @@ export function odoStr(el: HTMLElement | null | undefined, s: string) {
 /** A whole number on an odometer, with thousands separators. */
 export const odo = (el: HTMLElement | null | undefined, val: number) => odoStr(el, Math.round(val).toLocaleString('en-US'));
 
+/** Accuracy reads the same everywhere (round 11): one decimal, no % sign, as chess.com shows it ("58.0"). */
+export const fmtAcc = (v: number | null | undefined, empty = '–') => (v === null || v === undefined || !Number.isFinite(v) ? empty : v.toFixed(1));
+
 /** Format a number for display: thousands separators, or a fixed number of decimals. */
 export const fmtNum = (v: number, decimals = 0) => (decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString('en-US'));
 

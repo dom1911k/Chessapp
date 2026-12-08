@@ -22,13 +22,13 @@ export function ResetRecordsCard() {
   };
   return (
     <div className="card" data-testid="reset-records">
-      <div className="mb-1 section-title">Fresh start against the bots</div>
-      <p className="text-sm text-stone-500">Clear your records against every bot and start the ladder again from {OPPONENTS[0].name} ({START}). Your game history stays.</p>
+      <div className="section-title">Fresh start against the bots</div>
+      <p className="text-body text-stone-500">Clear your records against every bot and start the ladder again from {OPPONENTS[0].name} ({START}). Your game history stays.</p>
       <button className="btn-secondary mt-3 w-full" disabled={done} onClick={() => setOpen(true)}>
         {done ? 'Done — fresh start' : 'Start fresh against the bots…'}
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Fresh start against the bots?">
-        <div className="space-y-3 text-sm">
+        <div className="space-y-3 text-body">
           <p>Every bot's wins, draws, losses, badges and special challenges are cleared, and only the first three opponents are open again.</p>
           <label className="flex items-center gap-2 font-semibold">
             <input type="checkbox" checked={rating} onChange={(e) => setRating(e.target.checked)} className="h-5 w-5 accent-brand-600" />

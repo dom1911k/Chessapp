@@ -68,7 +68,7 @@ export function MoveHistory({ plies, startFen, view, onView, arrows = true }: { 
   return (
     <div className="card flex min-h-0 flex-col !p-0">
       <div className="flex items-center justify-between border-b border-stone-100 px-3 py-1.5 dark:border-stone-800">
-        <span className="text-[11px] font-bold tracking-[0.08em] text-stone-500 uppercase">Moves</span>
+        <span className="text-label font-bold text-stone-500 uppercase">Moves</span>
         {arrows && <div className="flex items-center">
           {[
             { icon: <ChevronFirst size={20} />, label: 'First position', to: -1, off: shown <= -1 },
@@ -83,11 +83,11 @@ export function MoveHistory({ plies, startFen, view, onView, arrows = true }: { 
         </div>}
       </div>
       <div ref={ref} className="min-h-0 flex-1 overflow-y-auto px-2 py-1.5">
-        {rows.length === 0 && <p className="px-1 py-2 text-sm text-stone-500">No moves yet — your turn to start.</p>}
-        <div className="grid grid-cols-[2.25rem_1fr_1fr] items-center gap-x-1 gap-y-0.5 text-[15px]">
+        {rows.length === 0 && <p className="px-1 py-2 text-body text-stone-500">No moves yet — your turn to start.</p>}
+        <div className="grid grid-cols-[2.25rem_1fr_1fr] items-center gap-x-1 gap-y-0.5 text-item">
           {rows.map(([w, b], r) => (
             <div key={r} className="contents">
-              <span className="text-sm text-stone-500 tabular-nums">{startNo + r}.</span>
+              <span className="text-body text-stone-500 tabular-nums">{startNo + r}.</span>
               {cell(w)}
               {cell(b)}
             </div>

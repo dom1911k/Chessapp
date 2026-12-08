@@ -44,7 +44,7 @@ export function PracticeScreen({ theme }: { theme: Theme }) {
             <>
               <p className="font-semibold">Let's turn that mistake into a lesson.</p>
               <p>{info.lesson}</p>
-              <p className="text-sm text-stone-500">Takes about 2 minutes.</p>
+              <p className="text-body text-stone-500">Takes about 2 minutes.</p>
             </>
           )}
         </CoachBubble>
@@ -78,9 +78,9 @@ function Step({ n, icon, title, sub, done, onClick }: { n: number; icon: string;
     <button className="card tile flex w-full items-center gap-3 !p-3 text-left transition-[filter] active:brightness-95" onClick={onClick}>
       <Medallion name={icon} tint={done ? 'green' : 'gold'} />
       <span className="flex-1">
-        <span className="block text-xs font-semibold text-stone-500 uppercase">Step {n}</span>
+        <span className="block text-meta font-semibold text-stone-500 uppercase">Step {n}</span>
         <span className="block font-semibold">{title}</span>
-        <span className="block text-xs text-stone-500">{sub}</span>
+        <span className="block text-meta text-stone-500">{sub}</span>
       </span>
       {done ? <CircleCheck size={20} className="text-brand-700" /> : <ChevronRight size={20} className="text-stone-400" />}
     </button>

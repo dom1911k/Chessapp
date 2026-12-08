@@ -81,7 +81,7 @@ function FeedBubble({ it, compact, flag, type }: { it: FeedItem; compact?: boole
       {verdict && <MoveVerdict p={p!} index={it.ply} />}
       <div className="space-y-1" onClick={shown < total ? skip : undefined}>
         {words.map((line, i) => (
-          <p key={i} className={it.kind === 'opening' && i === 0 ? 'text-[16px] font-bold' : ''}>
+          <p key={i} className={it.kind === 'opening' && i === 0 ? 'text-title font-bold' : ''}>
             {/* Every word is laid out from the start (hidden ones invisible) so the card never jumps in size. */}
             {line.map((w, j) => (
               <span key={j} className={`transition-opacity duration-200 ${index++ < shown ? '' : 'opacity-0'}`}>
@@ -148,20 +148,20 @@ export function CoachCard({ safetyMessages, onHistory }: { safetyMessages: strin
   return (
     <div className="space-y-2">
       {stale && myTurn && !s.quiz && (
-        <p className="flex items-center gap-2 px-1 text-[15px] font-bold" data-testid="your-move">
+        <p className="flex items-center gap-2 px-1 text-item font-bold" data-testid="your-move">
           <span className="h-2 w-2 rounded-full bg-brand-500" /> Your move
         </p>
       )}
       {card}
       {/* (Not while a question is open: "your knight is undefended" would answer it.) */}
       {!s.precheck && !s.quiz && safetyMessages.length > 0 && settings.safetyOverlay && (
-        <p className="flex items-start gap-1.5 px-1 text-[13px] text-stone-600 dark:text-stone-300">
+        <p className="flex items-start gap-1.5 px-1 text-small text-stone-600 dark:text-stone-300">
           <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-700" />
           {safetyMessages.join(' ')}
         </p>
       )}
       {/* (While a question is open it says what to do, so this row steps aside too.) */}
-      {!s.quiz && <div className="flex items-center justify-between px-1 text-xs text-stone-500">
+      {!s.quiz && <div className="flex items-center justify-between px-1 text-meta text-stone-500">
         <span className="flex items-center gap-1.5">
           {s.phase === 'analyzing' ? (
             <>
@@ -190,8 +190,8 @@ export function QuizBubble() {
   const skip = usePlay((s) => s.skipQuiz);
   const res = q.result;
   return (
-    <div className="surface-light rounded-[10px] bg-[#eef6e6] px-3.5 py-3 text-[15px] leading-snug text-[#312e2b] ring-1 ring-brand-500/50 animate-pop" data-testid="quiz" data-state={res ? (res.ok ? 'right' : 'wrong') : 'open'}>
-      <div className="mb-1 flex items-center gap-1 text-[11px] font-bold tracking-[0.06em] text-brand-700 uppercase">
+    <div className="surface-light rounded-[10px] bg-[#eef6e6] px-3.5 py-3 text-item leading-snug text-[#312e2b] ring-1 ring-brand-500/50 animate-pop" data-testid="quiz" data-state={res ? (res.ok ? 'right' : 'wrong') : 'open'}>
+      <div className="mb-1 flex items-center gap-1 text-label font-bold text-brand-700 uppercase">
         <CircleHelp size={12} /> Quick question
       </div>
       <p>{q.prompt}</p>
@@ -202,7 +202,7 @@ export function QuizBubble() {
         </p>
       ) : (
         <div className="mt-2 flex justify-end">
-          <button className="rounded-[8px] bg-brand-500/15 px-3 py-1.5 text-[13px] font-bold text-brand-700 press" onClick={skip} data-testid="quiz-skip">Skip</button>
+          <button className="rounded-[8px] bg-brand-500/15 px-3 py-1.5 text-small font-bold text-brand-700 press" onClick={skip} data-testid="quiz-skip">Skip</button>
         </div>
       )}
     </div>
@@ -240,12 +240,12 @@ function MoveVerdict({ p, index }: { p: PlyRecord; index: number }) {
   const after = p.evalAfter;
   const fmt = (x: NonNullable<PlyRecord['evalAfter']>) => formatScore(x).replace('-', '−');
   return (
-    <p className="mb-1 flex items-center gap-1.5 text-[15px] font-bold">
+    <p className="mb-1 flex items-center gap-1.5 text-item font-bold">
       <ReviewIcon cls={cls} size={20} />
       <span className="min-w-0 flex-1">
         {p.san} <span style={{ color: ink }}>{RC[cls].verdict}</span>
       </span>
-      {before && after && <span className="shrink-0 rounded-md bg-black/[0.05] px-1.5 py-0.5 text-[11px] font-semibold text-stone-600 tabular-nums">{fmt(before)} → {fmt(after)}</span>}
+      {before && after && <span className="shrink-0 rounded-md bg-black/[0.05] px-1.5 py-0.5 text-caption font-semibold text-stone-600 tabular-nums">{fmt(before)} → {fmt(after)}</span>}
     </p>
   );
 }
@@ -258,7 +258,7 @@ function MoveLines({ p }: { p: PlyRecord }) {
   const better = c?.bestSan && !c.namesBest ? c.bestSan : null;
   if (!better && !reply) return null;
   return (
-    <div className="mt-1.5 space-y-0.5 rounded-[8px] bg-black/[0.04] px-2.5 py-1.5 text-[13px]">
+    <div className="mt-1.5 space-y-0.5 rounded-[8px] bg-black/[0.04] px-2.5 py-1.5 text-small">
       {better && c?.bestSan && (
         <p>
           <span className="text-stone-500">Better:</span> <b style={{ color: RC.best.ink }}>{c.bestSan}</b>

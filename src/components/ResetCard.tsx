@@ -15,8 +15,8 @@ export function ResetCard() {
   };
   return (
     <div className="card">
-      <div className="mb-1 section-title">Start over</div>
-      <p className="text-sm text-stone-500">Delete all progress and begin again as a new player.</p>
+      <div className="section-title">Start over</div>
+      <p className="text-body text-stone-500">Delete all progress and begin again as a new player.</p>
       <button className="btn-secondary mt-3 w-full !text-danger-700" onClick={() => setOpen(true)}>
         Reset all progress…
       </button>
@@ -28,7 +28,7 @@ export function ResetCard() {
         }}
         title="Reset all progress?"
       >
-        <div className="space-y-3 text-sm">
+        <div className="space-y-3 text-body">
           <p className="flex gap-2 rounded-xl bg-danger-50 p-3 text-danger-700 dark:bg-danger-900/40 dark:text-danger-300">
             <TriangleAlert size={18} className="mt-0.5 shrink-0" />
             This deletes your games, your ratings, achievements, badges, journey, skills, collection, course progress and review cards. It can't be undone.

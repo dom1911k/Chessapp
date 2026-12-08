@@ -38,7 +38,8 @@ export function accuracyAverage(games: { summary: Pick<GameSummary, 'counts' | '
 }
 
 /** Accuracy as text: "84%" (or "84.0%" with `digits`), "—" when none of your moves were analysed. */
-export const accuracyText = (accuracy: number, moves: boolean, digits = 0): string => (moves ? `${accuracy.toFixed(digits)}%` : '—');
+/** A game's accuracy as shown everywhere: one decimal, no % sign ("58.0"); "–" with no analysed moves. */
+export const accuracyText = (accuracy: number, moves: boolean): string => (moves ? accuracy.toFixed(1) : '–');
 
 export function summarize(plies: PlyRecord[]): GameSummary {
   const mine = plies.map((p, i) => ({ p, i })).filter(({ p }) => p.isUser && p.classification);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Arrive, Header, SkelText } from '../components/ui';
+import { Arrive, Header, SkelText, SectionHead } from '../components/ui';
 import { kvGet } from '../lib/db';
 import { DRILLS } from '../lib/endgames';
 import { TRAPS } from '../lib/traps';
@@ -25,7 +25,7 @@ function Row({ icon, tint, title, sub, onClick, right }: { icon: string; tint?: 
       <Medallion name={icon} tint={tint} size={38} />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold leading-tight">{title}</span>
-        <span className="mt-0.5 block text-xs leading-snug text-stone-500">{sub}</span>
+        <span className="mt-0.5 block text-meta leading-snug text-stone-500">{sub}</span>
       </span>
       {right}
       <ChevronRight size={17} className="shrink-0 text-stone-400" />
@@ -36,7 +36,7 @@ function Row({ icon, tint, title, sub, onClick, right }: { icon: string; tint?: 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2 section-title">{title}</h2>
+      <h2 className="section-title">{title}</h2>
       <div className="card divide-y divide-stone-100 overflow-hidden !p-0 dark:divide-white/[0.06]">{children}</div>
     </section>
   );
@@ -86,7 +86,7 @@ export function LearnScreen() {
     <div className="flex h-full flex-col">
       <Header title="Learn" right={<SettingsButton />} />
       <div className="mx-auto w-full max-w-xl shrink-0 px-4 pb-1">
-        <Segmented value={view} onChange={setView} options={[{ value: 'course', label: 'Course' }, { value: 'practice', label: <>Practice{due.length > 0 && <span className="ml-1 rounded-full bg-info-700 px-1.5 text-[10px] font-bold text-white">{due.length}</span>}</> }]} />
+        <Segmented value={view} onChange={setView} options={[{ value: 'course', label: 'Course' }, { value: 'practice', label: <>Practice{due.length > 0 && <span className="ml-1 rounded-full bg-info-700 px-1.5 text-caption font-bold text-white">{due.length}</span>}</> }]} />
       </div>
       {view === 'course' ? (
         <div ref={pane} className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4 pt-3" data-pane="course">
@@ -95,8 +95,8 @@ export function LearnScreen() {
             <div className="flex items-center gap-3.5 bg-brand-700 px-4 py-4 text-white">
               <LevelBadge level={lv?.level ?? 1} tier={cur} pips={0} size={62} className="drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]" />
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] font-bold tracking-[0.1em] text-white/70 uppercase">{RANKS[cur]} · level {lv?.level ?? <SkelText w="1.2em" className="skel-light" />} of {lv?.total ?? <SkelText w="1.6em" className="skel-light" />}</div>
-                <div className="truncate font-display text-[21px] leading-tight font-semibold"><Arrive inline className="max-w-full truncate align-bottom" ready={!!lv} skeleton={<SkelText w="9em" className="skel-light" />}>{lv ? (lv.finished ? 'Course complete' : lv.chapter.title) : null}</Arrive></div>
+                <div className="text-label font-bold text-white/70 uppercase">{RANKS[cur]} · level {lv?.level ?? <SkelText w="1.2em" className="skel-light" />} of {lv?.total ?? <SkelText w="1.6em" className="skel-light" />}</div>
+                <div className="truncate font-display text-h2 font-semibold"><Arrive inline className="max-w-full truncate align-bottom" ready={!!lv} skeleton={<SkelText w="9em" className="skel-light" />}>{lv ? (lv.finished ? 'Course complete' : lv.chapter.title) : null}</Arrive></div>
                 {lv && !lv.finished && (
                   <div className="mt-2 flex items-center gap-1.5">
                     {lv.chapter.steps.map((s) => (
@@ -104,14 +104,14 @@ export function LearnScreen() {
                         {st!.done[s.id] && <Check size={12} strokeWidth={4} />}
                       </span>
                     ))}
-                    <span className="ml-1 text-xs font-semibold text-white/85 tabular-nums">{lv.stepsDone}/{lv.steps}</span>
+                    <span className="ml-1 text-meta font-semibold text-white/85 tabular-nums">{lv.stepsDone}/{lv.steps}</span>
                   </div>
                 )}
               </div>
             </div>
             <div className="flex items-center gap-3 p-3">
               <span className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold tracking-wider text-stone-500 uppercase">Up next</span>
+                <span className="block text-label font-bold text-stone-500 uppercase">Up next</span>
                 <span className="block truncate font-semibold"><Arrive inline className="max-w-full truncate align-bottom" ready={!!st} skeleton={<SkelText w="11em" />}>{nextStep ? nextStep.label : 'Everything is ticked off — well done!'}</Arrive></span>
               </span>
               {nextStep && <button className="btn-primary !px-5" onClick={openNext}>{nextStep.kind === 'game' ? 'Show' : 'Continue'}</button>}
@@ -121,17 +121,14 @@ export function LearnScreen() {
             <button className="card tile flex w-full items-center gap-3 !p-3 text-left ring-2 ring-hue-amber-300 dark:ring-hue-amber-500/40" onClick={() => push({ name: 'placement' })}>
               <Medallion name="map" tint="gold" />
               <span className="flex-1">
-                <span className="block font-semibold">Not a beginner? Find your level</span>
-                <span className="block text-xs text-stone-500">Eight positions, about two minutes. It opens the right stage for you.</span>
+                <span className="block font-bold text-balance">Not a beginner? Find your level</span>
+                <span className="block text-meta text-stone-500">Eight positions, about two minutes. It opens the right stage for you.</span>
               </span>
               <ChevronRight size={18} className="text-stone-400" />
             </button>
           )}
           <section>
-            <div className="mb-2 flex items-baseline justify-between px-1">
-              <h2 className="section-title !px-0">The road to 1800</h2>
-              <span className="text-xs font-semibold text-stone-500 tabular-nums">{lv ? `${lv.done} of ${lv.total} levels complete` : ''}</span>
-            </div>
+            <SectionHead title="The road to 1800" right={lv ? `${lv.done} of ${lv.total} levels complete` : ''} />
             <div ref={strip} className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
               {STAGES.map((sg, k) => {
                 const p = st ? stageProgress(k, st) : { done: 0, total: 1 };
@@ -140,11 +137,11 @@ export function LearnScreen() {
                 return (
                   <button key={sg.id} data-stage={k} onClick={() => setStage(k)} className={`tile relative w-[132px] shrink-0 snap-center rounded-[10px] p-3 text-left ring-1 transition-colors ${on ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-black/[0.06] dark:bg-stone-900 dark:ring-0'}`}>
                     <span className="flex items-center justify-between">
-                      <span className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-black ${complete ? 'bg-hue-amber-400 text-hue-amber-950' : on ? 'bg-white/20' : 'bg-stone-100 text-stone-600 dark:bg-white/10 dark:text-stone-300'}`}>{complete ? <Check size={14} strokeWidth={3.5} /> : k + 1}</span>
-                      {k === cur && !complete && <span className={`rounded-full px-1.5 py-px text-[11px] font-bold tracking-wider uppercase ${on ? 'bg-white/20' : 'bg-hue-amber-100 text-hue-amber-800 dark:bg-hue-amber-500/20 dark:text-hue-amber-300'}`}>You</span>}
+                      <span className={`flex h-7 w-7 items-center justify-center rounded-full text-meta font-extrabold ${complete ? 'bg-hue-amber-400 text-hue-amber-950' : on ? 'bg-white/20' : 'bg-stone-100 text-stone-600 dark:bg-white/10 dark:text-stone-300'}`}>{complete ? <Check size={14} strokeWidth={3.5} /> : k + 1}</span>
+                      {k === cur && !complete && <span className={`rounded-full px-1.5 py-px text-label font-bold uppercase ${on ? 'bg-white/20' : 'bg-hue-amber-100 text-hue-amber-800 dark:bg-hue-amber-500/20 dark:text-hue-amber-300'}`}>You</span>}
                     </span>
-                    <span className="mt-2 block text-[15px] leading-tight font-semibold">{sg.title}</span>
-                    <span className={`block text-[12px] ${on ? 'text-white/80' : 'text-stone-500 dark:text-stone-400'}`}>{sg.range}</span>
+                    <span className="mt-2 block text-item leading-tight font-semibold">{sg.title}</span>
+                    <span className={`block text-meta ${on ? 'text-white/80' : 'text-stone-500 dark:text-stone-400'}`}>{sg.range}</span>
                     <span className={`mt-2 block h-1.5 overflow-hidden rounded-full ${on ? 'bg-black/25' : 'bg-stone-200 dark:bg-white/10'}`}>
                       <span className={`block h-full rounded-full ${on ? 'bg-hue-amber-300' : 'bg-brand-500'}`} style={{ width: `${(p.done / p.total) * 100}%` }} />
                     </span>
@@ -152,7 +149,7 @@ export function LearnScreen() {
                 );
               })}
             </div>
-            <p className="mt-1 mb-3 px-1 text-sm text-stone-600 dark:text-stone-400">{STAGES[shown].intro}</p>
+            <p className="mt-1 mb-3 px-1 text-body text-stone-600 dark:text-stone-400">{STAGES[shown].intro}</p>
             <CoursePath stage={shown} state={st} />
           </section>
         </div>
@@ -163,7 +160,7 @@ export function LearnScreen() {
               <Medallion name="repeat" tint="blue" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Refresh: {lessonById(due[0])?.title}</span>
-                <span className="block text-xs text-stone-500">{due.length === 1 ? 'A two-minute refresh is due today.' : `${due.length} lesson refreshes are due.`}</span>
+                <span className="block text-meta text-stone-500">{due.length === 1 ? 'A two-minute refresh is due today.' : `${due.length} lesson refreshes are due.`}</span>
               </span>
               <span className="chip bg-info-700 text-white">{due.length}</span>
             </button>
@@ -175,7 +172,7 @@ export function LearnScreen() {
             <Row icon="book" tint="stone" title="Opening names & ideas" sub="The main idea behind the common openings" onClick={() => push({ name: 'openings' })} />
           </Group>
           <section>
-            <h2 className="mb-2 section-title">Endgame trainer</h2>
+            <h2 className="section-title">Endgame trainer</h2>
             <div className="card divide-y divide-stone-100 overflow-hidden !p-0 dark:divide-white/[0.06]">
               {groups.map((g) => {
                 const ds = DRILLS.filter((d) => d.group === g);
@@ -189,7 +186,7 @@ export function LearnScreen() {
                         <span className="block font-semibold leading-tight">{g}</span>
                         <span className="mt-1 flex items-center gap-2">
                           <span className="h-1.5 w-20 overflow-hidden rounded-full bg-stone-200 dark:bg-white/10"><span className="block h-full rounded-full bg-brand-500" style={{ width: `${(n / ds.length) * 100}%` }} /></span>
-                          <span className="text-xs text-stone-500 tabular-nums">{n}/{ds.length} done</span>
+                          <span className="text-meta text-stone-500 tabular-nums">{n}/{ds.length} done</span>
                         </span>
                       </span>
                       <ChevronDown size={18} className={`shrink-0 text-stone-400 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -202,8 +199,8 @@ export function LearnScreen() {
                             <button key={d.id} className="flex w-full items-center gap-3 py-2.5 pr-3.5 pl-5 text-left press" onClick={() => push({ name: 'endgame', drillId: d.id })}>
                               <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${p?.completed ? 'bg-brand-700 text-white' : 'ring-2 ring-stone-300 dark:ring-stone-600'}`}>{p?.completed ? <Check size={12} strokeWidth={4} /> : null}</span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-[15px] font-semibold leading-tight">{d.title}</span>
-                                <span className="block truncate text-xs text-stone-500">{d.goalText}{p?.bestMoves ? ` · best ${p.bestMoves}` : ''}</span>
+                                <span className="block text-item font-semibold leading-tight">{d.title}</span>
+                                <span className="block truncate text-meta text-stone-500">{d.goalText}{p?.bestMoves ? ` · best ${p.bestMoves}` : ''}</span>
                               </span>
                               <ChevronRight size={16} className="shrink-0 text-stone-400" />
                             </button>

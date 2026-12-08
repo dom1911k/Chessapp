@@ -75,7 +75,7 @@ export const StreakFlame = forwardRef<HTMLSpanElement, { streak: number; size?: 
         <path d="M12 2.5c.8 3.2 3.6 4.8 4.9 7.6 1.6 3.4.2 8.6-4.9 9.4-4.6.7-7.6-2.6-7.2-6.6.2-2.2 1.4-3.5 2.4-4.6.2 1.7 1 2.8 2.1 3.2-.6-3.4.6-6.8 2.7-9z" fill={c} />
         <path d="M12.2 11.2c.5 1.6 2 2.4 2.3 4 .4 2-1 3.6-2.6 3.6-1.8 0-3-1.5-2.7-3.1.2-1 .8-1.6 1.3-2.1.1.8.5 1.2 1 1.4-.2-1.5.1-2.8.7-3.8z" fill="#fff" opacity=".55" />
       </svg>
-      <span className="text-[15px] font-extrabold tabular-nums" style={{ color: streak ? c : undefined }}>
+      <span className="text-item font-extrabold tabular-nums" style={{ color: streak ? c : undefined }}>
         {streak}
       </span>
     </span>
@@ -90,12 +90,12 @@ export function PathCard({ points, gain, streak, rating, ratingDelta, extra }: {
   return (
     <div className="px-1" data-testid="path-card">
       <div className="flex items-baseline gap-2">
-        <span className="text-[24px] leading-none font-extrabold tabular-nums">{points.toLocaleString('en-US')}</span>
-        {gain ? <span className="text-[14px] font-extrabold text-[#81b64c] tabular-nums">+{gain}</span> : null}
+        <span className="text-num-l leading-none font-extrabold tabular-nums">{points.toLocaleString('en-US')}</span>
+        {gain ? <span className="text-body font-extrabold text-[#81b64c] tabular-nums">+{gain}</span> : null}
         <StreakFlame streak={streak} size={15} className="self-center" />
         <span className="ml-auto flex items-center gap-3 self-center">
           {rating != null && (
-            <span className="text-xs text-stone-500 tabular-nums">
+            <span className="text-meta text-stone-500 tabular-nums">
               Rating {rating}
               {ratingDelta ? ` (${ratingDelta > 0 ? '+' : ''}${ratingDelta})` : ''}
             </span>
@@ -109,7 +109,7 @@ export function PathCard({ points, gain, streak, rating, ratingDelta, extra }: {
         </div>
         <PathBadge tier={next.tier} level={next.level} size={34} className="absolute top-1/2 -right-4 -translate-y-1/2" />
       </div>
-      <div className="mt-1.5 flex justify-between text-xs">
+      <div className="mt-1.5 flex justify-between text-meta">
         <span data-testid="path-level">
           <b>{boardName(pos.board)}</b> <span className="text-stone-500">· Level {pos.level}</span>
         </span>
@@ -180,10 +180,10 @@ export function LivePathCard({ rating, ratingDelta, onTap, extra }: { rating?: n
             total.current = el;
             reg('total')(el);
           }}
-          className="odo inline-block origin-left text-[24px] leading-none font-extrabold tabular-nums"
+          className="odo inline-block origin-left text-num-l leading-none font-extrabold tabular-nums"
           data-testid="path-total"
         />
-        <span ref={reg('gain')} className={`inline-block text-[14px] font-extrabold text-[#81b64c] tabular-nums ${gain ? '' : 'opacity-0'}`} data-testid="path-gain">
+        <span ref={reg('gain')} className={`inline-block text-body font-extrabold text-[#81b64c] tabular-nums ${gain ? '' : 'opacity-0'}`} data-testid="path-gain">
           +{gain}
         </span>
         <span className="self-center">
@@ -191,7 +191,7 @@ export function LivePathCard({ rating, ratingDelta, onTap, extra }: { rating?: n
         </span>
         <span className="ml-auto flex items-center gap-3 self-center">
           {rating != null && (
-            <span className="text-xs text-stone-500 tabular-nums" data-testid="path-rating">
+            <span className="text-meta text-stone-500 tabular-nums" data-testid="path-rating">
               Rating {rating}
               {ratingDelta ? ` (${ratingDelta > 0 ? '+' : ''}${ratingDelta})` : ''}
             </span>
@@ -209,7 +209,7 @@ export function LivePathCard({ rating, ratingDelta, onTap, extra }: { rating?: n
           <PathBadge tier={next.tier} level={next.level} size={34} />
         </span>
       </div>
-      <div className="mt-1.5 flex justify-between text-xs">
+      <div className="mt-1.5 flex justify-between text-meta">
         <span data-testid="path-level">
           <b>{boardName(pos.board)}</b> <span className="text-stone-500">· Level {pos.level}</span>
         </span>

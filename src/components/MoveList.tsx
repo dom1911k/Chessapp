@@ -26,9 +26,9 @@ export function MoveList({ plies, startFen, current, onSelect }: { plies: PlyRec
   return (
     <div
       ref={ref}
-      className="no-scrollbar flex h-9 shrink-0 items-center gap-0.5 overflow-x-auto px-3 text-[14px] whitespace-nowrap [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]"
+      className="no-scrollbar flex h-9 shrink-0 items-center gap-0.5 overflow-x-auto px-3 text-body whitespace-nowrap [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]"
     >
-      {plies.length === 0 && <span className="px-1 text-[13px] text-stone-500">No moves yet</span>}
+      {plies.length === 0 && <span className="px-1 text-small text-stone-500">No moves yet</span>}
       {plies.map((p, i) => {
         const idx = i + (blackFirst ? 1 : 0);
         const no = startNo + Math.floor(idx / 2);
@@ -38,7 +38,7 @@ export function MoveList({ plies, startFen, current, onSelect }: { plies: PlyRec
         const latest = current === undefined && i === plies.length - 1;
         return (
           <span key={i} className="flex items-center gap-1">
-            {showNo && <span className={`text-[12px] font-semibold tabular-nums text-stone-500 ${i ? 'ml-1.5' : ''}`}>{no}{idx % 2 === 0 ? '.' : '…'}</span>}
+            {showNo && <span className={`text-meta font-semibold tabular-nums text-stone-500 ${i ? 'ml-1.5' : ''}`}>{no}{idx % 2 === 0 ? '.' : '…'}</span>}
             <button
               data-active={viewed || latest}
               onClick={() => onSelect?.(i)}

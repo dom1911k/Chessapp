@@ -55,6 +55,12 @@ export function audit(scale) {
     return true;
   };
   const art = (el) => !!el.closest('svg, [data-art], canvas');
+  // Mid-animation (a word fading in, a sheet sliding): its colour is a passing frame, so contrast waits.
+  const moving = new Set(document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.effect?.target).filter(Boolean));
+  const animating = (el) => {
+    for (let a = el; a; a = a.parentElement) if (moving.has(a)) return true;
+    return false;
+  };
 
   // ---- Colour ----
   const parse = (c) => {
@@ -160,6 +166,7 @@ export function audit(scale) {
     if (!SIZES.has(fs)) out.push({ kind: 'size', text, value: `${fs}px`, where: w });
     if (!WEIGHTS.has(fw)) out.push({ kind: 'weight', text, value: String(fw), where: w });
     if (cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color && /transparent|rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor)) continue;
+    if (animating(el)) continue;
     const { fg, bg, unknown } = colours(el);
     if (unknown) continue;
     const r = ratio(fg, bg);

@@ -141,12 +141,12 @@ export function SetupView() {
           >
             {opp ? <Portrait id={opp.id} size={84} /> : <span className="flex h-[84px] w-[84px] items-center justify-center rounded-[8px] bg-stone-200 dark:bg-stone-800">{sparring ? <Dumbbell size={36} /> : <Bot size={36} />}</span>}
             <span className="min-w-0 flex-1">
-              <span className="block text-[11px] font-bold tracking-[0.1em] text-stone-500 uppercase dark:text-stone-400">Your opponent</span>
-              <span className="block truncate text-[22px] leading-tight font-extrabold tracking-[-0.015em]">{opp ? opp.name : sparring ? 'Sparring partner' : 'Custom bot'}</span>
+              <span className="block text-label font-bold text-stone-500 uppercase dark:text-stone-400">Your opponent</span>
+              <span className="block truncate text-h2 font-extrabold tracking-[-0.015em]">{opp ? opp.name : sparring ? 'Sparring partner' : 'Custom bot'}</span>
               <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
-                <span className="shrink-0 rounded-[4px] bg-stone-800 px-1.5 py-px text-xs font-bold text-white tabular-nums">{botElo}</span>
+                <span className="shrink-0 rounded-[4px] bg-stone-800 px-1.5 py-px text-meta font-bold text-white tabular-nums">{botElo}</span>
                 {/* Their one-liner is their personality: two lines rather than cut (round 9). */}
-                <span className="line-clamp-2 text-xs leading-snug text-stone-600 dark:text-stone-400" data-testid="opp-tagline">{opp ? opp.tagline : sparring ? sparringTagline(spar) : eloLabel(settings.botElo)}</span>
+                <span className="line-clamp-2 text-meta leading-snug text-stone-600 dark:text-stone-400" data-testid="opp-tagline">{opp ? opp.tagline : sparring ? sparringTagline(spar) : eloLabel(settings.botElo)}</span>
               </span>
             </span>
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" aria-label="Change opponent"><ChevronRight size={18} /></span>
@@ -161,17 +161,17 @@ export function SetupView() {
               <ColourDot kind={chip.dot} size={12} /> {chip.label}
             </span>
             <span className="chip bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" data-testid="clock-chip"><Timer size={12} /> {tc ? timeControlLabel(tc) : 'No clock'}</span>
-            <span className="ml-auto text-sm font-semibold text-brand-700 dark:text-brand-500">Options</span>
+            <span className="ml-auto text-body font-semibold text-brand-700 dark:text-brand-500">Options</span>
           </button>
           {colourNews && settings.colorPref === 'alternate' && (
-            <p className="rounded-[8px] bg-stone-100 px-2.5 py-2 text-[12px] leading-snug text-stone-600 dark:bg-white/[0.05] dark:text-stone-300" data-testid="colour-news">
+            <p className="rounded-[8px] bg-stone-100 px-2.5 py-2 text-meta leading-snug text-stone-600 dark:bg-white/[0.05] dark:text-stone-300" data-testid="colour-news">
               Colours now alternate, like on chess.com. Change it in Options.
             </p>
           )}
-          <button className="btn-primary !min-h-14 w-full text-[18px] !font-extrabold" onClick={() => void start()} data-testid="play-button">
+          <button className="btn-primary !min-h-14 w-full text-cta !font-extrabold" onClick={() => void start()} data-testid="play-button">
             {running ? 'Start a new game' : 'Play'}
           </button>
-          {running && <p className="-mt-1 text-center text-xs text-stone-500">This ends your game in progress.</p>}
+          {running && <p className="-mt-1 text-center text-meta text-stone-500">This ends your game in progress.</p>}
           </div>
           </>
           )}
@@ -184,7 +184,7 @@ export function SetupView() {
         <LastChessComGames />
       </div>
       <Dialog open={cupWait} onClose={() => setCupWait(false)} title="Finish your cup match first">
-        <p className="text-[15px] text-stone-600 dark:text-stone-300">One game at a time: your cup match is waiting.</p>
+        <p className="text-item text-stone-600 dark:text-stone-300">One game at a time: your cup match is waiting.</p>
         <div className="mt-4 flex gap-2">
           <button className="btn-secondary flex-1" onClick={() => setCupWait(false)}>
             Not now
@@ -208,8 +208,8 @@ export function SetupView() {
         {custom && (
           <div className="py-2">
             <div className="mb-1 flex items-baseline justify-between">
-              <span className="section-title">Bot strength</span>
-              <span className="text-sm font-bold">{settings.botElo} <span className="font-normal text-stone-500">· {eloLabel(settings.botElo)}</span></span>
+              <span className="section-title !mb-0">Bot strength</span>
+              <span className="text-body font-bold">{settings.botElo} <span className="font-normal text-stone-500">· {eloLabel(settings.botElo)}</span></span>
             </div>
             <input type="range" min={MIN_ELO} max={MAX_ELO} step={50} value={settings.botElo} onChange={(e) => settings.set({ botElo: Number(e.target.value) })} className="w-full accent-brand-600" />
           </div>
@@ -217,26 +217,26 @@ export function SetupView() {
         {sparring && (
           <div className="space-y-1.5 py-2">
             <div className="flex items-baseline justify-between">
-              <span className="section-title">Sparring partner</span>
-              <span className="text-sm font-bold">{botElo}</span>
+              <span className="section-title !mb-0">Sparring partner</span>
+              <span className="text-body font-bold">{botElo}</span>
             </div>
-            <p className="text-sm text-stone-600 dark:text-stone-300">
+            <p className="text-body text-stone-600 dark:text-stone-300">
               Its rating moves after every game to keep you near 50%: up {sparringStep(spar?.games ?? 0)} when you win, down {sparringStep(spar?.games ?? 0)} when you lose{(spar?.games ?? 0) < 10 ? ' (smaller steps once it knows you)' : ''}.
             </p>
-            {spar && spar.games > 0 && <p className="text-xs font-semibold text-stone-500">{spar.w}W · {spar.d}D · {spar.l}L in {spar.games} game{spar.games === 1 ? '' : 's'}</p>}
+            {spar && spar.games > 0 && <p className="text-meta font-semibold text-stone-500">{spar.w}W · {spar.d}D · {spar.l}L in {spar.games} game{spar.games === 1 ? '' : 's'}</p>}
           </div>
         )}
-        {!sparring && <p className="mt-2 px-1 text-xs text-stone-500">Ratings are chess.com rapid ratings: each bot plays like real chess.com players at its rating.</p>}
+        {!sparring && <p className="mt-2 px-1 text-meta text-stone-500">Ratings are chess.com rapid ratings: each bot plays like real chess.com players at its rating.</p>}
         {opp && !chOpen && <ChallengeCard opponentId={opp.id} badges={badgeCount(rec)} open={false} done={!!rec?.challengeDone} />}
         <div className="mt-3 flex gap-2">
           {!sparring && (
-            <button className="btn-ghost flex-1 text-sm" onClick={() => settings.set({ opponentId: custom ? OPPONENTS[1].id : 'custom' })}>
+            <button className="btn-ghost flex-1 text-body" onClick={() => settings.set({ opponentId: custom ? OPPONENTS[1].id : 'custom' })}>
               <SlidersHorizontal size={14} /> {custom ? 'Opponents' : 'Custom'}
             </button>
           )}
           {/* The sparring partner left the picker (Quick match does its job); a game against it can still be resumed. */}
           {sparring && (
-            <button className="btn-ghost flex-1 text-sm" onClick={() => settings.set({ opponentId: OPPONENTS[1].id })}>
+            <button className="btn-ghost flex-1 text-body" onClick={() => settings.set({ opponentId: OPPONENTS[1].id })}>
               <Dumbbell size={14} /> Opponents
             </button>
           )}
@@ -246,7 +246,7 @@ export function SetupView() {
       <Dialog open={sheet === 'options' || sheet === 'coach'} onClose={() => setSheet(null)} title={sheet === 'coach' ? 'Play Coach options' : 'Game options'}>
         <div className="space-y-4" data-testid="options-sheet" data-mode={sheet === 'coach' ? 'coach' : 'characters'}>
           <div>
-            <div className="mb-1.5 section-title">You play</div>
+            <div className="section-title">You play</div>
             {/* Four choices: on a small phone the dots go so the words fit. */}
             <Segmented
               dense
@@ -260,14 +260,14 @@ export function SetupView() {
               ]}
             />
             {settings.colorPref === 'alternate' && (
-              <p className="mt-1.5 px-1 text-xs text-stone-500" data-testid="colour-hint">
+              <p className="mt-1.5 px-1 text-meta text-stone-500" data-testid="colour-hint">
                 Like chess.com: you switch colours every game, and Rematch swaps too. <b className="font-semibold text-stone-700 dark:text-stone-300">Next game: {chip.label}.</b>
               </p>
             )}
           </div>
           {sheet === 'coach' ? (
             <div>
-              <div className="mb-1.5 section-title">Sam talks</div>
+              <div className="section-title">Sam talks</div>
               <Segmented
                 value={settings.coachLevel === 'full' ? 'full' : 'warnings'}
                 onChange={(v) => settings.set({ coachLevel: v, coachLevelSince: Date.now() })}
@@ -276,13 +276,13 @@ export function SetupView() {
                   { value: 'warnings', label: 'Only when it matters' },
                 ]}
               />
-              <p className="mt-1.5 px-1 text-xs text-stone-500">
+              <p className="mt-1.5 px-1 text-meta text-stone-500">
                 {settings.coachLevel === 'full' ? 'Sam comments on your moves, warns you, shows threats and explains his own moves.' : 'Sam only speaks up before a real mistake, and when you ask.'} No clock in Play Coach.
               </p>
             </div>
           ) : (
             <div>
-              <div className="mb-1.5 section-title">Clock</div>
+              <div className="section-title">Clock</div>
               <TimeControlPicker value={settings.charTimeControl || 'off'} options={['off', ...offeredTimeControls(ccTc)]} onChange={(v) => settings.set({ charTimeControl: v === 'off' ? '' : v })} mine={ccTc} />
             </div>
           )}
@@ -315,7 +315,7 @@ function QuickSide({ running, onPlay }: { running: boolean; onPlay: () => void }
           ))}
         </span>
         {/* (No second "Quick match" under the tab that already says it: the faces and this line lead.) */}
-        <div className="mt-2 text-sm text-stone-600 dark:text-stone-400" data-testid="quick-line">
+        <div className="mt-2 text-body text-stone-600 dark:text-stone-400" data-testid="quick-line">
           A new opponent near <b className="text-stone-800 tabular-nums dark:text-stone-100">{rating}</b> every game
         </div>
       </div>
@@ -326,17 +326,17 @@ function QuickSide({ running, onPlay }: { running: boolean; onPlay: () => void }
             role="radio"
             aria-checked={t === tc}
             data-value={t}
-            className={`min-w-0 flex-1 rounded-[8px] px-1 py-2 text-[13px] font-bold whitespace-nowrap tabular-nums press ${t === tc ? 'bg-brand-500 text-white' : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200'}`}
+            className={`min-w-0 flex-1 rounded-[8px] px-1 py-2 text-small font-bold whitespace-nowrap tabular-nums press ${t === tc ? 'bg-brand-500 text-white on-green' : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200'}`}
             onClick={() => settings.set({ quickTimeControl: t })}
           >
             {quickTcLabel(t)}
           </button>
         ))}
       </div>
-      <button className="btn-primary !min-h-14 w-full text-[18px] !font-extrabold" onClick={onPlay} data-testid="quick-play">
+      <button className="btn-primary !min-h-14 w-full text-cta !font-extrabold" onClick={onPlay} data-testid="quick-play">
         {running ? 'Start a new game' : 'Play'}
       </button>
-      {running && <p className="-mt-1 text-center text-xs text-stone-500">This ends your game in progress.</p>}
+      {running && <p className="-mt-1 text-center text-meta text-stone-500">This ends your game in progress.</p>}
     </div>
   );
 }
@@ -350,10 +350,10 @@ function PlayCoachCard({ running, onPlay, onOptions }: { running: boolean; onPla
         <Portrait id="coach" size={52} />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <span className="flex-1 text-[16px] font-extrabold tracking-[-0.01em]">Play Coach</span>
-            <button className="text-sm font-semibold text-brand-700 dark:text-brand-500" onClick={onOptions}>Options</button>
+            <span className="flex-1 text-title font-extrabold tracking-[-0.01em]">Play Coach</span>
+            <button className="text-body font-semibold text-brand-700 dark:text-brand-500" onClick={onOptions}>Options</button>
           </div>
-          <p className="text-[12px] leading-snug text-stone-500 dark:text-stone-400">Sam plays at your level and teaches as you go.</p>
+          <p className="text-meta leading-snug text-stone-500 dark:text-stone-400">Sam plays at your level and teaches as you go.</p>
           <div className="mt-2">
             <Segmented
               dense
@@ -368,7 +368,7 @@ function PlayCoachCard({ running, onPlay, onOptions }: { running: boolean; onPla
           </div>
         </div>
       </div>
-      <button className="btn-secondary !min-h-12 w-full text-[16px] !font-extrabold" onClick={onPlay} data-testid="play-coach-button">
+      <button className="btn-secondary !min-h-12 w-full text-title !font-extrabold" onClick={onPlay} data-testid="play-coach-button">
         {running ? 'Play Coach (ends your game)' : 'Play Coach'}
       </button>
     </div>
@@ -393,9 +393,9 @@ function ResumeCard() {
     <button className="card tile flex w-full items-center gap-3 !p-3 text-left ring-2 ring-brand-500 transition-[filter] active:brightness-95" onClick={() => s.setAway(false)}>
       {o ? <Portrait id={o.id} size={48} /> : g.stranger ? <StrangerAvatar avatar={g.stranger.avatar} size={48} /> : <span className="flex h-12 w-12 items-center justify-center rounded-md bg-stone-200 dark:bg-stone-800"><Bot size={24} /></span>}
       <span className="flex-1">
-        <span className="block text-xs font-bold tracking-wider text-brand-700 uppercase dark:text-brand-500">Game in progress</span>
+        <span className="block text-meta font-bold tracking-wider text-brand-700 uppercase dark:text-brand-500">Game in progress</span>
         <span className="block font-semibold">vs {o ? o.name : g.stranger ? g.stranger.name : 'the bot'}</span>
-        <span className="block text-xs text-stone-500">{moves ? `Move ${moves}` : 'Just started'} · tap to continue</span>
+        <span className="block text-meta text-stone-500">{moves ? `Move ${moves}` : 'Just started'} · tap to continue</span>
       </span>
       <span className="btn-primary !min-h-9 !px-4 !py-1.5">Continue</span>
     </button>
@@ -472,11 +472,11 @@ function ChallengeCard({ opponentId, badges, open, done }: { opponentId: string;
           ))}
         </div>
         <div className="flex-1">
-          <div className="flex items-center gap-1 text-[11px] font-bold tracking-wider text-gold-500 uppercase">
+          <div className="flex items-center gap-1 text-label font-bold text-gold-500 uppercase">
             {done ? <Check size={12} strokeWidth={3} /> : open ? <Trophy size={12} /> : <Lock size={12} />} Special challenge
           </div>
           <div className="font-semibold leading-tight">{open ? ch.title : `${Math.min(badges, CHALLENGE_BADGES)} of ${CHALLENGE_BADGES} badges`}</div>
-          <div className="text-xs text-stone-500">
+          <div className="text-meta text-stone-500">
             {done
               ? `Done! You won: ${rewards.map((c) => c.name).join(' + ')}.`
               : open
@@ -502,10 +502,10 @@ export function TimeControlPicker({ value, options, onChange, mine }: { value: s
         <button
           key={tc}
           onClick={() => onChange(tc)}
-          className={`rounded-xl px-3 py-1.5 text-sm font-semibold ring-1 ${value === tc ? 'bg-brand-700 text-white ring-brand-700' : 'ring-stone-200 dark:ring-stone-700'}`}
+          className={`rounded-xl px-3 py-1.5 text-body font-semibold ring-1 ${value === tc ? 'bg-brand-700 text-white ring-brand-700' : 'ring-stone-200 dark:ring-stone-700'}`}
         >
           {tc === 'off' ? 'Off' : timeControlLabel(tc)}
-          {mine === tc && <span className={`ml-1 text-xs font-normal ${value === tc ? 'text-white/80' : 'text-stone-500'}`}>your usual</span>}
+          {mine === tc && <span className={`ml-1 text-meta font-normal ${value === tc ? 'text-white/80' : 'text-stone-500'}`}>your usual</span>}
         </button>
       ))}
     </div>

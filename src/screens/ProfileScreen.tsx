@@ -7,7 +7,7 @@ import { Pencil } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, Trophy } from 'lucide-react';
 import { BarChart, LineChart } from '../components/Charts';
-import { Header, PaneSwap, Segmented, Skeleton } from '../components/ui';
+import { Header, PaneSwap, Segmented, Skeleton, SectionHead } from '../components/ui';
 import { db, kvGet } from '../lib/db';
 import { useNav, type RushMode } from '../lib/nav';
 import { allGames } from '../lib/games';
@@ -29,6 +29,7 @@ import { YourWeekRow } from '../components/YourWeek';
 import { CareerCard, RewardsCards } from '../components/RewardsCards';
 import { GameInsightsCard, GapCard } from '../components/ChessCom';
 import { CcRatingStart } from '../components/CcRatingStart';
+import { fmtAcc } from '../lib/numbers';
 
 interface Data {
   rating: number;
@@ -134,9 +135,9 @@ export function ProfileScreen() {
             <span className="absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full bg-white text-stone-600 shadow ring-1 ring-stone-200 dark:bg-stone-800 dark:text-stone-200 dark:ring-stone-700"><Pencil size={12} /></span>
           </button>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xl font-bold">{ccUser || 'You'}</span>
-            <span className="block text-sm font-semibold text-brand-700 dark:text-brand-500" data-testid="profile-rating">{title} · Rating {d.bots.rating}</span>
-            <span className="block text-sm text-stone-500 dark:text-stone-400">{total ? <>{total} game{total === 1 ? '' : 's'} · {d.streak} day{d.streak === 1 ? '' : 's'} in a row</> : 'Play your first game to see your stats here'}</span>
+            <span className="block truncate text-h2 font-bold">{ccUser || 'You'}</span>
+            <span className="block text-body font-semibold text-brand-700 dark:text-brand-500" data-testid="profile-rating">{title} · Rating {d.bots.rating}</span>
+            <span className="block text-body text-stone-500 dark:text-stone-400">{total ? <>{total} game{total === 1 ? '' : 's'} · {d.streak} day{d.streak === 1 ? '' : 's'} in a row</> : 'Play your first game to see your stats here'}</span>
           </span>
         </div>
         <Segmented
@@ -162,10 +163,7 @@ export function ProfileScreen() {
                 ))}
               </div>
               <div className="card !p-3">
-                <div className="mb-2 flex items-baseline justify-between">
-                  <span className="section-title">Record</span>
-                  <span className="text-xs text-stone-500 dark:text-stone-400">{scorePct(p.score)}% score</span>
-                </div>
+                <SectionHead className="!px-0" title="Record" right={`${scorePct(p.score)}% score`} />
                 <div className="flex h-3 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
                   {total > 0 && (
                     <>
@@ -175,37 +173,34 @@ export function ProfileScreen() {
                     </>
                   )}
                 </div>
-                <div className="mt-1.5 grid grid-cols-3 text-center text-sm">
+                <div className="mt-1.5 grid grid-cols-3 text-center text-body">
                   <span><b className="text-brand-700">{p.score.w}</b> won</span>
                   <span><b>{p.score.d}</b> drawn</span>
                   <span><b className="text-danger-700">{p.score.l}</b> lost</span>
                 </div>
               </div>
               <div className="card !p-3">
-                <div className="mb-1 flex items-baseline justify-between">
-                  <span className="section-title">Accuracy by week</span>
-                  {p.accuracy !== null && <span className="text-xs text-stone-500 dark:text-stone-400">average {p.accuracy}%</span>}
-                </div>
+                <SectionHead className="!px-0" title="Accuracy by week" right={p.accuracy !== null ? `average ${fmtAcc(p.accuracy)}` : undefined} />
                 {p.accuracyByWeek.length > 1 ? (
                   <LineChart values={p.accuracyByWeek.map((w) => w.accuracy)} labels={[`${p.accuracyByWeek[0].week} wk ago`, 'this week']} color="#3b82f6" height={90} suffix="%" />
                 ) : (
-                  <p className="text-xs text-stone-500 dark:text-stone-400">Play over a couple of weeks to see your trend.</p>
+                  <p className="text-meta text-stone-500 dark:text-stone-400">Play over a couple of weeks to see your trend.</p>
                 )}
               </div>
               <div className="card !p-0">
-                <div className="flex items-center gap-1.5 px-3 pt-3 pb-1 section-title">
+                <div className="flex items-center gap-1.5 px-3 pt-3 pb-1 section-title !mb-0">
                   <Trophy size={15} className="text-gold-500" /> Best wins
                 </div>
-                {p.bestWins.length === 0 && <p className="px-3 pb-3 text-xs text-stone-500 dark:text-stone-400">Your wins against the strongest opponents show up here.</p>}
+                {p.bestWins.length === 0 && <p className="px-3 pb-3 text-meta text-stone-500 dark:text-stone-400">Your wins against the strongest opponents show up here.</p>}
                 {p.bestWins.map((b) => (
                   <button key={String(b.gameId)} className="flex w-full items-center gap-3 px-3 py-2 text-left press" onClick={() => push({ name: 'report', gameId: b.gameId })}>
-                    <span className="w-12 text-lg font-black tabular-nums">{b.rating}</span>
+                    <span className="w-12 text-title font-extrabold tabular-nums">{b.rating}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{b.opponent}</span>
-                      <span className="block text-xs text-stone-500 dark:text-stone-400">
+                      <span className="block text-meta text-stone-500 dark:text-stone-400">
                         {b.source === 'chess.com' ? 'chess.com · ' : ''}
                         {new Date(b.endedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                        {b.accuracy !== null ? ` · ${b.accuracy}% accuracy` : ''}
+                        {b.accuracy !== null ? ` · ${fmtAcc(b.accuracy)} accuracy` : ''}
                       </span>
                     </span>
                     <ChevronRight size={16} className="text-stone-400" />
@@ -219,11 +214,11 @@ export function ProfileScreen() {
               <GameInsightsCard />
               <GapCard />
               <div className="card !p-3">
-                <div className="mb-1 section-title">Game accuracy</div>
+                <div className="section-title">Game accuracy</div>
                 <LineChart values={d.accuracy} color="#3b82f6" suffix="%" />
               </div>
               <div className="card !p-3">
-                <div className="mb-1 section-title">Blunders per game (last {d.blunders.length})</div>
+                <div className="section-title">Blunders per game (last {d.blunders.length})</div>
                 <BarChart values={d.blunders} />
               </div>
               <button className="btn-secondary w-full" onClick={() => push({ name: 'history' })}>
@@ -235,9 +230,9 @@ export function ProfileScreen() {
             <>
               <PathSummary path={d.path} onOpen={() => push({ name: 'puzzlePath' })} />
               <div className="card !p-3">
-                <div className="mb-1 section-title">Puzzle rating over time</div>
+                <div className="section-title">Puzzle rating over time</div>
                 <LineChart values={d.ratings} />
-                <div className="text-xs text-stone-500 dark:text-stone-400">{d.puzzles.solved} of {d.puzzles.total} puzzles solved</div>
+                <div className="text-meta text-stone-500 dark:text-stone-400">{d.puzzles.solved} of {d.puzzles.total} puzzles solved</div>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <ThemeList title="Strongest puzzle themes" list={strong} />
@@ -252,7 +247,7 @@ export function ProfileScreen() {
                 <Stat label="Longest streak" value={d.best} />
               </div>
               <div className="card !p-3">
-                <div className="mb-1 section-title">Last 14 days</div>
+                <div className="section-title">Last 14 days</div>
                 <div className="flex h-16 items-end gap-1">
                   {d.days.map((x) => (
                     <div key={x.day} className="flex-1 rounded-t bg-brand-500" style={{ height: `${Math.max(4, (x.n / maxDay) * 100)}%`, opacity: x.n ? 1 : 0.15 }} title={`${x.day}: ${x.n}`} />
@@ -279,15 +274,15 @@ function RatingRow({ label, sub, value, empty, best, onClick, seenKey }: { label
     <>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{label}</span>
-        <span className="block truncate text-xs text-stone-500 dark:text-stone-400">{sub}</span>
+        <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{sub}</span>
       </span>
       <span className="text-right">
         {value === null ? (
-          <span className="block text-[15px] font-semibold text-stone-500 dark:text-stone-400" data-testid={`rating-empty-${label}`}>{empty}</span>
+          <span className="block text-item font-semibold text-stone-500 dark:text-stone-400" data-testid={`rating-empty-${label}`}>{empty}</span>
         ) : (
-          <span className="font-display block text-[22px] leading-tight font-semibold tabular-nums">{seenKey ? <SeenNumber k={seenKey} value={value} chipClass="text-[14px]" /> : value}</span>
+          <span className="font-display block text-h2 font-semibold tabular-nums">{seenKey ? <SeenNumber k={seenKey} value={value} chipClass="text-body" /> : value}</span>
         )}
-        {value !== null && best !== undefined && best > value && <span className="block text-[12px] text-stone-500 dark:text-stone-400">best {best}</span>}
+        {value !== null && best !== undefined && best > value && <span className="block text-meta text-stone-500 dark:text-stone-400">best {best}</span>}
       </span>
       {onClick && <ChevronRight size={16} className="text-stone-400" />}
     </>
@@ -302,9 +297,9 @@ function RatingRow({ label, sub, value, empty, best, onClick, seenKey }: { label
 function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
   return (
     <div className="card !p-3 text-center">
-      <div className="font-display text-[22px] font-semibold tabular-nums">{value}</div>
-      <div className="text-[12px] text-stone-500 dark:text-stone-400">{label}</div>
-      {sub && <div className="text-[12px] text-stone-500 dark:text-stone-400">{sub}</div>}
+      <div className="font-display text-h2 font-semibold tabular-nums">{value}</div>
+      <div className="text-meta text-stone-500 dark:text-stone-400">{label}</div>
+      {sub && <div className="text-meta text-stone-500 dark:text-stone-400">{sub}</div>}
     </div>
   );
 }
@@ -312,12 +307,12 @@ function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: st
 function ThemeList({ title, list }: { title: string; list: ThemeStat[] }) {
   return (
     <div className="card !p-3">
-      <div className="mb-1.5 text-sm font-semibold">{title}</div>
+      <div className="mb-1.5 text-body font-semibold">{title}</div>
       {list.length === 0 ? (
-        <div className="text-xs text-stone-500 dark:text-stone-400">Solve a few more themed puzzles to see this.</div>
+        <div className="text-meta text-stone-500 dark:text-stone-400">Solve a few more themed puzzles to see this.</div>
       ) : (
         list.map((t) => (
-          <div key={t.id} className="flex justify-between text-sm">
+          <div key={t.id} className="flex justify-between text-body">
             <span>{themeLabel(t.id)}</span>
             <span className="text-stone-500 dark:text-stone-400">{Math.round((t.solved / t.attempts) * 100)}%</span>
           </div>
@@ -335,19 +330,19 @@ function PathSummary({ path, onOpen }: { path: PathState; onOpen: () => void }) 
     <button className="card tile flex w-full items-center gap-3 !p-3 text-left" onClick={onOpen} data-testid="profile-path">
       <PathBadge tier={pos.tier} level={pos.level} size={52} />
       <div className="min-w-0 flex-1">
-        <div className="section-title">Puzzle path</div>
+        <div className="section-title !mb-0">Puzzle path</div>
         <div className="font-bold">
           {boardName(pos.board)} · Level {pos.level}
         </div>
-        <div className="mt-0.5 grid grid-cols-3 gap-2 text-xs text-stone-500 dark:text-stone-400">
+        <div className="mt-0.5 grid grid-cols-3 gap-2 text-meta text-stone-500 dark:text-stone-400">
           <span>
-            <b className="block text-[15px] text-stone-800 tabular-nums dark:text-stone-100">{path.points.toLocaleString('en-US')}</b>points
+            <b className="block text-item text-stone-800 tabular-nums dark:text-stone-100">{path.points.toLocaleString('en-US')}</b>points
           </span>
           <span>
-            <b className="block text-[15px] text-stone-800 tabular-nums dark:text-stone-100">{pos.board}</b>boards done
+            <b className="block text-item text-stone-800 tabular-nums dark:text-stone-100">{pos.board}</b>boards done
           </span>
           <span>
-            <b className="block text-[15px] text-stone-800 tabular-nums dark:text-stone-100">{path.bestStreak}</b>best streak
+            <b className="block text-item text-stone-800 tabular-nums dark:text-stone-100">{path.bestStreak}</b>best streak
           </span>
         </div>
       </div>

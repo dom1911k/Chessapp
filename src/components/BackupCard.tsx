@@ -52,10 +52,10 @@ export function BackupCard() {
     <div className="card space-y-3">
       <div>
         <div className="section-title">Backup</div>
-        <p className="text-sm text-stone-600 dark:text-stone-300">
+        <p className="text-body text-stone-600 dark:text-stone-300">
           Save all your games, puzzles and progress to one file — keep it in Google Drive or send it to yourself. Use it to move to a new phone.
         </p>
-        {lastAt !== undefined && <p className="mt-1 text-[13px] font-semibold text-stone-500 dark:text-stone-400" data-testid="backup-last">Last backup: {backupAgo(lastAt)}</p>}
+        {lastAt !== undefined && <p className="mt-1 text-small font-semibold text-stone-500 dark:text-stone-400" data-testid="backup-last">Last backup: {backupAgo(lastAt)}</p>}
       </div>
       <div className="flex gap-2">
         <button className="btn-primary flex-1" onClick={doExport} disabled={busy}>
@@ -66,10 +66,10 @@ export function BackupCard() {
         </button>
         <input ref={input} type="file" accept="application/json,.json" className="hidden" onChange={(e) => void onFile(e.target.files?.[0])} />
       </div>
-      {msg && <p className="text-sm text-stone-500">{msg}</p>}
+      {msg && <p className="text-body text-stone-500">{msg}</p>}
       <Dialog open={!!pending} onClose={() => setPending(null)} title="Restore backup?">
-        <p className="text-sm">{pending && describeBackup(pending)}</p>
-        <p className="mt-2 text-sm font-semibold text-danger-700">This replaces everything currently in the app.</p>
+        <p className="text-body">{pending && describeBackup(pending)}</p>
+        <p className="mt-2 text-body font-semibold text-danger-700">This replaces everything currently in the app.</p>
         <div className="mt-4 flex gap-2">
           <button className="btn-primary flex-1" onClick={confirm} disabled={busy}>
             {busy ? <Spinner /> : 'Restore'}

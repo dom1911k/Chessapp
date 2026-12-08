@@ -25,17 +25,17 @@ import { CcRatingStart } from './CcRatingStart';
 
 /** A small green "chess.com" tag. */
 export function ChessComBadge({ className = '' }: { className?: string }) {
-  return <span className={`inline-flex items-center rounded bg-chesscom px-1 py-px align-middle text-[11px] font-bold leading-tight tracking-normal text-white normal-case ${className}`}>chess.com</span>;
+  return <span className={`inline-flex items-center rounded bg-chesscom px-1 py-px align-middle text-caption font-bold leading-tight tracking-normal text-white normal-case ${className}`}>chess.com</span>;
 }
 
 /** "Analysing your chess.com games · 12 of 40" — never blocks anything. */
 export function ImportProgress({ className = '' }: { className?: string }) {
   const s = useImport();
-  if (s.syncing) return <div className={`flex items-center gap-1.5 text-xs text-stone-500 ${className}`}><RefreshCw size={12} className="animate-spin" /> {s.status ?? 'Syncing…'}</div>;
+  if (s.syncing) return <div className={`flex items-center gap-1.5 text-meta text-stone-500 ${className}`}><RefreshCw size={12} className="animate-spin" /> {s.status ?? 'Syncing…'}</div>;
   if (!s.total || s.done >= s.total) return null;
   const pct = Math.round(((s.done + s.current) / s.total) * 100);
   return (
-    <div className={`text-xs text-stone-500 ${className}`}>
+    <div className={`text-meta text-stone-500 ${className}`}>
       <div className="flex justify-between">
         <span>{s.analyzing ? 'Analysing your chess.com games' : 'chess.com games waiting for analysis'}</span>
         <span>{s.done} of {s.total}</span>
@@ -65,12 +65,12 @@ export function ChessComCard() {
       <div className="flex items-center gap-2 section-title">
         <ChessComBadge /> chess.com account
       </div>
-      <p className="text-xs text-stone-500">
+      <p className="text-meta text-stone-500">
         Import your public chess.com games to analyse them here. No login — only your username is sent to chess.com's public API, and only when you sync. Everything stays on this phone.
       </p>
       <div className="flex gap-2">
         <input
-          className="min-w-0 flex-1 rounded-xl bg-stone-100 px-3 py-2 text-sm dark:bg-stone-800"
+          className="min-w-0 flex-1 rounded-xl bg-stone-100 px-3 py-2 text-body dark:bg-stone-800"
           placeholder="Your chess.com username"
           value={name}
           autoCapitalize="none"
@@ -90,20 +90,20 @@ export function ChessComCard() {
           {imp.syncing ? <RefreshCw size={16} className="animate-spin" /> : <CloudDownload size={16} />} Sync now
         </button>
       </div>
-      {name && !ok && <p className="text-xs text-danger-700">Usernames have 3–25 letters, digits, "_" or "-".</p>}
+      {name && !ok && <p className="text-meta text-danger-700">Usernames have 3–25 letters, digits, "_" or "-".</p>}
       <Toggle checked={s.ccAutoSync} onChange={(v) => s.set({ ccAutoSync: v })} label="Sync automatically when you open the app (only when online)" />
       {imp.error && (
-        <p className="flex items-start gap-1.5 text-sm text-danger-700">
+        <p className="flex items-start gap-1.5 text-body text-danger-700">
           <TriangleAlert size={15} className="mt-0.5 shrink-0" /> {imp.error}
         </p>
       )}
       {imp.added !== null && !imp.error && (
-        <p className="flex items-center gap-1.5 text-sm text-brand-700 dark:text-brand-500">
+        <p className="flex items-center gap-1.5 text-body text-brand-700 dark:text-brand-500">
           <Check size={15} /> {imp.added ? `${imp.added} new game${imp.added === 1 ? '' : 's'} imported.` : 'Up to date — no new games.'}
         </p>
       )}
       <CcRatingStart variant="row" reloadKey={imp.total} />
-      <div className="text-xs text-stone-500">
+      <div className="text-meta text-stone-500">
         {imp.total} imported game{imp.total === 1 ? '' : 's'}
         {imp.lastSync ? ` · last sync ${new Date(imp.lastSync).toLocaleString()}` : ''}
       </div>
@@ -115,7 +115,7 @@ export function ChessComCard() {
             <button className="btn-secondary flex-1 !text-danger-700" onClick={() => void clearImports().then(() => setConfirmClear(false))}>Delete imported games</button>
           </div>
         ) : (
-          <button className="text-xs text-stone-500 underline" onClick={() => setConfirmClear(true)}>Remove imported games from this phone</button>
+          <button className="text-meta text-stone-500 underline" onClick={() => setConfirmClear(true)}>Remove imported games from this phone</button>
         ))}
     </div>
   );
@@ -140,11 +140,11 @@ export function LastChessComGames() {
   const d = games.length - w - l;
   return (
     <div className="card space-y-2 !p-3">
-      <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1.5 section-title">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="flex items-center gap-1.5 section-title !mb-0">
           <ChessComBadge /> Your last chess.com games
         </span>
-        <span className="text-xs text-stone-500">
+        <span className="text-meta text-stone-500">
           last {games.length}: <b className="text-brand-700">{w}W</b> {d ? `${d}D ` : ''}<b className="text-danger-700">{l}L</b>
         </span>
       </div>
@@ -154,7 +154,7 @@ export function LastChessComGames() {
         ))}
       </div>
       <button className="flex w-full items-center gap-2 text-left" onClick={() => push({ name: 'report', gameId: last.id })}>
-        <span className="flex-1 text-sm">
+        <span className="flex-1 text-body">
           <b>{last.userResult === 'win' ? 'Won' : last.userResult === 'loss' ? 'Lost' : 'Drew'}</b> vs {last.opponentName} ({last.elo}) · {timeControlLabel(last.timeControl)} · {last.reason}
         </span>
         <ChevronRight size={16} className="text-stone-400" />
@@ -162,19 +162,19 @@ export function LastChessComGames() {
       {big?.move ? (
         <div className="flex items-center gap-2 rounded-xl bg-warn-50 p-2 dark:bg-warn-900/20">
           {big.move.classification && <ClassBadge c={big.move.classification} />}
-          <span className="min-w-0 flex-1 truncate text-sm">
+          <span className="min-w-0 flex-1 truncate text-body">
             Biggest mistake: {shortWords(big.move.fenBefore, big.move.uci)}
           </span>
-          <button className="btn-primary !px-3 !py-1.5 text-sm" onClick={() => push({ name: 'review', gameId: last.id, ply: big.ply })}>
+          <button className="btn-primary !px-3 !py-1.5 text-body" onClick={() => push({ name: 'review', gameId: last.id, ply: big.ply })}>
             Review it
           </button>
         </div>
       ) : !last.analyzed ? (
         <ImportProgress />
       ) : (
-        <div className="text-sm text-brand-700 dark:text-brand-500">No mistakes or blunders in your latest game.</div>
+        <div className="text-body text-brand-700 dark:text-brand-500">No mistakes or blunders in your latest game.</div>
       )}
-      <button className="text-left text-sm font-semibold text-brand-700 dark:text-brand-500" onClick={() => push({ name: 'face' })}>
+      <button className="text-left text-body font-semibold text-brand-700 dark:text-brand-500" onClick={() => push({ name: 'face' })}>
         What people play against you →
       </button>
     </div>
@@ -206,35 +206,35 @@ export function GameInsightsCard() {
         />
       )}
       {ins.games === 0 ? (
-        <p className="text-xs text-stone-500">No analysed games here yet.</p>
+        <p className="text-meta text-stone-500">No analysed games here yet.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <div className="mb-1 text-sm font-semibold">Keeps coming back</div>
+            <div className="mb-1 text-body font-semibold">Keeps coming back</div>
             {ins.mistakes.slice(0, 3).map((m) => (
-              <div key={m.theme} className="flex justify-between text-sm">
+              <div key={m.theme} className="flex justify-between text-body">
                 <span>{THEMES[m.theme].label}</span>
                 <span className="text-stone-500">{m.games}/{ins.games}</span>
               </div>
             ))}
-            {!ins.mistakes.length && <div className="text-xs text-stone-500">No recurring mistakes.</div>}
+            {!ins.mistakes.length && <div className="text-meta text-stone-500">No recurring mistakes.</div>}
           </div>
           <div>
-            <div className="mb-1 text-sm font-semibold">You play well</div>
+            <div className="mb-1 text-body font-semibold">You play well</div>
             {ins.strengths.slice(0, 3).map((t) => (
-              <div key={t.key} className="flex justify-between text-sm">
+              <div key={t.key} className="flex justify-between text-body">
                 <span>{TACTIC_LABEL[t.key].many}</span>
                 <span className="text-stone-500">{t.count}</span>
               </div>
             ))}
-            {!ins.strengths.length && <div className="text-xs text-stone-500">No tactics yet.</div>}
+            {!ins.strengths.length && <div className="text-meta text-stone-500">No tactics yet.</div>}
           </div>
         </div>
       )}
       {ins.games > 0 && (
-        <div className="flex items-center justify-between text-xs text-stone-500">
+        <div className="flex items-center justify-between text-meta text-stone-500">
           <span>Score: {ins.score.w}W {ins.score.d}D {ins.score.l}L</span>
-          <button className="text-sm font-semibold text-brand-700 dark:text-brand-500" onClick={() => push({ name: 'mistakes' })}>
+          <button className="text-body font-semibold text-brand-700 dark:text-brand-500" onClick={() => push({ name: 'mistakes' })}>
             All my mistakes →
           </button>
         </div>
@@ -254,9 +254,9 @@ export function GapCard() {
   return (
     <div className="card space-y-2 !p-3">
       <div className="section-title">With help vs real games (last {PERIOD_DAYS} days)</div>
-      <table className="w-full text-sm">
+      <table className="w-full text-body">
         <thead>
-          <tr className="text-xs text-stone-500">
+          <tr className="text-meta text-stone-500">
             <th className="text-left font-normal">Opponents</th>
             <th className="text-right font-normal">With help</th>
             <th className="text-right font-normal">Real</th>
@@ -278,7 +278,7 @@ export function GapCard() {
           )}
         </tbody>
       </table>
-      <p className="text-sm">{r.sentence}</p>
+      <p className="text-body">{r.sentence}</p>
     </div>
   );
 }
@@ -310,11 +310,11 @@ export function TimeStatsCard({ g, onPly }: { g: AnyGame; onPly: (ply: number) =
           />
         ))}
       </div>
-      <div className="flex justify-between text-[12px] text-stone-500 dark:text-stone-400">
+      <div className="flex justify-between text-meta text-stone-500 dark:text-stone-400">
         <span>move 1</span>
         <span>move {st.moves[st.moves.length - 1].moveNo}</span>
       </div>
-      <div className="text-sm">
+      <div className="text-body">
         Longest thinks:{' '}
         {st.longest.map((m, i) => (
           <button key={m.ply} className="font-semibold underline decoration-dotted" onClick={() => onPly(m.ply)}>
@@ -324,12 +324,12 @@ export function TimeStatsCard({ g, onPly }: { g: AnyGame; onPly: (ply: number) =
         ))}
       </div>
       {st.slowObvious.slice(0, 2).map((m) => (
-        <div key={m.ply} className="text-sm text-warn-700 dark:text-warn-500">
+        <div key={m.ply} className="text-body text-warn-700 dark:text-warn-500">
           {fmt(m.secs)} on {m.moveNo}. {m.san} — {m.why}. That one could be played at once.
         </div>
       ))}
-      <p className="text-sm font-semibold">{st.advice}</p>
-      {vsBand && <p className="text-sm text-stone-600 dark:text-stone-300" data-testid="time-vs-band">{vsBand}</p>}
+      <p className="text-body font-semibold">{st.advice}</p>
+      {vsBand && <p className="text-body text-stone-600 dark:text-stone-300" data-testid="time-vs-band">{vsBand}</p>}
     </div>
   );
 }

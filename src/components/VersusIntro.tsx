@@ -146,8 +146,8 @@ export function VersusIntro({ opponentId, stranger, elo, userColor, line, onDone
             <span className="absolute -right-2 -bottom-2 h-9 w-9 rounded-full bg-white/95 p-1 shadow"><PieceIcon code={userColor === 'w' ? 'wK' : 'bK'} /></span>
           </span>
           <span className="text-left">
-            <span className="block max-w-[46vw] truncate font-display text-3xl font-semibold">{name}</span>
-            <span ref={ref('meChip')} className="mt-1 inline-flex items-center gap-1 rounded-full bg-black/30 px-2 py-0.5 text-xs font-semibold opacity-0">
+            <span className="block max-w-[46vw] truncate font-display text-h1 font-semibold">{name}</span>
+            <span ref={ref('meChip')} className="mt-1 inline-flex items-center gap-1 rounded-full bg-black/30 px-2 py-0.5 text-meta font-semibold opacity-0">
               Rating {rating ?? <span className="skel inline-block h-3 w-6 rounded-[3px] align-middle" />} · {userColor === 'w' ? 'White' : 'Black'}
             </span>
           </span>
@@ -155,26 +155,26 @@ export function VersusIntro({ opponentId, stranger, elo, userColor, line, onDone
 
         <div className="relative self-center">
           <i ref={ref('ring')} className="pointer-events-none absolute top-1/2 left-1/2 h-24 w-24 rounded-full border-[3px] border-white opacity-0" />
-          <div ref={ref('vs')} className="font-display text-[64px] leading-none font-black tracking-tight text-white opacity-0 drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)]">VS</div>
+          <div ref={ref('vs')} data-art className="font-display text-[64px] leading-none font-extrabold tracking-tight text-white opacity-0 drop-shadow-[0_4px_14px_rgba(0,0,0,0.5)]">VS</div>
         </div>
 
         {/* Opponent */}
         <div className="flex flex-col items-end gap-3 self-end">
           <div ref={ref('op')} className="flex items-center gap-4 opacity-0">
             <span className="text-right">
-              <span className="block font-display text-3xl font-semibold" data-testid="versus-name">{o ? o.name : stranger ? stranger.name : 'Bot'}</span>
-              <span ref={ref('opChip')} className="mt-1 inline-flex rounded-full bg-black/30 px-2 py-0.5 text-xs font-semibold opacity-0">{elo}{o ? ` · ${o.tagline}` : ''}</span>
+              <span className="block font-display text-h1 font-semibold" data-testid="versus-name">{o ? o.name : stranger ? stranger.name : 'Bot'}</span>
+              <span ref={ref('opChip')} className="mt-1 inline-flex rounded-full bg-black/30 px-2 py-0.5 text-meta font-semibold opacity-0">{elo}{o ? ` · ${o.tagline}` : ''}</span>
             </span>
             <span ref={ref('opImg')} className="block overflow-hidden rounded-[8px]" style={{ boxShadow: ringFor(userColor === 'w' ? 'b' : 'w') }}>
               {o ? <Portrait id={o.id} size={96} mood="happy" className="block" /> : stranger ? <StrangerAvatar avatar={stranger.avatar} size={96} className="!block !rounded-none" /> : <span className="block h-24 w-24 bg-stone-700" />}
             </span>
           </div>
           {line && (
-            <span ref={ref('line')} className="max-w-[85%] rounded-[10px] rounded-tr-[3px] bg-white px-3 py-2 text-left text-sm font-medium text-[#312e2b] opacity-0 shadow-lg">{line}</span>
+            <span ref={ref('line')} className="max-w-[85%] rounded-[10px] rounded-tr-[3px] bg-white px-3 py-2 text-left text-body font-semibold text-[#312e2b] opacity-0 shadow-lg">{line}</span>
           )}
         </div>
       </div>
-      <span className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+20px)] text-center text-xs text-white/50">Tap to start</span>
+      <span className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+20px)] text-center text-meta text-white/50">Tap to start</span>
     </button>
   );
 }

@@ -31,7 +31,7 @@ export function PlayFromHere({ fen, color, label = 'Play from here' }: { fen: st
         <Play size={14} className="fill-current" /> {label}
       </button>
       <Dialog open={ask} onClose={() => setAsk(false)} title="Start a new game?">
-        <p className="text-sm">Your current game will end{g && g.plies.filter((p) => p.isUser).length >= 3 ? ' (it counts as resigned)' : ''}.</p>
+        <p className="text-body">Your current game will end{g && g.plies.filter((p) => p.isUser).length >= 3 ? ' (it counts as resigned)' : ''}.</p>
         <div className="mt-4 flex gap-2">
           <button className="btn-primary flex-1" onClick={() => void start()}>Play from here</button>
           <button className="btn-secondary flex-1" onClick={() => setAsk(false)}>Cancel</button>

@@ -44,3 +44,17 @@ describe('the bracket names', () => {
     expect(bracketName('fifteen_chars__')).toBe('fifteen_char…');
   });
 });
+
+describe('numbers read the same everywhere', () => {
+  it('shows accuracy with one decimal and no % sign', async () => {
+    const { fmtAcc } = await import('../lib/numbers');
+    expect(fmtAcc(58)).toBe('58.0');
+    expect(fmtAcc(57.04)).toBe('57.0');
+    expect(fmtAcc(null)).toBe('–');
+    expect(fmtAcc(undefined, '—')).toBe('—');
+  });
+  it('never prints accuracy with a % sign in the screens', () => {
+    const bad = SOURCES.filter(({ f }) => f.endsWith('.tsx')).flatMap(({ f, s }) => [...s.matchAll(/ccuracy[A-Za-z]*\)?\}%|ccuracy[A-Za-z]*\)?\}\s*%/g)].map((m) => `${f}: ${m[0]}`));
+    expect(bad).toEqual([]);
+  });
+});

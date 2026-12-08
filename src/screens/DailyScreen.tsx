@@ -76,7 +76,7 @@ export function DailyScreen() {
         <WeeklyGoalCard />
         {dueLessons.length > 0 && (
           <div className="card !p-0">
-            <div className="px-3.5 pt-3 text-[11px] font-bold tracking-[0.08em] text-stone-500 uppercase">Lesson refresh · {dueLessons.length} due</div>
+            <div className="px-3.5 pt-3 text-label font-bold text-stone-500 uppercase">Lesson refresh · {dueLessons.length} due</div>
             <div className="divide-y divide-stone-100 dark:divide-white/[0.06]">
               {dueLessons.slice(0, 3).map((id) => {
                 const l = lessonById(id);
@@ -86,25 +86,25 @@ export function DailyScreen() {
                     <Medallion name={l.icon} size={36} tint="blue" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{l.title}</span>
-                      <span className="block text-xs text-stone-500">Just the questions — about two minutes</span>
+                      <span className="block text-meta text-stone-500">Just the questions — about two minutes</span>
                     </span>
-                    <span className="text-sm font-semibold text-brand-700 dark:text-brand-500">Refresh</span>
+                    <span className="text-body font-semibold text-brand-700 dark:text-brand-500">Refresh</span>
                   </button>
                 );
               })}
             </div>
           </div>
         )}
-        {info?.doneToday && <div className="px-1 text-sm font-semibold text-brand-700 dark:text-brand-500">Today's session is done — anything more is a bonus.</div>}
+        {info?.doneToday && <div className="px-1 text-body font-semibold text-brand-700 dark:text-brand-500">Today's session is done — anything more is a bonus.</div>}
         <CoachBubble
           actions={
-            <button className="btn-primary !px-6 !py-3 text-base" onClick={start} disabled={d.building}>
+            <button className="btn-primary !px-6 !py-3 text-cta" onClick={start} disabled={d.building}>
               {d.building ? <Spinner /> : d.items.length && d.index < d.items.length ? 'Continue session' : info?.doneToday ? 'Train some more' : 'Start training'}
             </button>
           }
         >
           <p className="font-semibold" data-testid="daily-plan">Today's plan ({plan.minutes})</p>
-          <ul className="list-disc pl-5 text-[15px]">
+          <ul className="list-disc pl-5 text-item">
             <li>
               {reviewsToday > 0 ? `${reviewsToday} review${reviewsToday === 1 ? '' : 's'} of positions you missed` : 'No reviews due'}
               {reviewsToday === 0 && info?.nextDue ? ` (next ${info.nextDue})` : ''}
@@ -115,7 +115,7 @@ export function DailyScreen() {
             </li>
           </ul>
         </CoachBubble>
-        <p className="px-1 text-sm text-stone-500">
+        <p className="px-1 text-body text-stone-500">
           Mistakes from your games and puzzles you miss come back after 1, 3, 7, 14 and 30 days. Get one wrong and it starts over — that's how it sticks!
         </p>
       </div>
@@ -200,7 +200,7 @@ function Session({ onExit }: { onExit: () => void }) {
               <p>You solved {solved} of {d.items.length}. The ones you missed will come back tomorrow.</p>
               {doneAward && (
                 <p className="mt-1.5">
-                  <span className="animate-reveal rounded-full bg-[#81b64c] px-2 py-0.5 text-xs font-extrabold text-white" data-testid="daily-done-points">
+                  <span className="animate-reveal rounded-full bg-[#81b64c] px-2 py-0.5 text-meta font-extrabold text-white on-green" data-testid="daily-done-points">
                     Daily training +{doneAward.total}
                   </span>
                 </p>

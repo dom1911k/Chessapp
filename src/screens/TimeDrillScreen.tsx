@@ -121,8 +121,8 @@ function ConvertDrill() {
       <Header title="Convert on the clock" back subtitle={`${start.title} · ${CONVERT_SECONDS} seconds`} />
       <div className="board-split mx-auto w-full max-w-xl flex-1 space-y-3 overflow-y-auto pb-4 land:max-w-6xl">
         <div className="flex items-center justify-between px-3">
-          <span className="text-sm text-stone-500">Checkmate before the flag falls. Maia defends.</span>
-          <span className={`rounded-lg px-2 py-0.5 font-mono text-lg font-bold tabular-nums ${low ? 'animate-pulse bg-danger-700 text-white' : 'bg-stone-900 text-white dark:bg-white dark:text-stone-900'}`}>{fmtClock(ms)}</span>
+          <span className="text-body text-stone-500">Checkmate before the flag falls. Maia defends.</span>
+          <span className={`rounded-lg px-2 py-0.5 font-mono text-h2 font-bold tabular-nums ${low ? 'animate-pulse bg-danger-700 text-white' : 'bg-stone-900 text-white dark:bg-white dark:text-stone-900'}`}>{fmtClock(ms)}</span>
         </div>
         <div className="board-cell">
           <Board fen={fen} orientation={me === 'w' ? 'white' : 'black'} movable={phase === 'play' || phase === 'ready' ? me : null} onMove={onMove} lastMove={last} />
@@ -131,7 +131,7 @@ function ConvertDrill() {
           {phase === 'ready' && (
             <CoachBubble>
               <p>You're winning — now prove it on the clock. Push the king to the edge with the {start.title.split(' ')[0].toLowerCase()}, bring your king, then mate. Don't stalemate!</p>
-              {best.convert && <p className="text-sm text-stone-500">Your best: mate in {best.convert}s.</p>}
+              {best.convert && <p className="text-body text-stone-500">Your best: mate in {best.convert}s.</p>}
             </CoachBubble>
           )}
           {phase === 'won' && (
@@ -240,13 +240,13 @@ function QuickDrill() {
             <CoachBubble mood={score >= 8 ? 'happy' : 'thinking'} actions={<button className="btn-primary" onClick={load}>Play again</button>}>
               <p className="font-semibold">{score} of {items.length} · {avg}s per move</p>
               <p>{score >= 8 ? "That's how to play easy moves: see it, play it, save your clock for the hard ones." : 'Recaptures, free pieces and escaping a threat should take a second or two. The more of them you see at once, the more time you keep for the hard moves.'}</p>
-              {best.quick !== undefined && <p className="text-sm text-stone-500">Your best: {best.quick} of {QUICK_COUNT}.</p>}
+              {best.quick !== undefined && <p className="text-body text-stone-500">Your best: {best.quick} of {QUICK_COUNT}.</p>}
             </CoachBubble>
           </div>
         ) : (
           <>
             <div className="flex items-center gap-2 px-3">
-              <span className="text-sm font-semibold">{i + 1}/{items.length}</span>
+              <span className="text-body font-semibold">{i + 1}/{items.length}</span>
               <span className="chip bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300">{QUICK_LABEL[it!.kind]}?</span>
               <div className="h-2 flex-1 overflow-hidden rounded bg-stone-200 dark:bg-stone-800">
                 <div className={`h-full ${ms < 1500 ? 'bg-danger-500' : 'bg-brand-500'}`} style={{ width: `${(ms / (QUICK_SECONDS * 1000)) * 100}%` }} />

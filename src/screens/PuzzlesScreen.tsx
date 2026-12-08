@@ -82,7 +82,7 @@ export function PuzzlesScreen() {
 
         {/* Today: the Daily Puzzle and Daily training, one card */}
         <section>
-          <h2 className="mb-1.5 section-title">Today</h2>
+          <h2 className="section-title">Today</h2>
           <div className="card divide-y divide-black/5 overflow-hidden !p-0 dark:divide-white/[0.06]" data-testid="today-card">
             <button className="press flex w-full items-center gap-3 px-3.5 py-3 text-left" onClick={() => push({ name: 'puzzle', mode: { kind: 'dailyPuzzle' } })}>
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${d?.dailySolved ? 'bg-brand-600 text-white' : 'bg-hue-amber-100 text-hue-amber-700 dark:bg-hue-amber-900/40 dark:text-hue-amber-300'}`}>
@@ -90,7 +90,7 @@ export function PuzzlesScreen() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Daily Puzzle</span>
-                <span className="block truncate text-xs text-stone-500 dark:text-stone-400">{d?.dailySolved ? 'Solved today · a new one tomorrow' : 'A new puzzle every day'}</span>
+                <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{d?.dailySolved ? 'Solved today · a new one tomorrow' : 'A new puzzle every day'}</span>
               </span>
               {d && d.dailyStreak > 0 && (
                 <span className="flex items-center gap-0.5 font-bold text-hue-orange-600">
@@ -105,7 +105,7 @@ export function PuzzlesScreen() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Daily training</span>
-                <span className="block truncate text-xs text-stone-500 dark:text-stone-400">{d?.due ? `${d.due} position${d.due === 1 ? '' : 's'} to review, then weak-spot puzzles` : 'Puzzles picked for your weak spots'}</span>
+                <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{d?.due ? `${d.due} position${d.due === 1 ? '' : 's'} to review, then weak-spot puzzles` : 'Puzzles picked for your weak spots'}</span>
               </span>
               {d?.due ? <span className="chip bg-danger-700 text-white">{d.due}</span> : null}
               <ChevronRight size={18} className="shrink-0 text-stone-400" />
@@ -118,15 +118,15 @@ export function PuzzlesScreen() {
           <div className="mb-2 flex items-center gap-2">
             <Zap size={18} className="fill-hue-amber-400 text-hue-amber-500" />
             <span className="font-semibold">Puzzle Rush</span>
-            <span className="text-xs text-stone-500 dark:text-stone-400">· beat your best</span>
+            <span className="text-meta text-stone-500 dark:text-stone-400">· beat your best</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {(['3', '5', 'survival'] as RushMode[]).map((m) => (
               <button key={m} className="flex flex-col items-center rounded-[10px] bg-stone-100 py-2.5 active:scale-[0.97] dark:bg-stone-800" onClick={() => push({ name: 'rush', mode: m })} data-testid={`rush-${m}`}>
                 {m === 'survival' ? <Shield size={20} className="text-hue-sky-600" /> : <Timer size={20} className="text-hue-amber-600" />}
-                <span className="mt-0.5 text-sm font-semibold">{RUSH_LABEL[m]}</span>
+                <span className="mt-0.5 text-body font-semibold">{RUSH_LABEL[m]}</span>
                 {/* No run yet: an invitation rather than "Best 0". */}
-                <span className="text-xs text-stone-500 dark:text-stone-400">{d?.rush[m] ? `Best ${d.rush[m]}` : 'Try it'}</span>
+                <span className="text-meta text-stone-500 dark:text-stone-400">{d?.rush[m] ? `Best ${d.rush[m]}` : 'Try it'}</span>
               </button>
             ))}
           </div>
@@ -134,7 +134,7 @@ export function PuzzlesScreen() {
 
         {/* Practice: Custom (themes, Mate in 1, unrated "take your time") and your own games */}
         <section>
-          <h2 className="mb-1.5 section-title">Practice</h2>
+          <h2 className="section-title">Practice</h2>
           <div className="grid grid-cols-2 gap-2.5">
             <Tile icon={<SlidersHorizontal size={22} />} tint="bg-hue-violet-100 text-hue-violet-700 dark:bg-hue-violet-900/40 dark:text-hue-violet-300" title="Custom" text={`Mate in 1 and ${THEME_SETS.length} themes, rated or not`} onClick={() => push({ name: 'customPuzzles' })} />
             <Tile icon={<Swords size={22} />} tint="bg-hue-rose-100 text-hue-rose-700 dark:bg-hue-rose-900/40 dark:text-hue-rose-300" title="From your games" text="Punish the blunders you missed" onClick={() => push({ name: 'puzzle', mode: { kind: 'yours' } })} />
@@ -159,7 +159,7 @@ function Tile({ icon, tint, title, text, onClick }: { icon: ReactNode; tint: str
     <button className="card tile flex flex-col items-start gap-1.5 !p-3 text-left transition-[filter] active:brightness-95" onClick={onClick}>
       <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tint}`}>{icon}</span>
       <span className="font-semibold leading-tight">{title}</span>
-      <span className="text-xs leading-snug text-stone-500">{text}</span>
+      <span className="text-meta leading-snug text-stone-500">{text}</span>
     </button>
   );
 }
@@ -167,8 +167,8 @@ function Tile({ icon, tint, title, text, onClick }: { icon: ReactNode; tint: str
 function Record({ icon, label, value }: { icon: ReactNode; label: string; value: number }) {
   return (
     <div>
-      <div className="font-display flex items-center justify-center gap-1 text-[22px] font-semibold tabular-nums">{icon}{value}</div>
-      <div className="text-[12px] text-stone-500 dark:text-stone-400">{label}</div>
+      <div className="font-display flex items-center justify-center gap-1 text-h2 font-semibold tabular-nums">{icon}{value}</div>
+      <div className="text-meta text-stone-500 dark:text-stone-400">{label}</div>
     </div>
   );
 }
@@ -191,10 +191,10 @@ function PathHubCard({ d, onOpen, onSolve }: { d: HubData | null; onOpen: () => 
               {p && pathBehind(p.seen, p.points) && <GreenDot className="top-0 right-0" />}
             </span>
             <div className="min-w-0">
-              <div className="text-[13px]">
+              <div className="text-small">
                 <b>{boardName(pos.board)}</b> <span className="text-stone-500">· Level {pos.level}</span>
               </div>
-              <div className="text-[26px] leading-tight font-extrabold tabular-nums"><Arrive inline ready={!!p} skeleton={<SkelText w="3.2em" />}>{p?.points.toLocaleString('en-US')}</Arrive></div>
+              <div className="text-num-l font-extrabold tabular-nums"><Arrive inline ready={!!p} skeleton={<SkelText w="3.2em" />}>{p?.points.toLocaleString('en-US')}</Arrive></div>
               <div className="flex items-center gap-2">
                 <SolverDots count={daily} />
                 <StreakFlame streak={p?.streak ?? 0} size={16} />
@@ -207,13 +207,13 @@ function PathHubCard({ d, onOpen, onSolve }: { d: HubData | null; onOpen: () => 
             </div>
             <PathBadge tier={next.tier} level={next.level} size={34} className="absolute top-1/2 -right-4 -translate-y-1/2" />
           </div>
-          <div className="mt-1.5 text-right text-xs text-stone-500 tabular-nums">
+          <div className="mt-1.5 text-right text-meta text-stone-500 tabular-nums">
             {pos.into.toLocaleString('en-US')} / {pos.cost.toLocaleString('en-US')}
           </div>
         </div>
         {p && <PathWindow points={p.points} width={96} height={118} className="shrink-0 self-start rounded-xl ring-1 ring-black/10 dark:ring-white/10" />}
       </div>
-      <button className="btn-primary mt-3 w-full !rounded-[10px] !py-4 font-display text-xl" onClick={onSolve}>
+      <button className="btn-primary mt-3 w-full !rounded-[10px] !py-4 font-display text-cta" onClick={onSolve}>
         <Puzzle size={20} /> Solve Puzzles
       </button>
       <div className="mt-2.5">
@@ -228,9 +228,9 @@ function PathHubCard({ d, onOpen, onSolve }: { d: HubData | null; onOpen: () => 
         />
       </div>
       {d && (
-        <p className="mt-2 text-center text-[12px] text-stone-500 dark:text-stone-400">
+        <p className="mt-2 text-center text-meta text-stone-500 dark:text-stone-400">
           Puzzle rating {d.rating} · best {d.peak}
-          {d.total > 0 ? ` · ${d.total.toLocaleString()} puzzles, all offline` : ''}
+          {d.total > 0 ? ` · ${d.total.toLocaleString('en-US')} puzzles, all offline` : ''}
         </p>
       )}
     </div>

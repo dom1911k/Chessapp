@@ -159,8 +159,8 @@ export function CelebrationLayer() {
             {t.title.startsWith('Achievement') && <span className="animate-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-20deg] bg-white/60" />}
             <Medallion name={t.icon} tint="gold" size={40} />
             <span>
-              <span className="block text-sm font-bold">{t.title}</span>
-              {t.text && <span className="block text-xs text-stone-500">{t.text}</span>}
+              <span className="block text-body font-bold">{t.title}</span>
+              {t.text && <span className="block text-meta text-stone-500">{t.text}</span>}
             </span>
           </div>
         ))}

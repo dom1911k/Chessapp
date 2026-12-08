@@ -101,7 +101,7 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
           <span className="flex items-center gap-1">
             <button
               aria-label={engineOn ? 'Turn the engine off' : 'Turn the engine on'}
-              className={`flex h-9 items-center gap-1 rounded-full px-2.5 text-xs font-bold transition-colors ${engineOn ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100' : 'bg-stone-200/70 text-stone-500 dark:bg-white/[0.06]'}`}
+              className={`flex h-9 items-center gap-1 rounded-full px-2.5 text-meta font-bold transition-colors ${engineOn ? 'bg-brand-100 text-brand-700 dark:bg-brand-500/20 dark:text-brand-100' : 'bg-stone-200/70 text-stone-500 dark:bg-white/[0.06]'}`}
               onClick={() => setEngineOn(!engineOn)}
             >
               <Cpu size={15} /> {engineOn ? 'On' : 'Off'}
@@ -140,8 +140,8 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
                 const good = l.score.type === 'mate' ? l.score.value > 0 : l.score.value >= 0;
                 return (
                   <div key={i} className="flex items-center gap-2 px-2.5 py-1.5">
-                    <span className={`w-12 shrink-0 rounded-md py-0.5 text-center text-xs font-bold tabular-nums ${good ? 'bg-white text-stone-900 ring-1 ring-stone-200 dark:ring-transparent' : 'bg-stone-800 text-white dark:bg-black/50'}`}>{score}</span>
-                    <span className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto text-[13px] whitespace-nowrap">
+                    <span className={`w-12 shrink-0 rounded-md py-0.5 text-center text-meta font-bold tabular-nums ${good ? 'bg-white text-stone-900 ring-1 ring-stone-200 dark:ring-transparent' : 'bg-stone-800 text-white dark:bg-black/50'}`}>{score}</span>
+                    <span className="no-scrollbar flex min-w-0 flex-1 gap-1 overflow-x-auto text-small whitespace-nowrap">
                       {san.map((m, k) => (
                         <button key={k} className={`rounded px-0.5 ${k === 0 ? 'font-bold' : 'text-stone-600 dark:text-stone-300'} active:bg-stone-200 dark:active:bg-white/10`} onClick={() => setTree(playLine(tree, l.pv.slice(0, k + 1)))}>
                           {m}
@@ -152,11 +152,11 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
                 );
               })}
               {!lines && (
-                <div className="flex items-center gap-2 px-3 py-2.5 text-sm text-stone-500">
+                <div className="flex items-center gap-2 px-3 py-2.5 text-body text-stone-500">
                   <Spinner className="!h-3.5 !w-3.5" /> Thinking…
                 </div>
               )}
-              <div className="flex items-center justify-between px-2.5 py-1 text-[12px] text-stone-500 dark:text-stone-400">
+              <div className="flex items-center justify-between px-2.5 py-1 text-meta text-stone-500 dark:text-stone-400">
                 <span>{lines ? `Depth ${lines.depth}` : ''}</span>
                 {thinking && lines && <span className="flex items-center gap-1"><Spinner className="!h-2.5 !w-2.5" /> going deeper</span>}
               </div>
@@ -167,7 +167,7 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
           {comment && comment.id === node.id && parent && (
             <div className="flex shrink-0 items-start gap-2.5">
               <CoachAvatar mood={comment.c.classification === 'blunder' || comment.c.classification === 'mistake' ? 'concerned' : 'happy'} size={34} />
-              <div className="card min-w-0 flex-1 !rounded-[10px] !rounded-tl-md !px-3 !py-2 text-[13.5px] leading-snug">
+              <div className="card min-w-0 flex-1 !rounded-[10px] !rounded-tl-md !px-3 !py-2 text-body">
                 <p className="flex items-center gap-1.5 font-semibold">
                   {comment.c.classification && <ReviewIcon cls={comment.c.classification as ReviewClass} size={16} />}
                   {node.san}
@@ -177,13 +177,13 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
             </div>
           )}
           {explained && explained.id === node.id && (
-            <div className="card shrink-0 !px-3.5 !py-2.5 text-[13.5px] leading-snug">
+            <div className="card shrink-0 !px-3.5 !py-2.5 text-body">
               {explained.text.map((t, i) => <p key={i} className={i ? 'mt-1' : ''}>{t}</p>)}
             </div>
           )}
 
           {/* Moves and variations */}
-          <div className="card min-h-[64px] flex-1 overflow-y-auto !px-3 !py-2.5 text-[13.5px] leading-relaxed">
+          <div className="card min-h-[64px] flex-1 overflow-y-auto !px-3 !py-2.5 text-body">
             {tokens.length === 0 ? (
               <p className="text-stone-500">Play a move on the board. You can go back and try something else — each idea becomes its own variation.</p>
             ) : (

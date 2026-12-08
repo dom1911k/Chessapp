@@ -11,6 +11,7 @@ import { allGames } from '../lib/games';
 import { insights, games as count, type Insights, type Row } from '../lib/games/profile';
 import { bySource, type GameSource } from '../lib/chesscom/analysis';
 import type { AnyGame } from '../lib/store/types';
+import { fmtAcc } from '../lib/numbers';
 
 const PHASE_LABEL = { opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame' } as const;
 const PART_LABEL = { morning: 'Morning (5–12)', afternoon: 'Afternoon (12–17)', evening: 'Evening (17–22)', night: 'Night (22–5)' } as const;
@@ -33,7 +34,7 @@ export function InsightsScreen({ focus }: { /** 'skills': open at the Skills sec
       <Header title="Insights" back subtitle={r ? plural(r.games, 'game') : undefined} />
       <div ref={scroller} className="mx-auto w-full max-w-xl flex-1 space-y-4 overflow-y-auto p-4">
         <SkillsSection />
-        <h2 className="section-title !mt-6">Your games</h2>
+        <h2 className="section-title">Your games</h2>
         <Segmented value={src} onChange={setSrc} options={[{ value: 'all', label: 'All games' }, { value: 'app', label: 'In this app' }, { value: 'chess.com', label: 'chess.com' }]} />
         <Arrive ready={!!r} skeleton={<Skeleton rows={4} kind="charts" />} className="space-y-4">
         {r && r.games === 0 && (
@@ -50,9 +51,9 @@ export function InsightsScreen({ focus }: { /** 'skills': open at the Skills sec
               <div className="grid grid-cols-3 gap-2">
                 {r.phases.map((p) => (
                   <div key={p.phase} className={`rounded-[10px] p-2.5 text-center ${p.phase === r.weakestPhase ? 'bg-danger-50 ring-1 ring-danger-300 dark:bg-danger-900/40 dark:ring-danger-800' : 'bg-stone-100 dark:bg-stone-800'}`}>
-                    <div className="text-2xl font-black tabular-nums">{p.accuracy ?? '–'}{p.accuracy !== null && <span className="text-sm">%</span>}</div>
-                    <div className="text-xs font-semibold">{PHASE_LABEL[p.phase]}</div>
-                    <div className="text-[12px] text-stone-500 dark:text-stone-400">{plural(p.moves, 'move')}</div>
+                    <div className="text-num-l font-extrabold tabular-nums">{fmtAcc(p.accuracy)}</div>
+                    <div className="text-meta font-semibold">{PHASE_LABEL[p.phase]}</div>
+                    <div className="text-meta text-stone-500 dark:text-stone-400">{plural(p.moves, 'move')}</div>
                   </div>
                 ))}
               </div>
@@ -95,9 +96,9 @@ function bestWorst<K extends string>(rows: Row<K>[], name: (k: K) => string): st
 function Section({ title, note, children }: { title: string; note?: string; children?: React.ReactNode }) {
   return (
     <section className="card !p-3">
-      <h2 className="mb-2 section-title">{title}</h2>
+      <h2 className="section-title">{title}</h2>
       <div className="space-y-2">{children}</div>
-      {note && <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">{note}</p>}
+      {note && <p className="mt-2 text-meta text-stone-500 dark:text-stone-400">{note}</p>}
     </section>
   );
 }
@@ -106,9 +107,9 @@ function ResultRow({ label, row }: { label: string; row: Row }) {
   const n = count(row.score);
   return (
     <div>
-      <div className="flex items-baseline justify-between text-sm">
+      <div className="flex items-baseline justify-between text-body">
         <span className="min-w-0 truncate font-semibold">{label}</span>
-        <span className="shrink-0 pl-2 text-xs text-stone-500 dark:text-stone-400">
+        <span className="shrink-0 pl-2 text-meta text-stone-500 dark:text-stone-400">
           {row.score.w}W {row.score.d}D {row.score.l}L · <b className={row.pct >= 55 ? 'text-brand-700' : row.pct < 45 ? 'text-danger-700' : 'text-stone-700 dark:text-stone-200'}>{row.pct}%</b>
         </span>
       </div>

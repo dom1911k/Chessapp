@@ -86,14 +86,14 @@ export function TurningScreen({ gameId }: { gameId: number | string }) {
     <div className="flex h-full flex-col" data-testid="turning">
       <Header title="Where did it turn?" back />
       <div className="mx-auto w-full max-w-md flex-1 space-y-3 overflow-y-auto p-4">
-        {stage === 'scrub' && <p className="text-sm text-stone-600 dark:text-stone-300">Step through the game and tap <b>This move lost it</b> on the move of yours you think turned it. No engine help.</p>}
+        {stage === 'scrub' && <p className="text-body text-stone-600 dark:text-stone-300">Step through the game and tap <b>This move lost it</b> on the move of yours you think turned it. No engine help.</p>}
         <div className="-mx-4"><Board fen={showFen} orientation={orientation} movable={null} lastMove={last} arrows={arrows} /></div>
         {stage === 'scrub' && (
           <>
             <div className="flex items-center justify-between gap-1">
               <button className="btn-secondary !px-3" aria-label="Start" onClick={() => setAt(0)}><ChevronsLeft size={18} /></button>
               <button className="btn-secondary !px-3" aria-label="Back" onClick={() => setAt((x) => Math.max(0, x - 1))}><ChevronLeft size={18} /></button>
-              <span className="min-w-[96px] text-center text-sm tabular-nums">{plyShown >= 0 ? moveLabel(plyShown) : 'Start'}</span>
+              <span className="min-w-[96px] text-center text-body tabular-nums">{plyShown >= 0 ? moveLabel(plyShown) : 'Start'}</span>
               <button className="btn-secondary !px-3" aria-label="Forward" onClick={() => setAt((x) => Math.min(n, x + 1))}><ChevronRight size={18} /></button>
               <button className="btn-secondary !px-3" aria-label="End" onClick={() => setAt(n)}><ChevronsRight size={18} /></button>
             </div>
@@ -101,12 +101,12 @@ export function TurningScreen({ gameId }: { gameId: number | string }) {
             <button className="btn-primary w-full" disabled={!isMine} onClick={() => { setPick(plyShown); setStage('why'); }}>
               {isMine ? `This move lost it: ${moveLabel(plyShown)}` : 'Go to one of your moves'}
             </button>
-            <button className="btn-ghost w-full text-sm" onClick={() => void skip()}>Skip this game</button>
+            <button className="btn-ghost w-full text-body" onClick={() => void skip()}>Skip this game</button>
           </>
         )}
         {stage === 'why' && pick !== null && (
           <div className="card space-y-3 !p-3">
-            <p className="text-sm">You picked <b>{moveLabel(pick)}</b>. Why did it go wrong? <span className="text-stone-500">(optional)</span></p>
+            <p className="text-body">You picked <b>{moveLabel(pick)}</b>. Why did it go wrong? <span className="text-stone-500">(optional)</span></p>
             <div className="flex flex-wrap gap-1.5">
               {REASON_CHIPS.map((c) => (
                 <button key={c.id} className={`chip ${chip === c.id ? 'bg-brand-700 text-white' : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200'}`} onClick={() => setChip(chip === c.id ? null : c.id)}>{c.label}</button>
@@ -126,20 +126,20 @@ export function TurningScreen({ gameId }: { gameId: number | string }) {
             </div>
             <div className="flex gap-2">
               <CoachAvatar mood={result.found ? 'happy' : 'thinking'} size={32} />
-              <p className="flex-1 text-sm">{tpPly.comment?.text?.[0] ? tidy(tpPly.comment.text[0]) : `That move cost about ${(tp.drop / 100).toFixed(1)} pawns.`}</p>
+              <p className="flex-1 text-body">{tpPly.comment?.text?.[0] ? tidy(tpPly.comment.text[0]) : `That move cost about ${(tp.drop / 100).toFixed(1)} pawns.`}</p>
             </div>
             {chip && result.engineChip && (
-              <p className="text-xs text-stone-500">Your reason: {REASON_CHIPS.find((c) => c.id === chip)!.label}. The engine's: {REASON_CHIPS.find((c) => c.id === result.engineChip)!.label}.</p>
+              <p className="text-meta text-stone-500">Your reason: {REASON_CHIPS.find((c) => c.id === chip)!.label}. The engine's: {REASON_CHIPS.find((c) => c.id === result.engineChip)!.label}.</p>
             )}
-            {result.added && <p className="text-xs text-stone-500">This position is in your reviews now.</p>}
-            {bestUci && <button className="text-sm font-semibold text-brand-700 dark:text-brand-500" onClick={() => setShowBest(!showBest)}>{showBest ? 'Show what it allowed' : 'Show the best move'}</button>}
+            {result.added && <p className="text-meta text-stone-500">This position is in your reviews now.</p>}
+            {bestUci && <button className="text-body font-semibold text-brand-700 dark:text-brand-500" onClick={() => setShowBest(!showBest)}>{showBest ? 'Show what it allowed' : 'Show the best move'}</button>}
             <div className="flex gap-2 pt-1">
               <button className="btn-secondary flex-1" onClick={() => useNav.getState().push({ name: 'review', gameId: g.id!, ply: tp.ply })}>Full review</button>
               <button className="btn-primary flex-1" onClick={pop}>Done</button>
             </div>
           </div>
         )}
-        <p className="text-center text-xs text-stone-500">{mine.length} of your moves · vs {g.opponentName ?? 'opponent'}</p>
+        <p className="text-center text-meta text-stone-500">{mine.length} of your moves · vs {g.opponentName ?? 'opponent'}</p>
       </div>
     </div>
   );

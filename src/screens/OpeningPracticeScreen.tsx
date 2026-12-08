@@ -107,7 +107,7 @@ export function OpeningPracticeScreen({ index, custom }: { index: number; custom
           ) : (
             <CoachBubble mood={note ? 'concerned' : 'happy'}>
               <p>{note ?? (fen.split(' ')[1] === side ? `Move ${Math.floor(ply / 2) + 1}: play the ${o.name} move for ${side === 'w' ? 'White' : 'Black'}.` : 'Watch the reply…')}</p>
-              <p className="text-sm text-stone-500">{o.idea}</p>
+              <p className="text-body text-stone-500">{o.idea}</p>
             </CoachBubble>
           )}
         </div>

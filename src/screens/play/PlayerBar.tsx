@@ -54,9 +54,9 @@ export function PlayerBar({ me }: { me: boolean }) {
         )}
       </span>
       <div className="min-w-0 flex-1 leading-tight">
-        <div className="truncate text-[14px] font-bold">
+        <div className="truncate text-body font-bold">
           {me ? myName : o ? o.name : g.stranger ? g.stranger.name : g.rematch ? rematchLabel(g.rematch.name) : g.sparring ? 'Sparring partner' : 'Bot'}{' '}
-          <span className="text-[13px] font-medium text-stone-500 tabular-nums">({rating})</span>
+          <span className="text-small font-semibold text-stone-500 tabular-nums">({rating})</span>
         </div>
         <Captured fen={currentFen(g)} startFen={g.startFen} side={side} />
       </div>
@@ -89,7 +89,7 @@ function ClockFace({ side, className = '' }: { side: 'w' | 'b'; className?: stri
   const tone = low ? (running ? 'bg-[#e02f2f] text-white' : `${face} !text-[#e02f2f]`) : face;
   return (
     <span
-      className={`inline-flex h-9 w-[92px] shrink-0 items-center justify-end gap-1.5 rounded-[6px] px-2.5 text-[20px] font-extrabold tracking-tight tabular-nums transition-[background-color,color,opacity] duration-150 ${tone} ${running ? '' : 'opacity-55'} ${critical ? 'animate-pulse' : ''} ${className}`}
+      className={`inline-flex h-9 w-[92px] shrink-0 items-center justify-end gap-1.5 rounded-[6px] px-2.5 text-h2 font-extrabold tracking-tight tabular-nums transition-[background-color,color,opacity] duration-150 ${tone} ${running ? '' : 'opacity-55'} ${critical ? 'animate-pulse' : ''} ${className}`}
       aria-label={`${side === g.userColor ? 'Your' : "Opponent's"} clock ${fmtClock(ms)}`}
     >
       {running && <ClockIcon size={14} strokeWidth={2.6} className="shrink-0" />}

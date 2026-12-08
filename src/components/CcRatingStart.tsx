@@ -28,7 +28,7 @@ export function CcRatingStart({ variant, onDone, reloadKey }: { variant: 'card' 
 
   if (done) {
     const text = (
-      <span className="min-w-0 flex-1 text-sm">
+      <span className="min-w-0 flex-1 text-body">
         Rating set to {done.rating}.{done.looks > 0 && <> {plural(done.looks, 'new look')} in your Collection.</>}
       </span>
     );
@@ -63,22 +63,22 @@ export function CcRatingStart({ variant, onDone, reloadKey }: { variant: 'card' 
       <div className="rounded-xl bg-stone-100 px-3 py-2.5 dark:bg-stone-800" data-testid="cc-start-row">
         <div className="flex items-center gap-3">
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">Start my rating from chess.com</span>
-            <span className="block text-xs text-stone-500 dark:text-stone-400">
+            <span className="block text-body font-semibold">Start my rating from chess.com</span>
+            <span className="block text-meta text-stone-500 dark:text-stone-400">
               {cc.cls === 'rapid' ? 'Rapid' : 'Blitz'} {cc.rating} · here {offer.rating}
             </span>
           </span>
-          <button className="btn-primary shrink-0 !px-3 !py-1.5 text-sm" disabled={busy} onClick={() => void start()}>
+          <button className="btn-primary shrink-0 !px-3 !py-1.5 text-body" disabled={busy} onClick={() => void start()}>
             Start at {cc.rating}
           </button>
         </div>
-        <p className="mt-1.5 text-xs text-stone-500 dark:text-stone-400">{COPY}</p>
+        <p className="mt-1.5 text-meta text-stone-500 dark:text-stone-400">{COPY}</p>
       </div>
     );
 
   return (
     <div className="card space-y-2.5 !p-3" data-testid="cc-start">
-      <p className="text-[15px] leading-snug">
+      <p className="text-item leading-snug">
         Your chess.com {cc.cls} rating is <b className="tabular-nums">{cc.rating}</b>. Start your rating here at {cc.rating}?
       </p>
       <div className="flex gap-2">
@@ -97,7 +97,7 @@ export function CcRatingStart({ variant, onDone, reloadKey }: { variant: 'card' 
           Not now
         </button>
       </div>
-      <p className="text-xs text-stone-500 dark:text-stone-400">{COPY}</p>
+      <p className="text-meta text-stone-500 dark:text-stone-400">{COPY}</p>
     </div>
   );
 }

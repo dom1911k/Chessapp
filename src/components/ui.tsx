@@ -18,7 +18,7 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
   return (
     <Sheet open={open} onClose={onClose} panelClass="card !safe-pb-5 w-full max-w-md !rounded-t-[14px] !rounded-b-none !px-5 !pt-0 sm:!rounded-[14px]">
       <GrabHandle className="-mx-5 mb-1" />
-      {title && <h2 className="mb-3 text-xl font-extrabold tracking-[-0.01em]">{title}</h2>}
+      {title && <h2 className="mb-3 text-h2 font-extrabold tracking-[-0.01em]">{title}</h2>}
       {children}
     </Sheet>
   );
@@ -37,7 +37,7 @@ export function Header({ title, back = false, right, subtitle, leading, onBack }
         {leading && <div className="mr-1 flex shrink-0 items-center">{leading}</div>}
         <div className={`min-w-0 flex-1 ${back || leading ? '' : 'pl-3'}`}>
           <FitTitle title={title} />
-          {subtitle && <div className="truncate text-xs text-stone-500">{subtitle}</div>}
+          {subtitle && <div className="truncate text-meta text-stone-500">{subtitle}</div>}
         </div>
         <div className="flex items-center gap-1 pr-1">{right}</div>
       </div>
@@ -85,7 +85,7 @@ function FitTitle({ title }: { title: string }) {
     };
   }, [title]);
   return (
-    <h1 ref={ref} className="truncate text-[20px] leading-tight font-extrabold tracking-[-0.015em]" data-testid="header-title">
+    <h1 ref={ref} className="truncate text-h2 font-extrabold tracking-[-0.015em]" data-testid="header-title">
       {title}
     </h1>
   );
@@ -117,7 +117,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
   }, [checked]);
   return (
     <label className="flex cursor-pointer items-center justify-between gap-3 py-2">
-      <span className="text-sm">{label}</span>
+      <span className="text-body">{label}</span>
       <button
         type="button"
         role="switch"
@@ -142,6 +142,17 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
  * labels' colours crossfade (round 9); still, it looks as before: white on light, stone-800 on dark.
  * Reduced motion: it jumps.
  */
+/** A section title with something on its right (round 11): the title as everywhere, and a count in
+ *  meta, muted, on the same baseline. An action (a button) goes in as it is. */
+export function SectionHead({ title, right, className = '' }: { title: ReactNode; right?: ReactNode; className?: string }) {
+  return (
+    <div className={`mb-2 flex items-baseline justify-between gap-2 px-1 ${className}`}>
+      <h2 className="section-title !mb-0 !px-0">{title}</h2>
+      {typeof right === 'string' || typeof right === 'number' ? <span className="shrink-0 text-right text-meta text-stone-500 tabular-nums dark:text-stone-400">{right}</span> : right}
+    </div>
+  );
+}
+
 export function Segmented<T extends string>({ value, options, onChange, dense = false }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; dense?: boolean }) {
   const wrap = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
@@ -188,7 +199,7 @@ export function Segmented<T extends string>({ value, options, onChange, dense = 
           onClick={() => onChange(o.value)}
           data-value={o.value}
           aria-pressed={value === o.value}
-          className={`relative flex min-w-0 flex-1 items-center justify-center rounded-[6px] py-2 text-sm font-bold whitespace-nowrap transition-colors duration-200 ${dense ? 'gap-1 px-1' : 'gap-1.5 px-3'} ${value === o.value ? 'text-stone-900 dark:text-white' : 'text-stone-500 active:text-stone-700 dark:text-stone-400'}`}
+          className={`relative flex min-w-0 flex-1 items-center justify-center rounded-[6px] py-2 font-bold whitespace-nowrap transition-colors duration-200 ${dense ? 'gap-1 px-1 text-body' : 'gap-1.5 px-3 text-item'} ${value === o.value ? 'text-stone-900 dark:text-white' : 'text-stone-600 active:text-stone-800 dark:text-stone-400'}`}
         >
           {o.label}
         </button>
@@ -304,7 +315,7 @@ export function EvalBar({ whitePct, orientation, score, width = 14 }: { whitePct
       <div className={`absolute inset-x-0 h-full bg-white ${orientation === 'white' ? 'bottom-0 origin-bottom' : 'top-0 origin-top'}`} style={{ transform: `scaleY(${pct / 100})`, transition: `transform ${SOFT.d + 120}ms ${SOFT.e}` }} />
       {score && (
         <span
-          className={`absolute inset-x-0 text-center text-[10px] leading-none font-extrabold tracking-tight tabular-nums ${whiteAhead ? 'text-[#403d39]' : 'text-white'}`}
+          data-art className={`absolute inset-x-0 text-center text-[10px] leading-none font-extrabold tracking-tight tabular-nums ${whiteAhead ? 'text-[#403d39]' : 'text-white'}`}
           style={{ [atBottom ? 'bottom' : 'top']: 3 }}
         >
           {evalBarText(score)}
@@ -320,7 +331,7 @@ export function EmptyState({ icon, title, text, action }: { icon: ReactNode; tit
     <div className="animate-fade-in flex flex-col items-center gap-2 px-6 py-12 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-[10px] bg-stone-200/70 text-stone-500 dark:bg-white/[0.06] dark:text-stone-400">{icon}</span>
       <p className="mt-1 font-semibold">{title}</p>
-      {text && <p className="max-w-xs text-sm leading-snug text-stone-500">{text}</p>}
+      {text && <p className="max-w-xs text-body leading-snug text-stone-500">{text}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
@@ -423,7 +434,7 @@ export function FadeScroll({ children, className = '', testId, onMore, quiet = f
       {more && !quiet && (
         <button
           // On the bubble's bottom edge, half outside it, so it never sits on a line of text.
-          className="absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 translate-y-1/2 items-center gap-0.5 rounded-full bg-white py-0.5 pr-2 pl-2.5 text-[12px] font-bold text-[#312e2b] shadow-[0_1px_4px_rgba(0,0,0,0.3)]"
+          className="absolute bottom-0 left-1/2 z-10 flex -translate-x-1/2 translate-y-1/2 items-center gap-0.5 rounded-full bg-white py-0.5 pr-2 pl-2.5 text-meta font-bold text-[#312e2b] shadow-[0_1px_4px_rgba(0,0,0,0.3)]"
           onClick={onMore}
           data-testid="coach-more"
         >

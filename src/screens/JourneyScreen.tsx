@@ -100,11 +100,11 @@ export function JourneyScreen() {
             <div className="absolute -top-10 -right-10 h-40 w-40 rounded-full bg-gold-300/30 blur-2xl" />
             <div className="relative flex items-end justify-between gap-3">
               <div>
-                <div className="text-xs font-bold tracking-wider text-stone-500 uppercase">Game rating</div>
-                <div className="font-display text-5xl leading-none font-semibold">{r.rating}</div>
-                <div className="mt-1 text-sm font-semibold text-brand-700 dark:text-brand-500">{titleFor(peak)}</div>
+                <div className="text-meta font-bold tracking-wider text-stone-500 uppercase">Game rating</div>
+                <div className="font-display text-num-xl leading-none font-semibold">{r.rating}</div>
+                <div className="mt-1 text-body font-semibold text-brand-700 dark:text-brand-500">{titleFor(peak)}</div>
               </div>
-              <div className="text-right text-xs text-stone-500">
+              <div className="text-right text-meta text-stone-500">
                 <div>Best: <b className="text-stone-700 dark:text-stone-200">{peak}</b></div>
                 <div>{r.games} rated games</div>
                 {spark && (
@@ -116,7 +116,7 @@ export function JourneyScreen() {
             </div>
             {next && (
               <div className="relative mt-3">
-                <div className="mb-1 flex justify-between text-xs font-semibold">
+                <div className="mb-1 flex justify-between text-meta font-semibold">
                   <span>Next: {next.title}</span>
                   <span className="text-stone-500">{next.rating - peak} to go</span>
                 </div>
@@ -146,7 +146,7 @@ export function JourneyScreen() {
           {bands.map(({ g, top, bottom }) => (
             <div key={g.name} className="absolute inset-x-2" style={{ top, height: bottom - top }}>
               <div className="absolute inset-0 rounded-[14px] opacity-90 dark:opacity-20" style={{ background: `linear-gradient(180deg, ${g.colors[0]}, ${g.colors[1]})` }} />
-              <div className="relative flex items-center gap-1.5 px-4 pt-2.5 text-xs font-bold tracking-wider text-stone-600 uppercase dark:text-stone-300">
+              <div className="relative flex items-center gap-1.5 px-4 pt-2.5 text-meta font-bold tracking-wider text-stone-600 uppercase dark:text-stone-300">
                 <Glyph name={g.icon} size={14} /> {g.name}
               </div>
             </div>
@@ -182,13 +182,13 @@ export function JourneyScreen() {
                   }`}
                 >
                   {isNext && <span className="absolute inset-0 animate-ping rounded-full ring-4 ring-brand-500/50" />}
-                  {i === nodes.length - 1 ? <MapPin size={22} /> : reached ? <Star size={24} className="fill-white" /> : isNext ? <span className="text-sm font-black">{n.rating}</span> : <Lock size={18} />}
+                  {i === nodes.length - 1 ? <MapPin size={22} /> : reached ? <Star size={24} className="fill-white" /> : isNext ? <span className="text-body font-extrabold">{n.rating}</span> : <Lock size={18} />}
                 </div>
                 <div className={`absolute top-1/2 w-36 -translate-y-1/2 ${right ? 'left-[66px]' : 'right-[66px] text-right'}`}>
-                  <div className={`text-[12px] font-bold ${reached ? 'text-[#8a6416] dark:text-gold-500' : 'text-stone-500 dark:text-stone-400'}`}>{i === nodes.length - 1 ? `${START_RATING}` : n.rating}</div>
-                  <div className={`text-sm leading-tight font-semibold ${reached || isNext ? '' : 'text-stone-500'}`}>{n.title}</div>
+                  <div className={`text-meta font-bold ${reached ? 'text-[#8a6416] dark:text-gold-500' : 'text-stone-500 dark:text-stone-400'}`}>{i === nodes.length - 1 ? `${START_RATING}` : n.rating}</div>
+                  <div className={`text-body leading-tight font-semibold ${reached || isNext ? '' : 'text-stone-500'}`}>{n.title}</div>
                   {reward && (
-                    <div className={`mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/80 py-0.5 pr-2 pl-0.5 text-[11px] font-semibold shadow-sm dark:bg-stone-800/80 ${right ? '' : 'flex-row-reverse pr-0.5 pl-2'}`}>
+                    <div className={`mt-1 inline-flex items-center gap-1.5 rounded-full bg-white/80 py-0.5 pr-2 pl-0.5 text-caption font-semibold shadow-sm dark:bg-stone-800/80 ${right ? '' : 'flex-row-reverse pr-0.5 pl-2'}`}>
                       <CosmeticPreview c={reward} size={22} />
                       <span className="truncate">{cosmeticTitle(reward)}</span>
                       {reached && <Check size={12} className="text-brand-700" strokeWidth={3} />}
@@ -215,7 +215,7 @@ export function JourneyScreen() {
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-lg ring-2 ring-brand-500 dark:bg-stone-800">
                 <Glyph name="pawn" size={20} className="text-brand-700 dark:text-brand-100" />
               </span>
-              <span className={`absolute rounded-full bg-brand-700 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white shadow-md ${pos.x < 50 ? 'left-11' : 'right-11'}`}>You · {r.rating}</span>
+              <span className={`absolute rounded-full bg-brand-700 px-2 py-0.5 text-caption font-bold whitespace-nowrap text-white shadow-md ${pos.x < 50 ? 'left-11' : 'right-11'}`}>You · {r.rating}</span>
             </div>
           </div>
         </div>

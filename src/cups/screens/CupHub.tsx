@@ -42,22 +42,22 @@ function CupHubMain({ c, onBack, notice }: { c: CupState; onBack: () => void; no
         <CupsNotice notice={notice} />
         {/* Your next match */}
         <section className="card !p-0" data-testid="cup-next">
-          <div className="px-3.5 pt-3 text-[13px] font-extrabold text-stone-500 dark:text-stone-400">Your {roundName(c).toLowerCase()}</div>
+          <div className="px-3.5 pt-3 text-small font-extrabold text-stone-500 dark:text-stone-400">Your {roundName(c).toLowerCase()}</div>
           <div className="flex items-center gap-3 px-3.5 pt-2">
             <PlayerAvatar c={c} id={opp} size={56} className="shrink-0" />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[19px] leading-tight font-extrabold tracking-[-0.01em]" data-testid="cup-next-name">
-                {nameOf(c, opp)} <span className="text-[15px] font-semibold text-stone-500 tabular-nums">({playRating(c, opp)})</span>
+              <div className="truncate text-h2 font-extrabold tracking-[-0.01em]" data-testid="cup-next-name">
+                {nameOf(c, opp)} <span className="text-item font-semibold text-stone-500 tabular-nums">({playRating(c, opp)})</span>
               </div>
-              {isFavourite(c, opp) && <div className="text-[12px] font-semibold text-stone-500">The favourite</div>}
+              {isFavourite(c, opp) && <div className="text-meta font-semibold text-stone-500">The favourite</div>}
               <TypeChips types={p?.types ?? []} className="mt-1" />
             </div>
           </div>
-          <div className="px-3.5 pt-2.5 text-[13px] text-stone-600 dark:text-stone-300" data-testid="cup-next-colour">
+          <div className="px-3.5 pt-2.5 text-small text-stone-600 dark:text-stone-300" data-testid="cup-next-colour">
             {colourLine(yourColor(c))}
           </div>
           <div className="p-3.5 pt-3">
-            <button className="btn-primary !min-h-12 w-full text-[16px] !font-extrabold" onClick={play} data-testid="cup-play">
+            <button className="btn-primary !min-h-12 w-full text-cta !font-extrabold" onClick={play} data-testid="cup-play">
               {running ? 'Resume the match' : 'Play the match'}
             </button>
           </div>
@@ -69,10 +69,10 @@ function CupHubMain({ c, onBack, notice }: { c: CupState; onBack: () => void; no
 
         {news.length > 0 && (
           <section data-testid="cup-news">
-            <h2 className="mb-1.5 section-title">Around the bracket</h2>
+            <h2 className="section-title">Around the bracket</h2>
             <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
               {news.map((l, i) => (
-                <p key={i} className="px-3.5 py-2.5 text-[14px] text-stone-700 dark:text-stone-200">
+                <p key={i} className="px-3.5 py-2.5 text-body text-stone-700 dark:text-stone-200">
                   {l}
                 </p>
               ))}
@@ -81,14 +81,14 @@ function CupHubMain({ c, onBack, notice }: { c: CupState; onBack: () => void; no
         )}
 
         <div className="flex justify-center pt-1 pb-2">
-          <button className="rounded-lg px-3 py-2 text-sm font-semibold text-stone-500 active:text-stone-800 dark:active:text-stone-200" onClick={() => setLeaving(true)} data-testid="cup-leave">
+          <button className="rounded-lg px-3 py-2 text-body font-semibold text-stone-500 active:text-stone-800 dark:active:text-stone-200" onClick={() => setLeaving(true)} data-testid="cup-leave">
             Leave the cup
           </button>
         </div>
       </div>
       <BusySheet open={busy} onClose={() => setBusy(false)} />
       <Dialog open={leaving} onClose={() => setLeaving(false)} title={`Leave the ${tierName(c.tier)}?`}>
-        <p className="text-[15px] text-stone-600 dark:text-stone-300">It counts as going out in the {roundName(c).toLowerCase()}.</p>
+        <p className="text-item text-stone-600 dark:text-stone-300">It counts as going out in the {roundName(c).toLowerCase()}.</p>
         <div className="mt-4 flex gap-2">
           <button className="btn-secondary flex-1" onClick={() => setLeaving(false)}>
             Stay in

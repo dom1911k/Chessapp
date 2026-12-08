@@ -80,8 +80,8 @@ function GameTopBar({ onMenu }: { onMenu: () => void }) {
           <ChevronLeft size={24} strokeWidth={2.2} />
         </IconButton>
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-[16px] font-bold tracking-[-0.01em]" data-testid="game-title">{g.coach ? (opening ? opening.name : 'Play Coach') : g.cup ? `vs ${opponentName(g)}` : g.stranger ? 'Quick match' : `vs ${opponentById(g.opponentId)?.name ?? (g.rematch ? `${g.rematch.name} (stand-in)` : g.sparring ? 'Sparring partner' : 'Bot')}`}</div>
-          <div className="truncate text-[12px] font-medium text-stone-500">{sub}</div>
+          <div className="truncate text-title font-bold tracking-[-0.01em]" data-testid="game-title">{g.coach ? (opening ? opening.name : 'Play Coach') : g.cup ? `vs ${opponentName(g)}` : g.stranger ? 'Quick match' : `vs ${opponentById(g.opponentId)?.name ?? (g.rematch ? `${g.rematch.name} (stand-in)` : g.sparring ? 'Sparring partner' : 'Bot')}`}</div>
+          <div className="truncate text-meta font-semibold text-stone-500">{sub}</div>
         </div>
         <IconButton label="Game menu" onClick={onMenu}>
           <EllipsisVertical size={21} />
@@ -295,20 +295,20 @@ export function GameView() {
               {botOffer && !viewing && (
                 <div className="animate-pop absolute inset-x-2 top-2 z-30 flex items-center gap-2 rounded-[10px] bg-stone-900/90 py-1.5 pr-1.5 pl-3 text-white shadow-lg backdrop-blur" data-testid="draw-offer">
                   <Handshake size={16} className="shrink-0 text-gold-300" />
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{opponentName(g)} offers a draw</span>
-                  <button className="rounded-[8px] bg-white/10 px-3 py-1.5 text-[13px] font-bold" onClick={s.declineDraw} data-testid="draw-decline">Decline</button>
-                  <button className="rounded-[8px] bg-brand-500 px-3 py-1.5 text-[13px] font-bold" onClick={() => void s.acceptDraw()} data-testid="draw-accept">Accept</button>
+                  <span className="min-w-0 flex-1 truncate text-small font-semibold">{opponentName(g)} offers a draw</span>
+                  <button className="rounded-[8px] bg-white/10 px-3 py-1.5 text-small font-bold" onClick={s.declineDraw} data-testid="draw-decline">Decline</button>
+                  <button className="rounded-[8px] bg-brand-500 px-3 py-1.5 text-small font-bold" onClick={() => void s.acceptDraw()} data-testid="draw-accept">Accept</button>
                 </div>
               )}
               {declinedPill && !botOffer && (
-                <div className="animate-pop pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded-full bg-stone-900/85 px-3 py-1 text-[13px] font-semibold whitespace-nowrap text-white shadow-lg" data-testid="draw-declined">
+                <div className="animate-pop pointer-events-none absolute top-2 left-1/2 z-30 -translate-x-1/2 rounded-full bg-stone-900/85 px-3 py-1 text-small font-semibold whitespace-nowrap text-white shadow-lg" data-testid="draw-declined">
                   Draw declined
                 </div>
               )}
               {viewing && (
                 <button
                   onClick={() => setView(null)}
-                  className="animate-pop absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-stone-900/85 py-1.5 pr-1.5 pl-3.5 text-sm font-semibold whitespace-nowrap text-white shadow-lg backdrop-blur"
+                  className="animate-pop absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-stone-900/85 py-1.5 pr-1.5 pl-3.5 text-body font-semibold whitespace-nowrap text-white shadow-lg backdrop-blur"
                 >
                   {view! < 0 ? 'Start position' : `Move ${Math.floor((view! + (g.startFen.split(' ')[1] === 'b' ? 1 : 0)) / 2) + Number(g.startFen.split(' ')[5] ?? 1)}`}
                   <span className="rounded-full bg-white px-2.5 py-0.5 text-stone-900">{myTurn ? 'Back to your move' : 'Back to game'}</span>

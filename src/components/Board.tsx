@@ -393,7 +393,7 @@ function BoardInner({ animate = true, fen: realFen, orientation, movable, onMove
     : null;
 
   return (
-    <div ref={boardEl} className="relative w-full touch-none select-none [container-type:inline-size]" {...drawHandlers}>
+    <div ref={boardEl} data-art className="relative w-full touch-none select-none [container-type:inline-size]" {...drawHandlers}>
       <Chessboard
         key={watchdog.epoch}
         options={{

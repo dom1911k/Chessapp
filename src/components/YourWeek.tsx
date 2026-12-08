@@ -9,6 +9,7 @@ import { THEMES } from '../lib/themes';
 import { signed, weekHasActivity, weekStats, type WeekStats } from '../lib/weekly';
 import { ChessComBadge } from './ChessCom';
 import { Dialog, Segmented } from './ui';
+import { fmtAcc } from '../lib/numbers';
 
 export type WeekTab = 'this' | 'last';
 
@@ -42,8 +43,8 @@ export function YourWeekSheet({ open, onClose, initial = 'this' }: { open: boole
       <div data-testid="week-sheet" data-tab={tab}>
         <div className="mb-3 flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl leading-tight font-extrabold tracking-[-0.01em]">Your week</h2>
-            <p className="mt-0.5 text-[13px] text-stone-500 dark:text-stone-400" data-testid="week-dates">
+            <h2 className="text-h2 font-extrabold tracking-[-0.01em]">Your week</h2>
+            <p className="mt-0.5 text-small text-stone-500 dark:text-stone-400" data-testid="week-dates">
               {weekLabel(tab === 'this' ? weekStart(Date.now()) : nextWeek(weekStart(Date.now()), -1))}
             </p>
           </div>
@@ -69,7 +70,7 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
   const push = useNav((s) => s.push);
   if (!weekHasActivity(w))
     return (
-      <p className="rounded-[10px] bg-stone-100 px-3 py-4 text-center text-sm text-stone-600 dark:bg-white/[0.05] dark:text-stone-300" data-testid="week-empty">
+      <p className="rounded-[10px] bg-stone-100 px-3 py-4 text-center text-body text-stone-600 dark:bg-white/[0.05] dark:text-stone-300" data-testid="week-empty">
         {tab === 'this' ? 'Nothing played this week yet. One game or a few puzzles is enough to start.' : 'Nothing played last week.'}
       </p>
     );
@@ -80,8 +81,8 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
     <div className="space-y-2.5">
       <div className="rounded-[10px] bg-stone-100 px-3 py-2.5 dark:bg-white/[0.05]" data-testid="week-rating">
         <div className="flex items-center gap-2">
-          <span className="text-[13px] text-stone-500 dark:text-stone-400">Rating</span>
-          <span className="flex min-w-0 items-center gap-1.5 text-[26px] leading-tight font-extrabold tabular-nums">
+          <span className="text-small text-stone-500 dark:text-stone-400">Rating</span>
+          <span className="flex min-w-0 items-center gap-1.5 text-num-l font-extrabold tabular-nums">
             {rated && (
               <>
                 {w.rating.start}
@@ -93,7 +94,7 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
           {rated && <Delta n={w.rating.end - w.rating.start} className="ml-auto" />}
         </div>
         {w.ccRating && (
-          <div className="mt-1 flex items-center gap-1.5 text-[13px] text-stone-600 tabular-nums dark:text-stone-300" data-testid="week-cc">
+          <div className="mt-1 flex items-center gap-1.5 text-small text-stone-600 tabular-nums dark:text-stone-300" data-testid="week-cc">
             <ChessComBadge />
             <span>
               {w.ccRating.cls} {w.ccRating.start !== w.ccRating.end ? <>{w.ccRating.start} → {w.ccRating.end}</> : w.ccRating.end}
@@ -105,10 +106,10 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
       <div className="grid grid-cols-2 gap-2.5" data-testid="week-tiles">
         <Tile value={w.games} label="Games" sub={`${w.w}W · ${w.d}D · ${w.l}L${w.cc ? ` · ${w.cc} on chess.com` : ''}`} />
         <Tile
-          value={w.accuracy === null ? '—' : `${w.accuracy}%`}
+          value={fmtAcc(w.accuracy)}
           label="Accuracy"
           trend={trendOf(w.accuracy, prev.accuracy, 'up')}
-          sub={prev.accuracy !== null && w.accuracy !== null ? `was ${prev.accuracy}%` : undefined}
+          sub={prev.accuracy !== null && w.accuracy !== null ? `was ${fmtAcc(prev.accuracy)}` : undefined}
         />
         <Tile
           value={w.blundersPerGame === null ? '—' : w.blundersPerGame.toFixed(1)}
@@ -119,7 +120,7 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
         <Tile value={`${w.activeDays}/7`} label="Training days" sub={goalMet ? 'goal met' : `goal ${w.goal} days`} subClass={goalMet ? 'font-semibold text-brand-700 dark:text-brand-500' : undefined} />
       </div>
       {extra.length > 0 && (
-        <p className="px-0.5 text-[13px] text-stone-500 dark:text-stone-400" data-testid="week-extra">
+        <p className="px-0.5 text-small text-stone-500 dark:text-stone-400" data-testid="week-extra">
           {extra.map((e, i) => (
             <span key={i}>
               {i > 0 && ' · '}
@@ -129,11 +130,11 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
         </p>
       )}
       <div className="rounded-[10px] bg-brand-500/10 px-3 py-3 ring-1 ring-brand-500/30" data-testid="week-focus">
-        <div className="text-[11px] font-bold tracking-[0.08em] text-brand-700 uppercase dark:text-brand-500">This week's focus</div>
+        <div className="text-label font-bold text-brand-700 uppercase dark:text-brand-500">This week's focus</div>
         {w.focus ? (
           <>
-            <div className="mt-0.5 text-[16px] font-bold">{THEMES[w.focus.theme].label}</div>
-            <p className="mt-0.5 text-[13px] leading-snug text-stone-600 dark:text-stone-300">
+            <div className="mt-0.5 text-title font-bold">{THEMES[w.focus.theme].label}</div>
+            <p className="mt-0.5 text-small leading-snug text-stone-600 dark:text-stone-300">
               Came up in {w.focus.games} of {w.focus.of} games. {firstSentence(THEMES[w.focus.theme].lesson)}
             </p>
             <button
@@ -148,7 +149,7 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
             </button>
           </>
         ) : (
-          <p className="mt-0.5 text-[13px] text-stone-600 dark:text-stone-300">No pattern stood out yet.</p>
+          <p className="mt-0.5 text-small text-stone-600 dark:text-stone-300">No pattern stood out yet.</p>
         )}
       </div>
     </div>
@@ -166,12 +167,12 @@ function Tile({ value, label, sub, trend, subClass }: { value: ReactNode; label:
   const Icon = trend?.up ? TrendingUp : TrendingDown;
   return (
     <div className="rounded-[10px] bg-stone-100 px-3 py-2.5 dark:bg-white/[0.05]" data-testid="week-tile" data-label={label}>
-      <div className="flex items-center gap-1.5 text-[26px] leading-tight font-extrabold tabular-nums">
+      <div className="flex items-center gap-1.5 text-num-l font-extrabold tabular-nums">
         {value}
         {trend && <Icon size={18} strokeWidth={2.5} className={trend.better ? 'text-brand-600 dark:text-brand-500' : 'text-stone-400'} data-testid="week-trend" data-better={trend.better} />}
       </div>
-      <div className="text-[14px] font-bold">{label}</div>
-      {sub && <div className={`text-[12px] leading-snug ${subClass ?? 'text-stone-500 dark:text-stone-400'}`}>{sub}</div>}
+      <div className="text-body font-bold">{label}</div>
+      {sub && <div className={`text-meta leading-snug ${subClass ?? 'text-stone-500 dark:text-stone-400'}`}>{sub}</div>}
     </div>
   );
 }
@@ -179,7 +180,7 @@ function Tile({ value, label, sub, trend, subClass }: { value: ReactNode; label:
 /** "+42" in a green chip; a drop in a neutral one. */
 function Delta({ n, small = false, className = '' }: { n: number; small?: boolean; className?: string }) {
   return (
-    <span className={`shrink-0 rounded-[6px] px-1.5 font-bold tabular-nums ${small ? 'py-px text-[12px]' : 'py-0.5 text-[15px]'} ${n > 0 ? 'bg-brand-500/15 text-brand-700 dark:text-brand-500' : 'bg-stone-200 text-stone-600 dark:bg-white/10 dark:text-stone-300'} ${className}`}>
+    <span className={`shrink-0 rounded-[6px] px-1.5 font-bold tabular-nums ${small ? 'py-px text-meta' : 'py-0.5 text-item'} ${n > 0 ? 'bg-brand-500/15 text-brand-700 dark:text-brand-500' : 'bg-stone-200 text-stone-600 dark:bg-white/10 dark:text-stone-300'} ${className}`}>
       {signed(n)}
     </span>
   );

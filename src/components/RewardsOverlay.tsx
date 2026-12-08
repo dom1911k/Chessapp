@@ -22,7 +22,7 @@ import { SKILLS, TIERS } from '../lib/rewards/skills';
 import { BOUNCE, POP, SOFT, UI_EASE, animate, eo3, haptic, reduced, sleep, token, tween, type Token } from '../lib/motion';
 import { GOLDS, centre, emit } from '../lib/fx';
 import { sfx } from '../lib/sfx';
-import { countTo, odo } from '../lib/numbers';
+import { countTo, fmtAcc, odo } from '../lib/numbers';
 import type { GameRewards } from '../lib/store/finish';
 import { CoachAvatar, Portrait } from './Coach';
 import { StrangerAvatar } from './StrangerAvatar';
@@ -41,8 +41,8 @@ function RewardRow({ icon, title, sub, bar, strip, right, kind = 'plain', onOpen
       <span className="pp-shine pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 skew-x-[-20deg] bg-white/50 opacity-0 dark:bg-white/10" />
       <span className="pp-ic flex h-8 w-8 shrink-0 items-center justify-center">{icon}</span>
       <div className="min-w-0 flex-1 text-left leading-tight">
-        <div className="truncate text-[14px] font-bold">{title}</div>
-        {sub && <div className="truncate text-[12px] font-medium text-stone-500">{sub}</div>}
+        <div className="truncate text-body font-bold">{title}</div>
+        {sub && <div className="truncate text-meta font-semibold text-stone-500">{sub}</div>}
         {strip && <div className="pp-strip mt-1 flex items-center gap-1">{strip}</div>}
         {bar}
       </div>
@@ -58,8 +58,8 @@ function ListItem({ icon, title, sub }: { icon: ReactNode; title: ReactNode; sub
     <div className="flex items-center gap-3 py-2">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center">{icon}</span>
       <div className="min-w-0 flex-1 leading-tight">
-        <div className="text-[14px] font-bold">{title}</div>
-        {sub && <div className="text-[12px] font-medium text-stone-500">{sub}</div>}
+        <div className="text-body font-bold">{title}</div>
+        {sub && <div className="text-meta font-semibold text-stone-500">{sub}</div>}
       </div>
     </div>
   );
@@ -81,8 +81,8 @@ function Bar({ frac, fill, barRef }: { frac: number; fill: string; barRef?: (el:
 function Stat({ value, label }: { value: ReactNode; label: ReactNode }) {
   return (
     <div className="pp-stat flex flex-col items-center justify-center rounded-[8px] bg-stone-100 px-1 py-2 dark:bg-stone-800">
-      <div className="text-[18px] leading-none font-extrabold tabular-nums">{value}</div>
-      <div className="mt-1 text-center text-[12px] leading-tight font-semibold text-stone-500 dark:text-stone-400">{label}</div>
+      <div className="text-h2 leading-none font-extrabold tabular-nums">{value}</div>
+      <div className="mt-1 text-center text-meta leading-tight font-semibold text-stone-500 dark:text-stone-400">{label}</div>
     </div>
   );
 }
@@ -140,7 +140,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
   const reached = MILESTONES.filter((m) => m.rating > r.ratingBefore && m.rating <= r.ratingAfter).pop();
   const meWon = r.userResult === 'win' ? true : r.userResult === 'loss' ? false : null;
   const theyWon = meWon === null ? null : !meWon;
-  const accText = (v: number) => (r.noMoves ? '—' : `${v.toFixed(1)}%`);
+  const accText = (v: number) => (r.noMoves ? '–' : fmtAcc(v));
 
   // ---- The rows, grouped by kind (four at most): badges, achievements, unlocks, next ----
   const newBadges = o ? (r.rivalry?.newBadges ?? []) : [];
@@ -214,7 +214,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
   // The numbers start where they were (the tweens own their text from here).
   useLayoutEffect(() => {
     odo(q.current.rating, r.ratingBefore);
-    if (q.current.acc) q.current.acc.textContent = r.noMoves ? '—' : '0.0%';
+    if (q.current.acc) q.current.acc.textContent = r.noMoves ? '–' : '0.0';
     if (q.current.gr) q.current.gr.textContent = '0';
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -276,7 +276,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
         void animate($.delta, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], POP);
         sfx('land', delta >= 0 ? 6 : 1);
       })();
-      const pAcc = r.noMoves ? Promise.resolve() : countTo($.acc, 0, r.accuracy, 700, 1, tk, (s) => `${s}%`);
+      const pAcc = r.noMoves ? Promise.resolve() : countTo($.acc, 0, r.accuracy, 700, 1, tk);
       const pGr = r.gameRating ? countTo($.gr, 0, r.gameRating, 650, 0, tk) : Promise.resolve();
       await sleep(480, tk);
       if (over()) return;
@@ -365,8 +365,8 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
           {/* A cup game: where it leaves you comes first (round 10). */}
           {cup && (
             <div className="mb-3 text-center" data-testid="results-cup">
-              <div className="text-[11px] font-extrabold tracking-[0.12em] text-[#a8780a] uppercase dark:text-[#e3b341]">{cup.label}</div>
-              <div className="mt-0.5 text-[22px] leading-tight font-extrabold tracking-[-0.02em]" data-testid="results-cup-line">
+              <div className="text-label font-extrabold text-[#a8780a] uppercase dark:text-[#e3b341]">{cup.label}</div>
+              <div className="mt-0.5 text-h2 font-extrabold tracking-[-0.02em]" data-testid="results-cup-line">
                 {cup.line}
               </div>
             </div>
@@ -383,7 +383,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                 {meWon && crown}
                 <UserAvatar size={56} className="block" />
               </span>
-              <span className="w-full truncate text-center text-xs font-semibold text-stone-600 dark:text-stone-300">{myName}</span>
+              <span className="w-full truncate text-center text-meta font-semibold text-stone-600 dark:text-stone-300">{myName}</span>
             </div>
             <div className="relative min-w-0 flex-1 text-center">
               <div ref={ref('title')} className="pp-hide flex items-center justify-center gap-1.5 text-[clamp(21px,6.6vw,26px)] leading-tight font-extrabold tracking-[-0.02em] whitespace-nowrap opacity-0" data-testid="results-title">
@@ -391,9 +391,9 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                 {won && !cup && <Trophy size={20} className="shrink-0 fill-[#f7c631] text-[#e0a800] max-[380px]:hidden" />}
                 {r.userResult === 'win' ? 'You won' : r.userResult === 'draw' ? 'Draw' : 'You lost'}
               </div>
-              <div className="mt-0.5 text-[13px] font-medium text-stone-500">{reasonText(r.reason)}</div>
+              <div className="mt-0.5 text-small font-semibold text-stone-500">{reasonText(r.reason)}</div>
               {streak >= 2 && (
-                <div className="mt-0.5 inline-flex items-center gap-0.5 text-[12px] font-bold text-hue-orange-600 dark:text-hue-orange-400" data-testid="results-streak">
+                <div className="mt-0.5 inline-flex items-center gap-0.5 text-meta font-bold text-hue-orange-600 dark:text-hue-orange-400" data-testid="results-streak">
                   <Flame size={13} className={streak >= 5 ? 'fill-hue-rose-400 text-hue-rose-500' : 'fill-hue-orange-400 text-hue-orange-500'} />
                   {streak} in a row{r.newBestStreak ? ' · best ever' : ''}
                 </div>
@@ -403,7 +403,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               <span className={`relative rounded-md ${ring(theyWon)}`}>
                 {theyWon && crown}
                 {r.firstWin && o && (
-                  <span ref={ref('beaten')} data-tf="rotate(-12deg)" className="pp-hide absolute -top-2 -right-3 z-10 rounded-md border-2 border-danger-700 bg-white/90 px-1.5 text-[11px] font-black tracking-wider text-danger-700 uppercase opacity-0 shadow dark:bg-stone-900/90" style={{ transform: 'rotate(-12deg)' }}>
+                  <span ref={ref('beaten')} data-tf="rotate(-12deg)" className="pp-hide absolute -top-2 -right-3 z-10 rounded-md border-2 border-danger-700 bg-white/90 px-1.5 text-label font-extrabold text-danger-700 uppercase opacity-0 shadow dark:bg-stone-900/90" style={{ transform: 'rotate(-12deg)' }}>
                     Beaten
                   </span>
                 )}
@@ -417,7 +417,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                   </span>
                 )}
               </span>
-              <span className="w-full truncate text-center text-xs font-semibold text-stone-600 dark:text-stone-300" data-testid="results-opponent">{o ? o.name : r.stranger ? r.stranger.name : 'Bot'}</span>
+              <span className="w-full truncate text-center text-meta font-semibold text-stone-600 dark:text-stone-300" data-testid="results-opponent">{o ? o.name : r.stranger ? r.stranger.name : 'Bot'}</span>
             </div>
           </div>
 
@@ -450,7 +450,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                   r.accuracyAvg !== undefined && !r.noMoves ? (
                     <span data-testid="results-accuracy-avg">
                       Accuracy
-                      <span className="block font-medium">avg {r.accuracyAvg}%</span>
+                      <span className="block font-semibold">avg {fmtAcc(r.accuracyAvg)}</span>
                     </span>
                   ) : (
                     'Accuracy'
@@ -485,7 +485,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                   title={newBadges.length ? <>{o.name} · {newBadges.length} new badge{newBadges.length === 1 ? '' : 's'}</> : <>{o.name} · {held}/8 badges</>}
                   sub={challengeLine ?? (newBadges.length ? undefined : next ? `Next: ${next.label} · ${next.hint.toLowerCase()}` : 'All eight badges')}
                   strip={newBadges.length ? newBadges.map((id) => stripIcon(id, <BadgeIcon id={id} size={20} />)) : undefined}
-                  right={newBadges.length ? <span className="shrink-0 text-xs font-bold text-hue-rose-700 tabular-nums dark:text-hue-rose-300" data-testid="row-rivalry-count">{held}/8</span> : undefined}
+                  right={newBadges.length ? <span className="shrink-0 text-meta font-bold text-hue-rose-700 tabular-nums dark:text-hue-rose-300" data-testid="row-rivalry-count">{held}/8</span> : undefined}
                 />
               </div>
             )}
@@ -524,7 +524,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                   icon={<Portrait id={nextOpp.id} size={32} />}
                   title={<>New opponent: {nextOpp.name}</>}
                   sub={`Rating ${nextOpp.elo}`}
-                  right={onPlayNext ? <button className="btn-primary !mb-[3px] !min-h-8 shrink-0 !px-3 !py-1 text-sm" onClick={(e) => (e.stopPropagation(), onPlayNext(nextOpp.id))}>Play</button> : NEW}
+                  right={onPlayNext ? <button className="btn-primary !mb-[3px] !min-h-8 shrink-0 !px-3 !py-1 text-body" onClick={(e) => (e.stopPropagation(), onPlayNext(nextOpp.id))}>Play</button> : NEW}
                 />
               </div>
             ) : (
@@ -540,14 +540,14 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               </div>
             )}
           </div>
-          {!done && <p className="mt-2 text-center text-xs text-stone-500">Tap to skip</p>}
+          {!done && <p className="mt-2 text-center text-meta text-stone-500">Tap to skip</p>}
         </div>
 
         {/* Actions: they rise in last and stay put under the rows. */}
         <div ref={ref('btns')} className={`${hide} shrink-0 space-y-2 border-t border-black/[0.06] px-4 pt-3 pb-3 dark:border-white/[0.06]`}>
           {cup ? (
             <>
-              <button className="btn-primary !min-h-14 w-full text-[17px] !font-extrabold" onClick={cup.onBack} data-testid="results-back-to-cup">
+              <button className="btn-primary !min-h-14 w-full text-cta !font-extrabold" onClick={cup.onBack} data-testid="results-back-to-cup">
                 Back to the cup
               </button>
               {onReport && (
@@ -557,14 +557,14 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               )}
             </>
           ) : onReport ? (
-            <button className="btn-primary !min-h-14 w-full text-[17px] !font-extrabold" onClick={onReport}>
+            <button className="btn-primary !min-h-14 w-full text-cta !font-extrabold" onClick={onReport}>
               <span ref={ref('coach')} className="inline-flex">
                 <CoachAvatar size={26} />
               </span>{' '}
               Game Review
             </button>
           ) : (
-            <button className="btn-primary !min-h-14 w-full text-[17px] !font-extrabold" onClick={() => close()}>
+            <button className="btn-primary !min-h-14 w-full text-cta !font-extrabold" onClick={() => close()}>
               Continue
             </button>
           )}
@@ -596,8 +596,8 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               </div>
               {detail === 'rivalry' && o && (
                 <>
-                  <h3 className="text-[17px] font-extrabold">Badges with {o.name}</h3>
-                  <p className="text-[13px] text-stone-500 dark:text-stone-400">{held} of 8 · {held >= CHALLENGE_BADGES ? 'their special challenge is open' : `${CHALLENGE_BADGES - held} more to open their special challenge`}</p>
+                  <h3 className="text-h2 font-extrabold">Badges with {o.name}</h3>
+                  <p className="text-small text-stone-500 dark:text-stone-400">{held} of 8 · {held >= CHALLENGE_BADGES ? 'their special challenge is open' : `${CHALLENGE_BADGES - held} more to open their special challenge`}</p>
                   <div className="mt-2 divide-y divide-black/5 dark:divide-white/[0.06]">
                     {newBadges.map((id) => {
                       const b = BADGES.find((x) => x.id === id);
@@ -609,7 +609,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               )}
               {detail === 'ach' && (
                 <>
-                  <h3 className="text-[17px] font-extrabold">{achItems.length === 1 ? 'New achievement' : `${achItems.length} achievements`}</h3>
+                  <h3 className="text-h2 font-extrabold">{achItems.length === 1 ? 'New achievement' : `${achItems.length} achievements`}</h3>
                   <div className="mt-2 divide-y divide-black/5 dark:divide-white/[0.06]">
                     {achItems.map((a) => (
                       <ListItem key={a.key} icon={a.icon} title={a.title} sub={a.sub} />
@@ -619,7 +619,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               )}
               {detail === 'unlocks' && (
                 <>
-                  <h3 className="text-[17px] font-extrabold">{unlockItems.length} new looks</h3>
+                  <h3 className="text-h2 font-extrabold">{unlockItems.length} new looks</h3>
                   <div className="mt-2 divide-y divide-black/5 dark:divide-white/[0.06]">
                     {unlockItems.map((a) => (
                       <ListItem key={a.key} icon={a.icon} title={a.title} sub={a.sub} />

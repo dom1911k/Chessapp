@@ -27,10 +27,10 @@ export function PairingView() {
         ))}
       </div>
       <div>
-        <div className="text-[20px] font-extrabold tracking-[-0.01em]">Finding an opponent…</div>
-        <div className="mt-1 text-sm text-stone-500" data-testid="pairing-tc">{timeControlLabel(pairing.tc)} · Rated</div>
+        <div className="text-h2 font-extrabold tracking-[-0.01em]">Finding an opponent…</div>
+        <div className="mt-1 text-body text-stone-500" data-testid="pairing-tc">{timeControlLabel(pairing.tc)} · Rated</div>
       </div>
-      <button className="btn-ghost text-sm" onClick={cancel}>Cancel</button>
+      <button className="btn-ghost text-body" onClick={cancel}>Cancel</button>
     </div>
   );
 }

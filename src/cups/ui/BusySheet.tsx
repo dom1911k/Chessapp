@@ -10,7 +10,7 @@ export function BusySheet({ open, onClose }: { open: boolean; onClose: () => voi
   return (
     <Dialog open={open} onClose={onClose} title={`Finish your game against ${who} first`}>
       <div data-testid="cup-busy">
-        <p className="text-[15px] text-stone-600 dark:text-stone-300">The cup waits: one game at a time.</p>
+        <p className="text-item text-stone-600 dark:text-stone-300">The cup waits: one game at a time.</p>
         <div className="mt-4 flex gap-2">
           <button className="btn-secondary flex-1" onClick={onClose}>
             Not now

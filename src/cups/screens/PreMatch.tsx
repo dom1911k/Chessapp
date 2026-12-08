@@ -43,25 +43,25 @@ export function PreMatch({ c }: { c: CupState }) {
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-3 pb-4">
             <div className="flex min-w-0 flex-col items-center gap-1.5">
               <PlayerAvatar c={c} id={YOU} size={64} />
-              <span className="max-w-full truncate text-[14px] font-bold">{myName}</span>
-              <span className="text-[13px] text-stone-500 tabular-nums">{getPlayerRating()}</span>
+              <span className="max-w-full truncate text-body font-bold">{myName}</span>
+              <span className="text-small text-stone-500 tabular-nums">{getPlayerRating()}</span>
             </div>
-            <span className="text-[13px] font-extrabold tracking-wider text-stone-400 uppercase">vs</span>
+            <span className="text-small font-extrabold tracking-wider text-stone-400 uppercase">vs</span>
             <div className="flex min-w-0 flex-col items-center gap-1.5">
               <PlayerAvatar c={c} id={opp} size={64} />
-              <span className="max-w-full truncate text-[14px] font-bold" data-testid="prematch-name">
+              <span className="max-w-full truncate text-body font-bold" data-testid="prematch-name">
                 {nameOf(c, opp)}
               </span>
-              <span className="text-[13px] text-stone-500 tabular-nums" data-testid="prematch-rating">
+              <span className="text-small text-stone-500 tabular-nums" data-testid="prematch-rating">
                 {playRating(c, opp)}
               </span>
             </div>
           </div>
-          {line && <p className="border-t border-stone-100 px-4 py-3 text-center text-[14px] text-stone-600 italic dark:border-white/[0.06] dark:text-stone-300">“{line}”</p>}
+          {line && <p className="border-t border-stone-100 px-4 py-3 text-center text-body text-stone-600 italic dark:border-white/[0.06] dark:text-stone-300">“{line}”</p>}
         </section>
 
         <section data-testid="prematch-types">
-          <h2 className="mb-1.5 section-title">How they play</h2>
+          <h2 className="section-title">How they play</h2>
           <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
             {qs.length ? (
               qs.map((q) => (
@@ -71,12 +71,12 @@ export function PreMatch({ c }: { c: CupState }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-bold">{q.name}</span>
-                    <span className="block text-[14px] leading-snug text-stone-600 dark:text-stone-300">{q.tip}</span>
+                    <span className="block text-body leading-snug text-stone-600 dark:text-stone-300">{q.tip}</span>
                   </span>
                 </div>
               ))
             ) : (
-              <p className="px-3.5 py-3 text-[14px] text-stone-600 dark:text-stone-300">No particular habits: just play good chess.</p>
+              <p className="px-3.5 py-3 text-body text-stone-600 dark:text-stone-300">No particular habits: just play good chess.</p>
             )}
           </div>
         </section>
@@ -92,13 +92,13 @@ export function PreMatch({ c }: { c: CupState }) {
             <ShieldOff size={12} /> No help
           </span>
         </section>
-        {color === 'b' && <p className="-mt-2 text-[13px] text-stone-600 dark:text-stone-300">With Black, a draw sends you through.</p>}
+        {color === 'b' && <p className="-mt-2 text-small text-stone-600 dark:text-stone-300">With Black, a draw sends you through.</p>}
 
         <div className="space-y-2 pt-1">
-          <button className="btn-primary !min-h-14 w-full text-[17px] !font-extrabold" onClick={() => void start()} data-testid="prematch-start">
+          <button className="btn-primary !min-h-14 w-full text-cta !font-extrabold" onClick={() => void start()} data-testid="prematch-start">
             Start the game
           </button>
-          <button className="w-full rounded-lg py-2.5 text-sm font-semibold text-stone-500 active:text-stone-800 dark:active:text-stone-200" onClick={back}>
+          <button className="w-full rounded-lg py-2.5 text-body font-semibold text-stone-500 active:text-stone-800 dark:active:text-stone-200" onClick={back}>
             Not now
           </button>
         </div>

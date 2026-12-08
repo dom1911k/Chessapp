@@ -60,7 +60,7 @@ export function HistoryScreen() {
         <Arrive ready={!!shown} skeleton={<Skeleton rows={6} />}>
         {games?.length === 0 && <EmptyState icon={<History size={26} />} title="No finished games yet" text="Every game you finish — here or imported from chess.com — shows up with its Game Review." />}
         {games && games.length > 0 && shown?.length === 0 && (
-          <p className="rounded-[10px] bg-white px-3 py-4 text-center text-sm text-stone-600 dark:bg-white/[0.05] dark:text-stone-300" data-testid="history-empty">
+          <p className="rounded-[10px] bg-white px-3 py-4 text-center text-body text-stone-600 dark:bg-white/[0.05] dark:text-stone-300" data-testid="history-empty">
             {emptyText(f, hasImports)}
           </p>
         )}
@@ -75,7 +75,7 @@ export function HistoryScreen() {
             <button key={String(g.id)} className="flex w-full items-center gap-3 px-3 py-2.5 text-left press" onClick={() => push({ name: 'report', gameId: g.id! })}>
               <span className="relative">
                 {cc ? (
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chesscom text-lg font-black text-white">{imported.opponentName[0]?.toUpperCase()}</span>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-chesscom text-h2 font-extrabold text-white">{imported.opponentName[0]?.toUpperCase()}</span>
                 ) : opponentById(g.opponentId) ? (
                   <Portrait id={g.opponentId!} size={40} />
                 ) : !cc && (g as GameRecord).stranger ? (
@@ -83,7 +83,7 @@ export function HistoryScreen() {
                 ) : (
                   <Medallion name="brain" size={40} tint="stone" />
                 )}
-                <span className={`absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold text-white ring-2 ring-white dark:ring-stone-900 ${g.userResult === 'win' ? 'bg-brand-600' : g.userResult === 'loss' ? 'bg-danger-500' : 'bg-stone-400'}`}>
+                <span className={`absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full text-caption font-bold text-white ring-2 ring-white dark:ring-stone-900 ${g.userResult === 'win' ? 'bg-brand-600' : g.userResult === 'loss' ? 'bg-danger-500' : 'bg-stone-400'}`}>
                   {g.userResult === 'win' ? 'W' : g.userResult === 'loss' ? 'L' : 'D'}
                 </span>
               </span>
@@ -92,22 +92,22 @@ export function HistoryScreen() {
                     date and how it ended underneath. */}
                 <span className="block truncate font-semibold">
                   {cc && <ChessComBadge className="mr-1" />}
-                  {g.coach && <span className="mr-1 inline-flex rounded bg-brand-500/15 px-1 py-px align-middle text-[11px] font-bold leading-tight text-brand-700 dark:text-brand-500" data-testid="coach-tag">Coach game</span>}
-                  {!cc && (g as GameRecord).stranger && <span className="mr-1 inline-flex rounded bg-stone-500/15 px-1 py-px align-middle text-[11px] font-bold leading-tight text-stone-600 dark:text-stone-300" data-testid="quick-tag">Quick match</span>}
+                  {g.coach && <span className="mr-1 inline-flex rounded bg-brand-500/15 px-1 py-px align-middle text-caption font-bold leading-tight text-brand-700 dark:text-brand-500" data-testid="coach-tag">Coach game</span>}
+                  {!cc && (g as GameRecord).stranger && <span className="mr-1 inline-flex rounded bg-stone-500/15 px-1 py-px align-middle text-caption font-bold leading-tight text-stone-600 dark:text-stone-300" data-testid="quick-tag">Quick match</span>}
                   vs {cc ? imported.opponentName : g.opponentName ?? opponentById(g.opponentId)?.name ?? 'Bot'}
                 </span>
-                <span className="block truncate text-[12px] text-stone-500 dark:text-stone-400">
+                <span className="block truncate text-meta text-stone-500 dark:text-stone-400">
                   {g.userColor === 'w' ? 'White' : 'Black'} · {g.elo} · {shortDate(g.endedAt)} · {cc ? `${timeControlLabel(imported.timeControl)} · ` : ''}
                   {g.reason === 'agreement' ? 'draw by agreement' : g.reason}
                 </span>
               </span>
               <span className="text-right">
                 {cc && !imported.analyzed ? (
-                  <span className="block text-xs text-stone-500">not analysed yet</span>
+                  <span className="block text-meta text-stone-500">not analysed yet</span>
                 ) : (
                   <>
                     <span className="block font-bold tabular-nums">{accuracyText(g.summary.accuracy, hasAccuracy(g.summary))}</span>
-                    <span className="block text-[12px] text-stone-500 dark:text-stone-400">
+                    <span className="block text-meta text-stone-500 dark:text-stone-400">
                       {g.summary.counts.blunder ? `${g.summary.counts.blunder} blunder${g.summary.counts.blunder === 1 ? '' : 's'}` : 'accuracy'}
                     </span>
                   </>
@@ -128,7 +128,7 @@ export function HistoryScreen() {
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
-      className={`shrink-0 rounded-full px-2.5 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors ${on ? 'bg-stone-800 text-white dark:bg-white dark:text-stone-900' : 'bg-stone-200 text-stone-700 dark:bg-white/[0.08] dark:text-stone-300'}`}
+      className={`shrink-0 rounded-full px-2.5 py-1.5 text-small font-semibold whitespace-nowrap transition-colors ${on ? 'bg-stone-800 text-white dark:bg-white dark:text-stone-900' : 'bg-stone-200 text-stone-700 dark:bg-white/[0.08] dark:text-stone-300'}`}
       onClick={onClick}
       aria-pressed={on}
       data-on={on || undefined}

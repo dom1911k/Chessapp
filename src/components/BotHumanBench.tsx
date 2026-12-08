@@ -87,13 +87,13 @@ export function BotHumanBench() {
   const rows = benchTable(baseline.humans as HumanRow[], baseline.bots as BotRow[], mine?.results ?? []);
   return (
     <div className="border-t border-stone-100 py-2 dark:border-stone-800" data-testid="bot-human-bench">
-      <div className="mb-1 text-sm">Bots vs humans</div>
-      <p className="mb-2 text-xs text-stone-500">
+      <div className="mb-1 text-body">Bots vs humans</div>
+      <p className="mb-2 text-meta text-stone-500">
         Each chess.com band next to the bot rated in its middle. Blunders and mistakes are % of moves in undecided positions; blunder kinds are hung / missed threat / random-looking (%); think time is seconds per move in opening / middlegame / endgame, and the share under 2 s.
         Humans: {mine?.results.length ? 'your chess.com opponents where there are 150+ moves, else ' : ''}a public chess.com 10+0 sample{baseline.generated ? ` (${baseline.generated})` : ''}.
       </p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] text-[11px] tabular-nums [&_td]:px-1 [&_th]:px-1">
+        <table className="w-full min-w-[420px] text-caption tabular-nums [&_td]:px-1 [&_th]:px-1">
           <thead>
             <tr className="text-stone-500">
               <th className="text-left font-normal" />
@@ -115,11 +115,11 @@ export function BotHumanBench() {
         </table>
       </div>
       <div className="mt-2 flex items-center gap-2">
-        <button className="btn-secondary px-3 py-1.5 text-xs" disabled={!!busy || !count} onClick={() => void run()}>
+        <button className="btn-secondary px-3 py-1.5 text-meta" disabled={!!busy || !count} onClick={() => void run()}>
           {mine ? 'Re-measure my opponents' : 'Measure my opponents'}
         </button>
-        {busy && <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => (stop.current = true)}>Stop</button>}
-        <span className="text-xs text-stone-500">
+        {busy && <button className="btn-ghost px-3 py-1.5 text-meta" onClick={() => (stop.current = true)}>Stop</button>}
+        <span className="text-meta text-stone-500">
           {busy ? `Game ${busy.done}/${busy.total}…` : !count ? 'Import chess.com games first.' : mine ? `Last run: ${mine.games} games, ${new Date(mine.at).toLocaleDateString()}` : `${count} imported games (slow: about a minute per game)`}
         </span>
       </div>

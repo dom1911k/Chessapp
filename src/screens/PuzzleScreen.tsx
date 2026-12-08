@@ -192,7 +192,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
             <span className="flex h-14 w-14 items-center justify-center rounded-[12px] bg-hue-rose-100 text-hue-rose-700 dark:bg-hue-rose-900/40 dark:text-hue-rose-300">
               <Swords size={28} />
             </span>
-            <p className="mt-4 max-w-xs text-[15px] text-stone-600 dark:text-stone-300">No positions from your games yet — they appear once your games are analysed and your opponents slip.</p>
+            <p className="mt-4 max-w-xs text-item text-stone-600 dark:text-stone-300">No positions from your games yet — they appear once your games are analysed and your opponents slip.</p>
             <button
               className="btn-primary mt-5 w-full max-w-xs !py-3"
               onClick={() => {
@@ -202,7 +202,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
             >
               Play a game
             </button>
-            <button className="mt-3 text-sm font-semibold text-stone-500 active:text-stone-800" onClick={pop}>
+            <button className="mt-3 text-body font-semibold text-stone-500 active:text-stone-800" onClick={pop}>
               Back to puzzles
             </button>
           </div>
@@ -248,14 +248,14 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
             }
             footer={
               dailyRun !== null && mode.kind === 'dailyPuzzle' ? (
-                <p className="mt-1.5 flex items-center gap-1 text-xs text-stone-500" data-testid="daily-footer">
+                <p className="mt-1.5 flex items-center gap-1 text-meta text-stone-500" data-testid="daily-footer">
                   <Flame size={13} className="shrink-0 text-[#f0861a]" fill="currentColor" />
                   {dailyRun > 1 ? `Daily streak ${dailyRun} · a new puzzle tomorrow` : 'Daily Puzzle solved · a new one tomorrow'}
                 </p>
               ) : award?.streakLost && award.streakLost >= 3 ? (
-                <p className="mt-1.5 text-xs text-stone-500">Streak of {award.streakLost} ended. Start a new one!</p>
+                <p className="mt-1.5 text-meta text-stone-500">Streak of {award.streakLost} ended. Start a new one!</p>
               ) : outcome?.newPeak ? (
-                <div className="mt-1.5 text-xs"><span className="chip gap-1 bg-gold-300/50 text-stone-800 dark:bg-gold-500/25 dark:text-gold-300"><Trophy size={12} /> Highest rating</span></div>
+                <div className="mt-1.5 text-meta"><span className="chip gap-1 bg-gold-300/50 text-stone-800 dark:bg-gold-500/25 dark:text-gold-300"><Trophy size={12} /> Highest rating</span></div>
               ) : null
             }
           />
@@ -270,7 +270,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
 function PracticeCard() {
   const timer = useContext(PuzzleTimer);
   return (
-    <div className="flex items-center justify-between px-1 text-[13px] text-stone-500" data-testid="practice-card">
+    <div className="flex items-center justify-between px-1 text-small text-stone-500" data-testid="practice-card">
       <span className="font-semibold">Practice · no points</span>
       {timer}
     </div>

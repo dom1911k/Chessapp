@@ -62,7 +62,7 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
           return (
             <div key={ch.id} className="relative">
               <span
-                className={`absolute top-3 -left-[17px] flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ring-4 ring-stone-100 dark:ring-stone-950 ${
+                className={`absolute top-3 -left-[17px] flex h-5 w-5 items-center justify-center rounded-full text-caption font-bold ring-4 ring-stone-100 dark:ring-stone-950 ${
                   isDone ? 'bg-brand-700 text-white' : isOpen ? 'bg-hue-amber-400 text-white' : 'bg-stone-300 text-stone-500 dark:bg-stone-700'
                 }`}
               >
@@ -71,13 +71,13 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
               <button
                 disabled={!isOpen}
                 onClick={() => setOpen(showSteps ? '' : ch.id)}
-                className={`card tile flex w-full items-center gap-3 !p-3 text-left ${isOpen ? '' : 'opacity-50'} ${i === current ? '!ring-2 !ring-hue-amber-400' : ''}`}
+                className={`card tile flex w-full items-center gap-3 !p-3 text-left ${i === current ? '!ring-2 !ring-hue-amber-400' : ''}`}
               >
                 <Medallion name={isOpen ? ch.icon : 'trap'} tint={isDone ? 'green' : 'gold'} muted={!isOpen} />
                 <span className="flex-1">
-                  <span className={`block text-[11px] font-bold tracking-[0.1em] uppercase ${isDone ? 'text-brand-700 dark:text-brand-500' : i === current ? 'text-hue-amber-600 dark:text-hue-amber-400' : 'text-stone-500'}`}>Level {i + 1}{isDone ? ' · complete' : i === current ? ' · you are here' : ''}</span>
-                  <span className="block font-semibold leading-tight">{ch.title}</span>
-                  <span className="block text-xs text-stone-500">{isOpen ? ch.intro : `Opens when you finish level ${i}.`}</span>
+                  <span className={`block text-label font-bold uppercase ${isDone ? 'text-brand-700 dark:text-brand-500' : i === current ? 'text-hue-amber-600 dark:text-hue-amber-400' : 'text-stone-500'}`}>Level {i + 1}{isDone ? ' · complete' : i === current ? ' · you are here' : ''}</span>
+                  <span className={`block font-semibold leading-tight ${isOpen ? '' : 'text-stone-600 dark:text-stone-300'}`}>{ch.title}</span>
+                  <span className="block text-meta text-stone-500">{isOpen ? ch.intro : `Opens when you finish level ${i}.`}</span>
                   {/* One tick per step: lessons, puzzles, drills and games to tick off. */}
                   <span className="mt-1.5 flex flex-wrap gap-1">
                     {ch.steps.map((s) => (
@@ -85,7 +85,7 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
                     ))}
                   </span>
                 </span>
-                <span className="text-xs font-semibold text-stone-500 tabular-nums">{stepsDone}/{ch.steps.length}</span>
+                <span className="text-meta font-semibold text-stone-500 tabular-nums">{stepsDone}/{ch.steps.length}</span>
               </button>
               {showSteps && (
                 <div className="mt-1.5 space-y-1.5 pl-3">
@@ -98,8 +98,8 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
                       <button key={s.id} onClick={() => openStep(s)} className="flex w-full items-center gap-3 rounded-xl bg-white/70 px-3 py-2 text-left ring-1 ring-stone-200 active:scale-[0.99] dark:bg-stone-900/70 dark:ring-stone-800">
                         {o ? <Portrait id={o.id} size={28} /> : <Medallion name={s.kind === 'lesson' ? 'cap' : s.kind === 'puzzles' ? 'sparkles' : s.kind === 'model' ? 'scroll' : 'flag'} size={28} tint={done ? 'green' : 'stone'} />}
                         <span className="flex-1">
-                          <span className="block text-sm font-semibold">{s.label}</span>
-                          <span className="block text-xs text-stone-500">{sub}</span>
+                          <span className="block text-body font-semibold">{s.label}</span>
+                          <span className="block text-meta text-stone-500">{sub}</span>
                         </span>
                         <span className={done ? 'text-brand-700' : 'text-stone-300'}>{done ? <CircleCheck size={18} /> : <ChevronRight size={18} />}</span>
                       </button>
@@ -112,7 +112,7 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
         })}
       </div>
       <Dialog open={!!confirmGame} onClose={() => setConfirmGame(null)} title="Start the course game?">
-        <p className="text-sm">Your current game will end (it counts as resigned if you've made a few moves).</p>
+        <p className="text-body">Your current game will end (it counts as resigned if you've made a few moves).</p>
         <div className="mt-4 flex gap-2">
           <button
             className="btn-primary flex-1"

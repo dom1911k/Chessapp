@@ -54,7 +54,7 @@ export function AvatarPicker({ onClose }: { onClose: () => void }) {
       <GrabHandle />
       <div className="min-h-0 overflow-y-auto px-5 pb-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold">Your look</h2>
+          <h2 className="font-display text-h2 font-semibold">Your look</h2>
           <button className="rounded-full p-1.5 text-stone-400" onClick={close} aria-label="Close">
             <X size={20} />
           </button>
@@ -70,7 +70,7 @@ export function AvatarPicker({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
-        <h3 className="section-title mt-5">Frame</h3>
+        <h3 className="section-title mt-4">Frame</h3>
         <div className="mt-2 grid grid-cols-4 gap-3">
           {FRAMES.map((f) => {
             const ok = open(f.unlock);
@@ -80,13 +80,13 @@ export function AvatarPicker({ onClose }: { onClose: () => void }) {
                   <AvatarImg id={s.avatar} frame={f} size={56} />
                   {!ok && <Lock size={16} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white drop-shadow" />}
                 </span>
-                <span className="text-[11px] leading-tight font-semibold">{f.name}</span>
-                {!ok && <span className="text-xs leading-tight text-stone-500">{unlockText(f.unlock)}</span>}
+                <span className="text-caption leading-tight font-semibold">{f.name}</span>
+                {!ok && <span className="text-meta leading-tight text-stone-500">{unlockText(f.unlock)}</span>}
               </button>
             );
           })}
         </div>
-        <h3 className="section-title mt-5">Title</h3>
+        <h3 className="section-title mt-4">Title</h3>
         <div className="mt-2 flex flex-wrap gap-2">
           <button className={`chip !px-3 !py-1.5 ${s.avatarTitle === '' ? 'bg-brand-700 text-white' : 'bg-stone-100 dark:bg-stone-800'}`} onClick={() => s.set({ avatarTitle: '' })}>
             {s.avatarTitle === '' && <Check size={13} />} My journey
@@ -95,13 +95,13 @@ export function AvatarPicker({ onClose }: { onClose: () => void }) {
             const ok = open(t.unlock);
             const on = s.avatarTitle === t.id;
             return (
-              <button key={t.id} disabled={!ok} title={ok ? '' : unlockText(t.unlock)} className={`chip !px-3 !py-1.5 ${on ? 'bg-brand-700 text-white' : 'bg-stone-100 dark:bg-stone-800'} ${ok ? '' : 'opacity-50'}`} onClick={() => s.set({ avatarTitle: t.id })}>
+              <button key={t.id} disabled={!ok} title={ok ? '' : unlockText(t.unlock)} className={`chip !px-3 !py-1.5 ${on ? 'bg-brand-700 text-white' : 'bg-stone-100 dark:bg-stone-800'} ${ok ? '' : 'text-stone-500 dark:text-stone-400'}`} onClick={() => s.set({ avatarTitle: t.id })}>
                 {!ok && <Lock size={11} />} {t.label}
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-xs text-stone-500 dark:text-stone-400">Frames and titles unlock as you climb your rating journey and win cups.</p>
+        <p className="mt-3 text-meta text-stone-500 dark:text-stone-400">Frames and titles unlock as you climb your rating journey and win cups.</p>
         <button className="btn-primary mt-4 w-full" onClick={close}>Done</button>
       </div>
       </>

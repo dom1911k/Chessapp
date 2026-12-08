@@ -1,7 +1,7 @@
 // Skills (in Insights): your chess skills in four columns (Safety, Tactics, Checkmates, Endgames),
 // each node Solid → Strong → Mastered, growing from puzzles, the tactics you play in games and
 // lessons. Tap a node for how to grow it. (This was the Skill tree screen.)
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { CoachBubble } from './Coach';
 import { Glyph } from './Glyph';
 import { Dialog } from './ui';
@@ -32,12 +32,12 @@ function SkillNode({ skill, st, onClick }: { skill: Skill; st: SkillState; onCli
           <Glyph name={skill.icon} size={24} />
         </span>
         {st.tier > 0 && (
-          <span className="absolute -bottom-0.5 rounded-full px-1.5 text-[11px] font-black tracking-wider text-white uppercase shadow" style={{ background: tier.color }}>
+          <span className="absolute -bottom-0.5 rounded-full px-1.5 text-label font-extrabold text-[#241a10] uppercase shadow" style={{ background: tier.color }}>
             {tier.name}
           </span>
         )}
       </span>
-      <span className="text-center text-[12px] leading-tight font-semibold">{skill.name}</span>
+      <span className="text-center text-meta leading-tight font-semibold">{skill.name}</span>
     </button>
   );
 }
@@ -57,12 +57,12 @@ export function SkillsSection() {
 
   return (
     <section id="skills" className="scroll-mt-3 space-y-2.5" data-testid="insights-skills">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="section-title">Skills</h2>
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h2 className="section-title !mb-0">Skills</h2>
         {/* Medals so far: Solid, Strong, Mastered. */}
         <span className="flex items-center gap-2.5">
           {[1, 2, 3].map((t, i) => (
-            <span key={t} className="flex items-center gap-1 text-[12px] font-semibold text-stone-600 tabular-nums dark:text-stone-300" title={TIERS[t].name}>
+            <span key={t} className="flex items-center gap-1 text-meta text-stone-500 dark:text-stone-400" title={TIERS[t].name}>
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: TIERS[t].color }} />
               {medals[i]} {TIERS[t].name}
             </span>
@@ -78,7 +78,8 @@ export function SkillsSection() {
             const list = SKILLS.filter((s) => s.branch === b.id);
             return (
               <div key={b.id} className="relative flex flex-col items-center">
-                <div className="mb-3 w-full rounded-full py-1 text-center text-[11px] font-bold tracking-tight whitespace-nowrap text-white uppercase shadow-sm" style={{ background: b.fill }}>
+                {/* Sentence case, dark text on a tint of the column's colour (round 11: 4.5:1 in both themes). */}
+                <div className="mb-3 w-full rounded-full bg-[color-mix(in_srgb,var(--c)_14%,transparent)] py-1 text-center text-caption font-bold whitespace-nowrap text-[color-mix(in_srgb,var(--c)_55%,#000)] dark:bg-[color-mix(in_srgb,var(--c)_24%,transparent)] dark:text-[color-mix(in_srgb,var(--c)_30%,#fff)]" style={{ '--c': b.fill } as CSSProperties}>
                   {b.name}
                 </div>
                 <div className="absolute top-10 bottom-10 left-1/2 w-1 -translate-x-1/2 rounded-full opacity-30" style={{ background: b.color }} />
@@ -97,7 +98,7 @@ export function SkillsSection() {
           <div className="space-y-3">
             <p className="text-stone-600 dark:text-stone-300">{open.description}</p>
             <div>
-              <div className="mb-1 flex justify-between text-sm font-semibold">
+              <div className="mb-1 flex justify-between text-body font-semibold">
                 <span style={{ color: st.tier ? TIERS[st.tier].color : undefined }}>{TIERS[st.tier].name}</span>
                 <span className="text-stone-500 dark:text-stone-400">{st.tier === 3 ? `${st.points} points` : `${st.points} / ${TIERS[(st.tier + 1) as 1 | 2 | 3].points} for ${TIERS[(st.tier + 1) as 1 | 2 | 3].name}`}</span>
               </div>
@@ -105,7 +106,7 @@ export function SkillsSection() {
                 <div className="h-full rounded-full" style={{ width: `${st.toNext * 100}%`, background: TIERS[Math.min(3, st.tier + 1) as 1 | 2 | 3].color }} />
               </div>
             </div>
-            <ul className="space-y-1 text-sm">
+            <ul className="space-y-1 text-body">
               <li>• 1 point for each puzzle solved with this theme</li>
               {open.game?.map((g) => (
                 <li key={g.key}>• {g.points} points each time you play it in a game{career[g.key] ? ` (so far: ${career[g.key]})` : ''}</li>

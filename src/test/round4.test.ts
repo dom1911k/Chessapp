@@ -38,16 +38,16 @@ describe('one short line at the end of a game', () => {
 });
 
 describe('accuracy with no moves', () => {
-  it('is "—", not 0%, when none of your moves were analysed', () => {
+  it('is "–", not 0, when none of your moves were analysed', () => {
     const s = summarize([]);
     expect(hasAccuracy(s)).toBe(false);
-    expect(accuracyText(s.accuracy, hasAccuracy(s), 1)).toBe('—');
+    expect(accuracyText(s.accuracy, hasAccuracy(s))).toBe('–');
   });
-  it('shows the number once a move of yours counts', () => {
+  it('shows the number once a move of yours counts: one decimal, no % sign (round 11)', () => {
     const counts = { ...emptyCounts(), best: 1 };
     expect(hasAccuracy({ counts })).toBe(true);
-    expect(accuracyText(84, true)).toBe('84%');
-    expect(accuracyText(84, true, 1)).toBe('84.0%');
+    expect(accuracyText(84, true)).toBe('84.0');
+    expect(accuracyText(57.96, true)).toBe('58.0');
   });
 });
 

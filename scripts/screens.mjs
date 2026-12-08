@@ -297,6 +297,10 @@ async function run([W, H], scheme) {
     const close = p.locator('[data-testid="results-sheet"] button[aria-label="Close"]');
     if (await close.count()) await close.first().click();
     await p.waitForTimeout(800);
+    // Round 11: the game dock (game over: Rematch, Game Review) keeps its own bottom padding next to
+    // the safe-area inset.
+    const dockPad = await p.evaluate(() => { const e = document.querySelector('[data-testid="game-actions"]'); return e ? parseFloat(getComputedStyle(e).paddingBottom) : null; });
+    if (!(dockPad >= 6)) errors.push(`after-results: the game dock's bottom padding is ${dockPad}px`);
     if (want('coached')) await shot('after-results');
     const more = p.locator('button[aria-label="More options"]');
     if (want('coached') && (await more.count())) {
@@ -3028,9 +3032,6 @@ async function run([W, H], scheme) {
       await p.waitForTimeout(500);
       const head = await p.evaluate(() => ({ title: document.querySelector('[data-testid="game-title"]')?.textContent ?? '', cup: document.querySelector('[data-testid="game-cup"]')?.textContent ?? '', tabBar: !!document.querySelector('[data-testid="tab-bar"]') }));
       if (!/^vs /.test(head.title) || head.cup !== 'Bronze Cup · Quarter-final' || head.tabBar) errors.push(`cup-game: ${JSON.stringify(head)}`);
-      // Round 11: the game dock keeps its own bottom padding next to the safe-area inset.
-      const dockPad = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-testid="game-actions"]')).paddingBottom));
-      if (!(dockPad >= 6)) errors.push(`cup-game: the game dock's bottom padding is ${dockPad}px`);
       await shot('cup-game');
       await mateIn1();
       await p.waitForSelector('[data-testid="results-sheet"]', { timeout: 15000 }).catch(() => errors.push('cup-result-through: no result sheet'));

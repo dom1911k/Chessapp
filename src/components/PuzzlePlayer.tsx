@@ -320,7 +320,7 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
   }, [done]);
   const fmt = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   const timer = (
-    <span className={`flex items-center gap-1 text-[13px] font-semibold tabular-nums ${done && lightning ? 'text-hue-sky-600' : 'text-stone-500'}`} data-testid="puzzle-timer">
+    <span className={`flex items-center gap-1 text-small font-semibold tabular-nums ${done && lightning ? 'text-hue-sky-600' : 'text-stone-500'}`} data-testid="puzzle-timer">
       <Timer size={13} /> {fmt(secs)}
     </span>
   );
@@ -373,7 +373,7 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
       </div>
       {fast ? (
         <>
-          <div className="px-3 pt-2 text-center section-title">
+          <div className="px-3 pt-2 text-center section-title !mb-0">
             {state === 'solving' ? `${side} to move` : state === 'wrong' ? 'Missed' : state === 'solved' ? 'Solved' : '…'}
           </div>
           {/* (Rush: the run strip, right under whose move it is.) */}
@@ -394,24 +394,24 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
             {/* Path mode, chess.com style (round 10): the old message greys and lifts away as the
                 new one fades in from grey in the same place. Never an empty card. */}
             <Crossfade k={`${bubble.head}|${bubble.text}`} enabled={pathMode}>
-            <p className={`flex items-center gap-2 ${pathMode ? 'text-[13.5px] font-bold' : 'font-semibold'}`}>
+            <p className={`flex items-center gap-2 ${pathMode ? 'text-item font-bold' : 'font-semibold'}`}>
               {bubble.tone === 'good' ? (
                 <span className={`flex items-center justify-center rounded-full bg-brand-500 text-white ${pathMode ? 'h-4 w-4' : 'h-5 w-5'}`}><Check size={pathMode ? 11 : 13} strokeWidth={3.5} /></span>
               ) : bubble.tone === 'bad' ? (
                 <span className={`flex items-center justify-center rounded-full bg-danger-700 text-white ${pathMode ? 'h-4 w-4' : 'h-5 w-5'}`}><X size={pathMode ? 11 : 13} strokeWidth={3.5} /></span>
               ) : bubble.tone === 'hint' ? (
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#f0a92c] text-[11px] leading-none font-black text-white">!</span>
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#f0a92c] text-caption leading-none font-extrabold text-white">!</span>
               ) : state === 'checking' ? (
                 <Spinner className="!h-4 !w-4" />
               ) : (
                 <span className={`h-4 w-4 rounded-[4px] ring-1 ${userColor === 'w' ? 'bg-white ring-stone-400' : 'bg-stone-900 ring-stone-500'}`} />
               )}
               <span className={bubble.tone === 'good' ? 'text-brand-700' : bubble.tone === 'bad' ? 'text-danger-700' : bubble.tone === 'hint' ? 'text-[#b5740a]' : ''}>{bubble.head}</span>
-              {hint && state === 'solving' && <span className="ml-auto text-xs font-semibold text-[#946a00]">{hintLabel}</span>}
+              {hint && state === 'solving' && <span className="ml-auto text-meta font-semibold text-[#946a00]">{hintLabel}</span>}
             </p>
-            <p className="text-[14.5px] leading-snug text-stone-700">{bubble.text}</p>
+            <p className="text-body text-stone-700">{bubble.text}</p>
             {done && explanation && <WhyLine text={explanation.text.join(' ')} open={why} onToggle={() => setWhy(!why)} lines={pathMode ? 1 : 2} />}
-            {why && spec.kind === 'mistake' && spec.explanation?.length ? <p className="mt-1 text-[13px] text-stone-500">In the game: {spec.explanation[0]}</p> : null}
+            {why && spec.kind === 'mistake' && spec.explanation?.length ? <p className="mt-1 text-small text-stone-500">In the game: {spec.explanation[0]}</p> : null}
             </Crossfade>
             {footer}
           </CoachBubble>
@@ -477,7 +477,7 @@ function WhyLine({ text, open, onToggle, lines = 2 }: { text: string; open: bool
     if (el && !open) setCut(el.scrollHeight > el.clientHeight + 1);
   }, [text, open]);
   const body = (
-    <p ref={box} className={`mt-1 text-left text-[13px] leading-snug text-stone-600 ${open ? '' : lines === 1 ? 'line-clamp-1' : 'line-clamp-2'}`} data-testid="why-line">
+    <p ref={box} className={`mt-1 text-left text-small leading-snug text-stone-600 ${open ? '' : lines === 1 ? 'line-clamp-1' : 'line-clamp-2'}`} data-testid="why-line">
       <span className="font-semibold text-brand-700">Why it works{cut ? ' ›' : ''}</span> <span className="text-stone-500">{text}</span>
     </p>
   );

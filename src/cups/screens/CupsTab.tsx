@@ -78,12 +78,12 @@ function CupList({ notice }: { notice: string[] }) {
               return (
                 <span key={t} className="relative flex flex-1 justify-center">
                   <CupTrophy tier={t} size={38} lit={n > 0} className={n > 0 ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,.25)]' : 'opacity-60'} />
-                  {n > 1 && <span className="absolute -top-1 right-0 rounded-full bg-[#f2b51c] px-1 text-[10px] font-extrabold text-[#3a2a00]">×{n}</span>}
+                  {n > 1 && <span className="absolute -top-1 right-0 rounded-full bg-[#f2b51c] px-1 text-caption font-extrabold text-[#3a2a00]">×{n}</span>}
                 </span>
               );
             })}
           </div>
-          <div className="mt-2 flex items-center text-[13px] text-stone-600 dark:text-stone-300">
+          <div className="mt-2 flex items-center text-small text-stone-600 dark:text-stone-300">
             <span className="min-w-0 flex-1">
               {won} {won === 1 ? 'trophy' : 'trophies'} · {starCount(meta.stars)} of {allStars()} stars
             </span>
@@ -94,14 +94,14 @@ function CupList({ notice }: { notice: string[] }) {
         </button>
 
         <section data-testid="cups-tiers">
-          <h2 className="mb-1.5 section-title">Tournaments</h2>
+          <h2 className="section-title">Tournaments</h2>
           <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
             {TIERS.map((t) => (
               <TierRow key={t} t={t} rating={rating} />
             ))}
           </div>
         </section>
-        <p className="px-1 pb-2 text-center text-[12.5px] leading-relaxed text-stone-500 dark:text-stone-400">Eight players, three rounds, 10 min. Real games: no help. With Black, a draw sends you through.</p>
+        <p className="px-1 pb-2 text-center text-meta text-stone-500 dark:text-stone-400">Eight players, three rounds, 10 min. Real games: no help. With Black, a draw sends you through.</p>
       </div>
     </div>
   );
@@ -118,27 +118,28 @@ function TierRow({ t, rating }: { t: CupTier; rating: number }) {
   const prev = TIERS[tierIndex(t) - 1];
   const sub = !open ? `Win the ${tierName(prev)} first` : busy && busy.tier !== t ? `Finish your ${tierName(busy.tier)} first` : [bandText(t), best].filter(Boolean).join(' · ');
   return (
-    <div className={`flex items-center gap-3 px-3.5 py-3 ${open ? '' : 'opacity-55'}`} data-tier={t} data-open={open || undefined}>
-      <CupTrophy tier={t} size={40} lit={won} className="shrink-0" />
+    <div className="flex items-center gap-3 px-3.5 py-3" data-tier={t} data-open={open || undefined}>
+      {/* Locked: only the trophy dims (round 11); the text stays readable and the lock says why. */}
+      <CupTrophy tier={t} size={40} lit={won} className={`shrink-0 ${open ? '' : 'opacity-45 grayscale'}`} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate font-bold">{tierInfo(t).name}</span>
-          {tag === 'level' && <span className="shrink-0 rounded-full bg-brand-500 px-1.5 py-px text-[10.5px] font-extrabold text-white" data-testid="tag-level">Your level</span>}
-          {tag === 'challenge' && <span className="shrink-0 rounded-full bg-stone-800 px-1.5 py-px text-[10.5px] font-extrabold text-[#f2b51c] dark:bg-stone-700" data-testid="tag-challenge">Challenge</span>}
+          <span className={`truncate font-bold ${open ? '' : 'text-stone-600 dark:text-stone-300'}`}>{tierInfo(t).name}</span>
+          {tag === 'level' && <span className="shrink-0 rounded-full bg-brand-50 px-1.5 py-px text-caption font-extrabold text-brand-800 ring-1 ring-brand-500/30 dark:bg-brand-500/15 dark:text-brand-100 dark:ring-0" data-testid="tag-level">Your level</span>}
+          {tag === 'challenge' && <span className="shrink-0 rounded-full bg-stone-800 px-1.5 py-px text-caption font-extrabold text-[#f2b51c] dark:bg-stone-700" data-testid="tag-challenge">Challenge</span>}
         </span>
-        <span className="mt-0.5 flex items-center gap-1 text-[12.5px] text-stone-500 dark:text-stone-400">
+        <span className="mt-0.5 flex items-center gap-1 text-meta text-stone-500 dark:text-stone-400">
           {!open && <Lock size={11} className="shrink-0" />}
           <span className="truncate">{sub}</span>
         </span>
         <Stars have={meta.stars[t] ?? [false, false, false]} size={12} className="mt-1" />
       </span>
       {open && busy?.tier !== t && (
-        <button className="btn-primary !min-h-9 shrink-0 !px-4 !py-1.5 text-sm" disabled={!!busy} onClick={() => void cups.enter(t)} data-testid={`enter-${t}`}>
+        <button className="btn-primary !min-h-9 shrink-0 !px-4 !py-1.5 text-body" disabled={!!busy} onClick={() => void cups.enter(t)} data-testid={`enter-${t}`}>
           Enter
         </button>
       )}
       {busy?.tier === t && (
-        <button className="btn-secondary !min-h-9 shrink-0 !px-3 !py-1.5 text-sm" onClick={() => cups.setView('hub')}>
+        <button className="btn-secondary !min-h-9 shrink-0 !px-3 !py-1.5 text-body" onClick={() => cups.setView('hub')}>
           Open
         </button>
       )}

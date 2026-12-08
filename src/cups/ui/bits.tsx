@@ -16,7 +16,7 @@ export const goldText = 'text-[#a8780a] dark:text-[#e3b341]';
 
 /** "YOUR CUP", "GOLD CUP · SEMI-FINAL". */
 export function GoldLabel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`text-[11px] font-extrabold tracking-[0.12em] uppercase ${goldText} ${className}`}>{children}</div>;
+  return <div className={`text-label font-extrabold uppercase ${goldText} ${className}`}>{children}</div>;
 }
 
 /** A player's face: you, a character's portrait, or a stranger's default avatar. */
@@ -34,7 +34,7 @@ export function TypeChips({ types, className = '' }: { types: string[]; classNam
   return (
     <span className={`flex flex-wrap gap-1.5 ${className}`}>
       {qs.map((q) => (
-        <span key={q.id} className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-[12px] font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-200" data-type={q.id}>
+        <span key={q.id} className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-meta font-semibold text-stone-700 dark:bg-stone-800 dark:text-stone-200" data-type={q.id}>
           <TypeIcon type={q.id} size={12} className="text-stone-500 dark:text-stone-400" />
           {q.name}
         </span>
@@ -78,7 +78,7 @@ export function CupsNotice({ notice }: { notice: string[] }) {
   return (
     <>
       {notice.map((n) => (
-        <p key={n} className="rounded-[10px] bg-[#f2b51c]/15 px-3.5 py-2.5 text-[13.5px] text-stone-700 ring-1 ring-[#f2b51c]/40 dark:text-stone-200" data-testid="cups-notice">
+        <p key={n} className="rounded-[10px] bg-[#f2b51c]/15 px-3.5 py-2.5 text-small text-stone-700 ring-1 ring-[#f2b51c]/40 dark:text-stone-200" data-testid="cups-notice">
           {n}
         </p>
       ))}

@@ -177,8 +177,8 @@ export function PuzzlePathScreen() {
           <div className={`pointer-events-none absolute top-2 left-2.5 flex items-center gap-2 rounded-xl bg-[rgba(24,21,18,.82)] py-1.5 pr-3 pl-1.5 text-white shadow-[0_6px_16px_rgba(0,0,0,.35)] transition-opacity duration-200 ${promo !== null ? 'opacity-0' : ''}`} data-testid="path-hud">
             <PathBadge tier={pos.tier} level={pos.level} size={30} />
             <div>
-              <b className="block text-[13px] leading-tight font-extrabold">{boardName(pos.board)} board</b>
-              <small className="block text-[12px] font-semibold text-[#d9d6d1]">
+              <b className="block text-small leading-tight font-extrabold">{boardName(pos.board)} board</b>
+              <small className="block text-meta font-semibold text-[#d9d6d1]">
                 Level {pos.level} of 20 · {st.points.toLocaleString('en-US')} points
               </small>
             </div>
@@ -190,13 +190,13 @@ export function PuzzlePathScreen() {
       {/* Sticky bottom bar */}
       {pos && st && (
         <div className="safe-pb-2.5 flex items-center gap-3 border-t border-black/5 bg-white px-4 pt-2.5 dark:border-white/5 dark:bg-[#262522]" data-testid="path-bar">
-          <div className="min-w-0 flex-1 text-[13px]">
+          <div className="min-w-0 flex-1 text-small">
             <div>
               <b>{boardName(pos.board)}</b> <span className="text-stone-500">· Level {pos.level} · {pos.into.toLocaleString('en-US')} / {pos.cost.toLocaleString('en-US')}</span>
             </div>
-            <div className="text-[17px] leading-tight font-extrabold tabular-nums">{st.points.toLocaleString('en-US')} points</div>
+            <div className="text-title font-extrabold tabular-nums">{st.points.toLocaleString('en-US')} points</div>
           </div>
-          <button className="btn-secondary !px-3 !py-2 text-sm" onClick={() => setHow(true)} data-testid="how-points">
+          <button className="btn-secondary !px-3 !py-2 text-body" onClick={() => setHow(true)} data-testid="how-points">
             How points work
           </button>
         </div>
@@ -218,14 +218,14 @@ function TrophyCard({ board, x, y, record, onClose }: { board: number; x: number
   const when = st ? (([yy, mm, dd]) => new Date(yy, mm - 1, dd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))(st.done.split('-').map(Number)) : '';
   return (
     <div ref={el} className="fixed z-30 rounded-2xl bg-white px-4 py-3 text-[#312e2b] shadow-[0_10px_28px_rgba(0,0,0,.4)]" style={{ left, top: Math.max(64, y - 132), width: W }} onClick={onClose} data-testid="trophy-card">
-      <b className="block text-[16px] font-extrabold">{boardName(board)} board</b>
-      <span className="block text-[13px] text-stone-500">Finished{when ? ` ${when}` : ''}</span>
+      <b className="block text-title font-extrabold">{boardName(board)} board</b>
+      <span className="block text-small text-stone-500">Finished{when ? ` ${when}` : ''}</span>
       {st && (
         <>
-          <span className="mt-1.5 block text-[14px]">
+          <span className="mt-1.5 block text-body">
             <b>{st.puzzles}</b> puzzle{st.puzzles === 1 ? '' : 's'} · <b>{st.days}</b> day{st.days === 1 ? '' : 's'}
           </span>
-          <span className="block text-[13px] text-stone-600">Best streak {st.bestStreak}</span>
+          <span className="block text-small text-stone-600">Best streak {st.bestStreak}</span>
         </>
       )}
     </div>
@@ -241,8 +241,8 @@ function NewBoardPill({ board }: { board: number }) {
     <div ref={el} className="pointer-events-none absolute top-3 left-1/2 z-10 flex items-center gap-2.5 rounded-full border-2 border-[#f7c631] bg-[rgba(24,21,18,.92)] py-1.5 pr-[18px] pl-2 text-white shadow-[0_8px_22px_rgba(0,0,0,.45)]" style={{ transform: 'translateX(-50%)' }} data-testid="new-board-pill">
       <PathBadge tier={Math.min(7, board)} level={1} size={38} />
       <div>
-        <b className="block text-[19px] leading-tight font-extrabold text-[#ffe27a]">New board!</b>
-        <small className="block text-xs font-semibold text-[#e4e2df]">Welcome to the {boardName(board)} board</small>
+        <b className="block text-h2 font-extrabold text-[#ffe27a]">New board!</b>
+        <small className="block text-meta font-semibold text-[#e4e2df]">Welcome to the {boardName(board)} board</small>
       </div>
     </div>
   );
@@ -265,13 +265,13 @@ export function HowPointsWork({ open, onClose, points }: { open: boolean; onClos
   );
   return (
     <Dialog open={open} onClose={onClose} title="How points work">
-      <div className="max-h-[68vh] space-y-4 overflow-y-auto text-[13.5px] leading-snug" data-testid="how-dialog">
+      <div className="max-h-[68vh] space-y-4 overflow-y-auto text-small" data-testid="how-dialog">
         <p className="text-stone-600 dark:text-stone-300">
           Every puzzle you solve earns points, and points move your pawn along the path: 20 levels on each of eight boards, from Wood to Legend. On the <b>{name}</b> board every puzzle pays <b>×{g}</b>
           {sm > 1 ? <> and your difficulty setting adds <b>×{sm}</b></> : null}. Points never go down.
         </p>
         <section>
-          <h3 className="section-title mb-1">A clean solve (no hint)</h3>
+          <h3 className="section-title">A clean solve (no hint)</h3>
           <Row k="Easy · Medium · Hard · Expert puzzle" v={`${n(8)} · ${n(12)} · ${n(16)} · ${n(22)}`} />
           <Row k="Speed, by how quickly you solve it" v="+1 to +7" />
           <Row k="Streak: each puzzle in a row adds one more (up to 14)" v={`+${n(1)} … +${n(14)}`} />
@@ -281,12 +281,12 @@ export function HowPointsWork({ open, onClose, points }: { open: boolean; onClos
           <Row k="Every 50 hard puzzles" v={`+${r5(50)}`} />
         </section>
         <section>
-          <h3 className="section-title mb-1">Hints and misses</h3>
+          <h3 className="section-title">Hints and misses</h3>
           <p>Solved with a hint: one point per correct move. Your streak is kept but doesn't grow, and it doesn't count for the moments below.</p>
           <p className="mt-1">A wrong move: no points, and the streak starts again. After a few misses the next puzzles get a little easier and the clues come back.</p>
         </section>
         <section>
-          <h3 className="section-title mb-1">Moments</h3>
+          <h3 className="section-title">Moments</h3>
           <Row k="Daily Solver: 3 clean solves in a day" v={`+${Math.round(60 * g)}`} />
           <Row k="Daily Ten: 10 clean solves in a day" v={`+${r5(25)}`} />
           <Row k="15 · 30 · 50 · 100 in a row" v={`+${r5(50)} · ${r5(100)} · ${r5(200)} · ${r5(300)}`} />
@@ -294,7 +294,7 @@ export function HowPointsWork({ open, onClose, points }: { open: boolean; onClos
           <Row k="Perfect week: the Daily Solver 7 days in a row" v={`+${r5(150)}`} />
         </section>
         <section>
-          <h3 className="section-title mb-1">Where points come from</h3>
+          <h3 className="section-title">Where points come from</h3>
           <Row k="Puzzles, courses and practice drills" v="full points" />
           <Row k="Daily training: new puzzles" v="full points" />
           <Row k="Daily training: reviews" v={`+${r5(8)}`} />
@@ -305,7 +305,7 @@ export function HowPointsWork({ open, onClose, points }: { open: boolean; onClos
           <Row k="Custom and unrated puzzles" v="no points" />
         </section>
         <section>
-          <h3 className="section-title mb-1">Difficulty and clues</h3>
+          <h3 className="section-title">Difficulty and clues</h3>
           <p>Puzzles get harder as you climb the path, not with your rating. Hard and Extra hard (on the Puzzles screen) pick tougher puzzles and pay ×1.3 and ×1.6. The prompt names the theme at first; the clues fade as you climb, and from Champion there are none.</p>
           <p className="mt-1">Your puzzle rating still moves as before; it's shown small while you solve, and you can hide it in Settings.</p>
         </section>

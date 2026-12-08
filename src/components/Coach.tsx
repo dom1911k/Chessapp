@@ -103,13 +103,13 @@ export function CoachBubble({
         <CoachAvatar mood={mood} size={compact ? 32 : 40} />
       )}
       <div
-        className={`surface-light relative min-w-0 flex-1 rounded-[10px] bg-white text-[#312e2b] shadow-[0_1px_2px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06] ${compact ? 'px-3 py-2 text-sm' : 'px-3.5 py-3 text-[15px]'} leading-snug ${className}`}
+        className={`surface-light relative min-w-0 flex-1 rounded-[10px] bg-white text-[#312e2b] shadow-[0_1px_2px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.06] ${compact ? 'px-3 py-2 text-body' : 'px-3.5 py-3 text-item'} leading-snug ${className}`}
       >
         {/* The tail, pointing at the avatar. */}
         <span aria-hidden className={`absolute -left-[7px] h-0 w-0 border-y-[7px] border-r-[8px] border-y-transparent border-r-white ${compact ? 'top-[9px]' : 'top-[13px]'}`} />
         {corner && <span className="absolute top-1 right-1 z-10">{corner}</span>}
         {label && !compact && (
-          <div className={`mb-1 flex items-center gap-1 font-bold text-stone-500 ${labelCase === 'normal' ? 'text-[12px]' : 'text-[11px] tracking-[0.06em] uppercase'}`}>
+          <div className={`mb-1 flex items-center gap-1 font-bold text-stone-500 ${labelCase === 'normal' ? 'text-meta' : 'text-label uppercase'}`}>
             {icon}
             {label}
           </div>

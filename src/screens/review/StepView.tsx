@@ -295,12 +295,12 @@ export function StepView({ g, r, start, onSummary, fix }: { g: AnyGame; r: Revie
       {/* No date here: with three header buttons it would truncate (the summary shows it). */}
       <Header title={fix ? 'Key moments' : 'Game Review'} back subtitle={fix ? `Moment ${Math.min(fk + 1, fix.plies.length)} of ${fix.plies.length} · vs ${oppName(g)}` : `vs ${oppName(g)}`} right={
         fix ? (
-          <button className="px-2 text-sm font-semibold text-stone-600 active:text-stone-900 dark:text-stone-300 dark:active:text-white" onClick={onSummary}>Summary</button>
+          <button className="px-2 text-body font-semibold text-stone-600 active:text-stone-900 dark:text-stone-300 dark:active:text-white" onClick={onSummary}>Summary</button>
         ) : (
         <span className="flex items-center gap-1">
           <button aria-label="Analyse this position" className="flex h-9 w-9 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-stone-800" onClick={() => push({ name: 'explore', fen: p ? p.fenAfter : g.startFen, orientation, title: 'Analysis' })}><Microscope size={19} /></button>
           <button aria-label="Flip board" className="flex h-9 w-9 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-stone-800" onClick={() => setFlipped((f) => !f)}><FlipVertical2 size={19} /></button>
-          <button className="px-2 text-sm font-semibold text-stone-600 active:text-stone-900 dark:text-stone-300 dark:active:text-white" onClick={onSummary}>Summary</button>
+          <button className="px-2 text-body font-semibold text-stone-600 active:text-stone-900 dark:text-stone-300 dark:active:text-white" onClick={onSummary}>Summary</button>
         </span>
         )
       } />
@@ -318,7 +318,7 @@ export function StepView({ g, r, start, onSummary, fix }: { g: AnyGame; r: Revie
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {/* Move strip: the same look as the game's, with the graph toggle at its end. */}
           <div className="flex shrink-0 items-center">
-          <div ref={strip} className={`no-scrollbar flex h-9 min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-2 text-[14px] ${fix ? 'pointer-events-none' : ''}`}>
+          <div ref={strip} className={`no-scrollbar flex h-9 min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-2 text-body ${fix ? 'pointer-events-none' : ''}`}>
             {g.plies.map((q, k) => {
               const c = r.plies[k].cls;
               const showIcon = c === 'brilliant' || c === 'great' || isBad(c);
@@ -329,7 +329,7 @@ export function StepView({ g, r, start, onSummary, fix }: { g: AnyGame; r: Revie
                   onClick={() => go(k)}
                   className={`flex shrink-0 items-center gap-1 rounded-[4px] px-1.5 py-0.5 whitespace-nowrap transition-colors ${k === i ? 'bg-black/[0.08] font-bold text-stone-900 dark:bg-white/[0.12] dark:text-white' : 'font-semibold text-stone-700 active:bg-black/5 dark:text-stone-300 dark:active:bg-white/5'}`}
                 >
-                  {q.color === 'w' && <span className="text-[12px] font-semibold text-stone-500 tabular-nums">{moveNo(g.plies, k)}</span>}
+                  {q.color === 'w' && <span className="text-meta font-semibold text-stone-500 tabular-nums">{moveNo(g.plies, k)}</span>}
                   {showIcon && <ReviewIcon cls={c} size={14} />}
                   <span>{q.san}</span>
                 </button>
@@ -371,7 +371,7 @@ export function StepView({ g, r, start, onSummary, fix }: { g: AnyGame; r: Revie
             <CoachBubble mood={rp && isBad(rp.cls) && p?.isUser ? 'concerned' : 'happy'}>
               <CoachText g={g} r={r} i={i} best={best} retry={retry} cause={cause} threat={threatStage ? threat : null} onSeenThreat={() => setThreatSeen(i)} />
               {/* While a line plays, it's spelled out under the text. */}
-              {play && lineK !== null && <p className="mt-2 text-[13px] font-semibold tabular-nums text-stone-600" data-testid="play-line-text">{formatLine(play.fen, play.frames.slice(0, lineK + 1).map((x) => x.san))}</p>}
+              {play && lineK !== null && <p className="mt-2 text-small font-semibold tabular-nums text-stone-600" data-testid="play-line-text">{formatLine(play.fen, play.frames.slice(0, lineK + 1).map((x) => x.san))}</p>}
             </CoachBubble>
           </FadeScroll>
           )}
@@ -380,12 +380,12 @@ export function StepView({ g, r, start, onSummary, fix }: { g: AnyGame; r: Revie
           {!fix && (play || (p && rp && !retry)) && (
             <div className="mx-3 mb-2 flex shrink-0 items-center gap-2" data-testid="step-tools">
               {play && (
-                <button className="btn-secondary !min-h-8 !gap-1 !px-3 !py-1 text-[13px]" data-testid="play-line" title={play.label} onClick={() => setLineK(lineK === null ? 0 : null)}>
+                <button className="btn-secondary !min-h-8 !gap-1 !px-3 !py-1 text-small" data-testid="play-line" title={play.label} onClick={() => setLineK(lineK === null ? 0 : null)}>
                   {lineK === null ? <><Play size={13} /> Play it out</> : <><Square size={12} /> Stop</>}
                 </button>
               )}
               {p && rp && !retry && (
-                <button className="btn-secondary !min-h-8 !gap-1 !px-3 !py-1 text-[13px]" onClick={() => setExplain(true)} data-testid="explain">
+                <button className="btn-secondary !min-h-8 !gap-1 !px-3 !py-1 text-small" onClick={() => setExplain(true)} data-testid="explain">
                   <MessageCircleQuestion size={14} /> Explain
                 </button>
               )}
@@ -397,7 +397,7 @@ export function StepView({ g, r, start, onSummary, fix }: { g: AnyGame; r: Revie
               <div className="safe-bottom shrink-0 border-t border-black/[0.08] bg-white dark:border-white/[0.06] dark:bg-stone-900">
                 <div className="mx-auto flex h-14 max-w-md gap-2 px-3 py-1.5" data-testid="fix-actions">
                   {fixMode && fixRes[fk] ? (
-                    <button className="btn-primary flex-1 !min-h-11 text-[16px] !font-extrabold" onClick={nextMoment} data-testid="fix-next">
+                    <button className="btn-primary flex-1 !min-h-11 text-cta !font-extrabold" onClick={nextMoment} data-testid="fix-next">
                       {lastMoment ? 'Finish' : 'Next moment'} <ChevronRight size={18} />
                     </button>
                   ) : (
@@ -468,7 +468,7 @@ const hexRgb = (hex: string) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2
 
 function ActionButton({ icon, label, onClick, disabled }: { icon: ReactNode; label: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button disabled={disabled} onClick={onClick} className="btn-secondary !min-h-10 min-w-0 !gap-1 !px-1 !py-1.5 text-[13.5px] whitespace-nowrap disabled:opacity-35">
+    <button disabled={disabled} onClick={onClick} className="btn-secondary !min-h-10 min-w-0 !gap-1 !px-1 !py-1.5 text-small whitespace-nowrap disabled:opacity-35">
       {icon} <span className="truncate">{label}</span>
     </button>
   );
@@ -483,7 +483,7 @@ function NavButton({ children, onClick, disabled, label, primary }: { children: 
       data-lip
       className={`mb-[3px] flex items-center justify-center rounded-[10px] transition duration-[60ms] disabled:opacity-30 ${
         primary
-          ? 'bg-brand-500 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_3px_0_var(--color-brand-800)] enabled:active:translate-y-[2px] enabled:active:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_0_var(--color-brand-800)] enabled:data-[down]:translate-y-[2px] enabled:data-[down]:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_0_var(--color-brand-800)]'
+          ? 'bg-brand-500 text-white on-green shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_3px_0_var(--color-brand-800)] enabled:active:translate-y-[2px] enabled:active:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_0_var(--color-brand-800)] enabled:data-[down]:translate-y-[2px] enabled:data-[down]:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_1px_0_var(--color-brand-800)]'
           : 'bg-stone-100 text-stone-800 shadow-[0_3px_0_rgba(0,0,0,0.12)] enabled:active:translate-y-[2px] enabled:active:shadow-[0_1px_0_rgba(0,0,0,0.12)] enabled:data-[down]:translate-y-[2px] enabled:data-[down]:shadow-[0_1px_0_rgba(0,0,0,0.12)] dark:bg-stone-800 dark:text-stone-100 dark:shadow-[0_3px_0_rgba(0,0,0,0.4)] dark:enabled:active:shadow-[0_1px_0_rgba(0,0,0,0.4)] dark:enabled:data-[down]:shadow-[0_1px_0_rgba(0,0,0,0.4)]'
       }`}
     >
@@ -498,7 +498,7 @@ function EvalDelta({ g, i }: { g: AnyGame; i: number }) {
   const before = i > 0 ? g.plies[i - 1].evalAfter : { type: 'cp' as const, value: 0 };
   if (!after || !before) return null;
   const f = (s: typeof after) => formatScore(s).replace('-', '−');
-  return <span className="ml-auto shrink-0 rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-stone-600 dark:bg-white/[0.07] dark:text-stone-300" data-testid="eval-delta">{f(before)} → {f(after)}</span>;
+  return <span className="ml-auto shrink-0 rounded-md bg-stone-100 px-1.5 py-0.5 text-caption font-semibold tabular-nums text-stone-600 dark:bg-white/[0.07] dark:text-stone-300" data-testid="eval-delta">{f(before)} → {f(after)}</span>;
 }
 
 /** Classes worth a badge on the board and the move strip; quiet good moves don't get one every turn. */
@@ -531,7 +531,7 @@ function FixStrip({ g, plies, results, current }: { g: AnyGame; plies: number[];
         const res = results[k];
         const state = res ?? (k === current ? 'current' : 'next');
         return (
-          <span key={ply} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums ${CHIP[state]}`} data-state={state}>
+          <span key={ply} className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-small font-semibold tabular-nums ${CHIP[state]}`} data-state={state}>
             {res && CHIP_ICON[res]}
             {moveLabel(g, ply)}
           </span>
@@ -554,20 +554,20 @@ export const FixDone = forwardRef<HTMLDivElement, { g: AnyGame; plies: number[];
           {/* Nothing found (all skipped or shown): the fix flow's target, not a check. */}
           {found ? <Check size={24} strokeWidth={3} /> : <Target size={22} strokeWidth={2.4} data-testid="fix-done-target" />}
         </span>
-        <p className="text-[18px] font-extrabold tracking-[-0.01em]">{head}</p>
+        <p className="text-title font-extrabold tracking-[-0.01em]">{head}</p>
       </div>
       <div className="mt-3 divide-y divide-stone-100 border-t border-stone-100 dark:divide-white/[0.06] dark:border-white/[0.06]">
         {plies.map((ply, k) => {
           const res = results[k] ?? 'skipped';
           return (
-            <div key={ply} className="flex items-center gap-2.5 py-2.5 text-[14px]" data-testid="fix-done-row" data-state={res}>
+            <div key={ply} className="flex items-center gap-2.5 py-2.5 text-body" data-testid="fix-done-row" data-state={res}>
               <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${res === 'fixed' ? 'bg-brand-500 text-white' : 'bg-stone-100 text-stone-500 dark:bg-white/[0.08] dark:text-stone-400'}`}>{CHIP_ICON[res]}</span>
               <span className="min-w-0 flex-1 truncate">
                 <span className="text-stone-500 dark:text-stone-400">{moveLabel(g, ply)}</span>
                 <ArrowRight size={13} className="mx-1 inline align-[-1px] text-stone-400" />
                 <b>{g.plies[ply].comment?.bestSan}</b>
               </span>
-              <span className={`shrink-0 text-[13px] font-semibold ${res === 'fixed' ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`}>{LABEL[res]}</span>
+              <span className={`shrink-0 text-small font-semibold ${res === 'fixed' ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`}>{LABEL[res]}</span>
             </div>
           );
         })}
@@ -590,7 +590,7 @@ function FixText({ g, i, retry }: { g: AnyGame; i: number; retry: Retry | null }
     return (
       <>
         <p className="font-semibold" data-testid="fix-task">{st === 'checking' ? 'Checking…' : `Find a better move for ${side}.`}</p>
-        <p className="mt-1 text-[13px] text-stone-600 dark:text-stone-300">You played {p.san} here in the game.</p>
+        <p className="mt-1 text-small text-stone-600 dark:text-stone-300">You played {p.san} here in the game.</p>
       </>
     );
   }
@@ -599,7 +599,7 @@ function FixText({ g, i, retry }: { g: AnyGame; i: number; retry: Retry | null }
     return (
       <>
         <p className="font-semibold text-danger-700 dark:text-danger-300">Not quite{theirs ? ` — ${theirs} answers that` : ''}.</p>
-        <p className="mt-1 text-[13px] text-stone-600 dark:text-stone-300">Try again, or tap Show me.</p>
+        <p className="mt-1 text-small text-stone-600 dark:text-stone-300">Try again, or tap Show me.</p>
       </>
     );
   }
@@ -607,7 +607,7 @@ function FixText({ g, i, retry }: { g: AnyGame; i: number; retry: Retry | null }
   return (
     <>
       <p className={`font-semibold ${st === 'shown' ? '' : 'text-brand-700 dark:text-brand-500'}`} data-testid="fix-line">{head}</p>
-      <p className="mt-1 text-[13px] text-stone-600 dark:text-stone-300">{gameLine}</p>
+      <p className="mt-1 text-small text-stone-600 dark:text-stone-300">{gameLine}</p>
     </>
   );
 }
@@ -637,7 +637,7 @@ function CoachText({ g, r, i, best, retry, cause, threat, onSeenThreat }: { g: A
       <>
         <p className="flex items-center gap-1.5 font-semibold text-danger-700 dark:text-danger-300"><TriangleAlert size={16} /> First, their threat</p>
         <p className="mt-1">{threat.text} Can you see it on the board?</p>
-        <button className="btn-primary mt-2 !px-3 !py-1.5 text-sm" onClick={onSeenThreat} data-testid="show-my-move">Then you played {p.san} →</button>
+        <button className="btn-primary mt-2 !px-3 !py-1.5 text-body" onClick={onSeenThreat} data-testid="show-my-move">Then you played {p.san} →</button>
       </>
     );
   }
@@ -672,8 +672,8 @@ function CoachText({ g, r, i, best, retry, cause, threat, onSeenThreat }: { g: A
       <>
         {headline}
         {cause && (
-          <p className="mt-1 flex flex-wrap items-center gap-1 text-[12.5px] text-stone-600 dark:text-stone-300">
-            <span className="chip bg-stone-100 !px-2 !text-[11px] dark:bg-white/[0.06]"><CauseIcon c={cause.cause} /> {CAUSE_INFO[cause.cause].label}</span>
+          <p className="mt-1 flex flex-wrap items-center gap-1 text-meta text-stone-600 dark:text-stone-300">
+            <span className="chip bg-stone-100 !px-2 !text-caption dark:bg-white/[0.06]"><CauseIcon c={cause.cause} /> {CAUSE_INFO[cause.cause].label}</span>
             {cause.secs !== undefined && <span className={cause.fast || cause.timeTrouble ? 'font-semibold text-warn-700 dark:text-warn-500' : ''}>{cause.secs < 10 ? cause.secs.toFixed(1) : Math.round(cause.secs)} s{cause.timeTrouble ? ' · time trouble' : cause.fast ? ' · played fast' : ''}</span>}
           </p>
         )}
@@ -685,7 +685,7 @@ function CoachText({ g, r, i, best, retry, cause, threat, onSeenThreat }: { g: A
           notes.map((t, k) => <p key={k} className="mt-1">{t}</p>)
         )}
         {isBad(rp.cls) && (
-          <div className="mt-1.5 space-y-0.5 text-[13px]">
+          <div className="mt-1.5 space-y-0.5 text-small">
             {reply && rp.cls !== 'inaccuracy' && <p><span className="text-stone-500">What it allows:</span> <b>{reply}</b></p>}
             {c?.bestSan && (best || !bestNamed) && <p><span className="text-stone-500">{best ? 'Best line:' : 'Best was:'}</span> <b className="text-brand-700 dark:text-brand-500">{best && bestLine ? bestLine : c.bestSan}</b></p>}
           </div>

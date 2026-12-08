@@ -17,6 +17,7 @@ import { STAR_NAMES } from '../mastery';
 import { chronicle } from '../story';
 import { shareChronicle } from '../share';
 import { GoldLabel, bandText, tierName } from '../ui/bits';
+import { fmtAcc } from '../../lib/numbers';
 
 export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boolean; onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -31,7 +32,7 @@ export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boo
   const perf = ending?.perf ?? cupPerformance(c);
   const stats: [string, string][] = [
     ['Performance', perf === null ? '–' : String(perf)],
-    ['Accuracy', acc.length ? `${Math.round(acc.reduce((a, b) => a + b, 0) / acc.length)}%` : '–'],
+    ['Accuracy', acc.length ? fmtAcc(acc.reduce((a, b) => a + b, 0) / acc.length) : '–'],
     ['Games', String(c.yours.length)],
   ];
   const finish = () => {
@@ -87,19 +88,19 @@ export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boo
           <CupTrophy tier={c.tier} size={168} className="drop-shadow-[0_10px_24px_rgba(0,0,0,.5)]" />
         </div>
         <GoldLabel className="mt-3 !text-[#e3b341]">{tierName(c.tier)}</GoldLabel>
-        <div className="cw-name mt-1 text-[38px] leading-none font-extrabold tracking-[-0.02em]" data-testid="cup-won-title">
+        <div className="cw-name mt-1 text-num-xl leading-none font-extrabold tracking-[-0.02em]" data-testid="cup-won-title">
           {[...name].map((ch, i) => (
             <span key={i} className={`inline-block ${hide}`}>
               {ch}
             </span>
           ))}
         </div>
-        <p className={`cw-sub mt-2 text-[15px] text-white/80 ${hide}`}>Three wins in a row against {bandText(c.tier)} players.</p>
+        <p className={`cw-sub mt-2 text-item text-white/80 ${hide}`}>Three wins in a row against {bandText(c.tier)} players.</p>
         <div className={`cw-stats mt-4 grid w-full grid-cols-3 gap-2 ${hide}`} data-testid="cup-won-stats">
           {stats.map(([k, v]) => (
             <div key={k} className="rounded-[10px] bg-white/10 px-1 py-2 ring-1 ring-white/10">
-              <div className="font-display text-[21px] leading-none font-extrabold tabular-nums">{v}</div>
-              <div className="mt-1 text-[11px] font-semibold text-white/65">{k}</div>
+              <div className="font-display text-num-xl leading-none font-extrabold tabular-nums">{v}</div>
+              <div className="mt-1 text-caption font-semibold text-white/65">{k}</div>
             </div>
           ))}
         </div>
@@ -111,7 +112,7 @@ export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boo
               </span>
             ))}
           </div>
-          <p className="mt-1.5 text-center text-[13.5px] leading-snug text-white/85">
+          <p className="mt-1.5 text-center text-small text-white/85">
             {newStars.some(Boolean) ? (
               <>
                 <b className="text-[#f2b51c]">New:</b> {STAR_NAMES.filter((_, i) => newStars[i]).join(' · ')}
@@ -124,7 +125,7 @@ export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boo
         {frame && (
           <div className={`cw-card mt-2 flex w-full items-center gap-3 rounded-[12px] bg-white/[0.07] px-3.5 py-3 text-left ring-1 ring-white/10 ${hide}`} data-testid="cup-won-frame">
             <AvatarImg id={avatar} frame={frame} size={52} />
-            <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-white/85">
+            <span className="min-w-0 flex-1 text-small text-white/85">
               <b className="block text-white">New frame</b>
               {frame.name}
             </span>
@@ -143,7 +144,7 @@ export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boo
             <Share2 size={18} /> Share
           </button>
           <button
-            className="btn-primary !min-h-14 flex-1 text-[17px] !font-extrabold"
+            className="btn-primary !min-h-14 flex-1 text-cta !font-extrabold"
             onClick={(e) => {
               e.stopPropagation();
               onDone();

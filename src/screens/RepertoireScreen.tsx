@@ -6,7 +6,7 @@ import { Dock, DockButton, DockMain } from '../components/Dock';
 import { Board } from '../components/Board';
 import { CoachBubble } from '../components/Coach';
 import { Medallion } from '../components/Glyph';
-import { Header, Segmented } from '../components/ui';
+import { Header, Segmented, SectionHead } from '../components/ui';
 import { tryMove, type MoveInput } from '../lib/chess/game';
 import { useNav } from '../lib/nav';
 import { progress } from '../lib/progress';
@@ -23,7 +23,7 @@ function LineRow({ line, stats, onOpen, onDelete }: { line: RepLine; stats: RepS
         <span className={`h-4 w-4 shrink-0 rounded-full ring-1 ${line.color === 'w' ? 'bg-white ring-stone-400' : 'bg-stone-900 ring-stone-600'}`} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{line.name}</span>
-          <span className="block truncate text-xs text-stone-500">{line.moves.split(' ').slice(0, 8).join(' ')}…</span>
+          <span className="block truncate text-meta text-stone-500">{line.moves.split(' ').slice(0, 8).join(' ')}…</span>
         </span>
         <span className={`chip ${LEVEL_STYLE[lv]}`}>{lv === 3 && <Check size={11} strokeWidth={3} />}{LEVEL_NAME[lv]}</span>
         <ChevronRight size={17} className="text-stone-400" />
@@ -66,8 +66,8 @@ export function RepertoireScreen() {
         <div className="card flex items-center gap-3 !p-3.5">
           <Medallion name="library" tint="blue" size={46} />
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-lg leading-tight font-semibold">{lines.length ? `${known} of ${lines.length} lines known` : 'Build your repertoire'}</span>
-            <span className="block text-xs text-stone-500">{lines.length ? 'The trainer plays the other side; you answer from memory.' : 'Pick one system for each slot below — three choices and you are set.'}</span>
+            <span className="block font-display text-title font-semibold">{lines.length ? `${known} of ${lines.length} lines known` : 'Build your repertoire'}</span>
+            <span className="block text-meta text-stone-500">{lines.length ? 'The trainer plays the other side; you answer from memory.' : 'Pick one system for each slot below — three choices and you are set.'}</span>
           </span>
           {next && <button className="btn-primary !px-5" onClick={() => push({ name: 'repertoireTrain', lineId: next.id })}>Train</button>}
         </div>
@@ -75,13 +75,13 @@ export function RepertoireScreen() {
           const chosen = systemById(rep.picks[slot.id] ?? '');
           return (
             <section key={slot.id}>
-              <h2 className="section-title-plain">{slot.label}</h2>
-              <p className="mb-2 px-1 text-xs text-stone-500">{slot.sub}</p>
+              <h2 className="section-title-plain !mb-0.5">{slot.label}</h2>
+              <p className="mb-2 px-1 text-meta text-stone-500">{slot.sub}</p>
               <div className="flex flex-wrap gap-2">
                 {SYSTEMS.filter((s) => s.slot === slot.id).map((s) => {
                   const on = chosen?.id === s.id;
                   return (
-                    <button key={s.id} aria-pressed={on} className={`chip !px-3.5 !py-2 !text-sm transition active:scale-95 ${on ? 'bg-brand-700 text-white shadow' : 'bg-white ring-1 ring-stone-200 dark:bg-white/5 dark:ring-white/10'}`} onClick={() => pick(slot.id, s.id)}>
+                    <button key={s.id} aria-pressed={on} className={`chip !px-3.5 !py-2 !text-body transition active:scale-95 ${on ? 'bg-brand-700 text-white shadow' : 'bg-white ring-1 ring-stone-200 dark:bg-white/5 dark:ring-white/10'}`} onClick={() => pick(slot.id, s.id)}>
                       {on && <Check size={14} strokeWidth={3} />} {s.name}
                     </button>
                   );
@@ -89,7 +89,7 @@ export function RepertoireScreen() {
               </div>
               {chosen && (
                 <>
-                  <p className="mt-2 px-1 text-sm text-stone-600 dark:text-stone-400">{chosen.blurb}</p>
+                  <p className="mt-2 px-1 text-body text-stone-600 dark:text-stone-400">{chosen.blurb}</p>
                   <div className="card mt-2 divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
                     {chosen.lines.map((l) => <LineRow key={l.id} line={l} stats={stats} onOpen={() => push({ name: 'repertoireTrain', lineId: l.id })} />)}
                   </div>
@@ -99,16 +99,16 @@ export function RepertoireScreen() {
           );
         })}
         <section>
-          <div className="mb-2 flex items-baseline justify-between px-1">
-            <h2 className="section-title !px-0">Your own lines</h2>
-            <button className="flex items-center gap-1 text-xs font-semibold text-brand-700 dark:text-brand-500" onClick={() => push({ name: 'repertoireBuild' })}><Plus size={14} /> Record a line</button>
-          </div>
+          <SectionHead
+            title="Your own lines"
+            right={<button className="flex shrink-0 items-center gap-1 text-meta font-semibold text-brand-700 dark:text-brand-500" onClick={() => push({ name: 'repertoireBuild' })}><Plus size={14} /> Record a line</button>}
+          />
           {rep.custom.length ? (
             <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
               {rep.custom.map((l) => <LineRow key={l.id} line={l} stats={stats} onOpen={() => push({ name: 'repertoireTrain', lineId: l.id })} onDelete={() => remove(l.id)} />)}
             </div>
           ) : (
-            <p className="px-1 text-sm text-stone-500">Play the moves on a board and save them — a line from a book, a video, or the improvement you found in a Game Review.</p>
+            <p className="px-1 text-body text-stone-500">Play the moves on a board and save them — a line from a book, a video, or the improvement you found in a Game Review.</p>
           )}
         </section>
       </div>
@@ -180,7 +180,7 @@ export function RepertoireTrainScreen({ lineId }: { lineId: string }) {
   const played = plies.slice(0, n).filter((_, i) => mine(i)).length;
   return (
     <div className="flex h-full flex-col">
-      <Header title={line.name} back right={<span className="pr-2 text-xs font-semibold text-stone-500 tabular-nums">{played}/{total}</span>} />
+      <Header title={line.name} back right={<span className="pr-2 text-meta font-semibold text-stone-500 tabular-nums">{played}/{total}</span>} />
       <div className="mx-auto mb-1 h-1.5 w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800 land:max-w-6xl">
         <div className="h-full rounded-full bg-brand-500 transition-[width] duration-300" style={{ width: `${(n / plies.length) * 100}%` }} />
       </div>
@@ -203,7 +203,7 @@ export function RepertoireTrainScreen({ lineId }: { lineId: string }) {
             >
               <p>{slips === 0 ? 'Every move from memory.' : `${slips} slip${slips === 1 ? '' : 's'} — run it again until it is clean.`}</p>
               {line.idea && <p className="mt-1 text-stone-600 dark:text-stone-300"><b>The idea:</b> {line.idea}</p>}
-              <p className="mt-1 text-xs text-stone-500">{line.moves}</p>
+              <p className="mt-1 text-meta text-stone-500">{line.moves}</p>
             </CoachBubble>
           ) : (
             <CoachBubble label={myTurn ? 'Your move' : 'Opponent'} mood={tries ? 'concerned' : 'happy'}>
@@ -216,7 +216,7 @@ export function RepertoireTrainScreen({ lineId }: { lineId: string }) {
                       ? 'Not the repertoire move. The piece that moves is marked.'
                       : 'Follow the arrow — and say the move to yourself.'}
               </p>
-              {n === 0 && line.idea && <p className="mt-1 text-sm text-stone-500">{line.idea}</p>}
+              {n === 0 && line.idea && <p className="mt-1 text-body text-stone-500">{line.idea}</p>}
             </CoachBubble>
           )}
         </div>
@@ -265,19 +265,19 @@ export function RepertoireBuildScreen() {
         <div className="space-y-3 px-3">
           <div className="card !p-3">
             <div className="flex items-start gap-2">
-              <p className="min-h-10 flex-1 text-sm leading-relaxed">
+              <p className="min-h-10 flex-1 text-body leading-relaxed">
                 {sans.length ? sans.map((s, i) => <span key={i}>{i % 2 === 0 && <span className="text-stone-500">{i / 2 + 1}. </span>}<b className="font-semibold">{s}</b> </span>) : <span className="text-stone-500">Play the moves for both sides on the board.</span>}
               </p>
               <button className="btn-secondary !min-h-9 !px-3" aria-label="Take back the last move" disabled={!sans.length} onClick={() => setSans((s) => s.slice(0, -1))}><Undo2 size={16} /></button>
             </div>
           </div>
           <div>
-            <div className="mb-1.5 section-title">I play</div>
+            <div className="section-title">I play</div>
             <Segmented value={color} onChange={setColor} options={[{ value: 'w', label: 'White' }, { value: 'b', label: 'Black' }]} />
           </div>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Name of the line (e.g. Italian, …Na5 line)" className="w-full rounded-[10px] bg-white px-3.5 py-3 text-[15px] ring-1 ring-stone-200 outline-none focus:ring-2 focus:ring-brand-500 dark:bg-white/5 dark:ring-white/10" />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Name of the line (e.g. Italian, …Na5 line)" className="w-full rounded-[10px] bg-white px-3.5 py-3 text-item ring-1 ring-stone-200 outline-none focus:ring-2 focus:ring-brand-500 dark:bg-white/5 dark:ring-white/10" />
           <button className="btn-primary w-full" disabled={!ok} onClick={() => void save()}>Save line</button>
-          {!ok && sans.length > 0 && <p className="text-center text-xs text-stone-500">{sans.length < 4 ? 'Play at least four moves (two for each side).' : 'Give the line a name.'}</p>}
+          {!ok && sans.length > 0 && <p className="text-center text-meta text-stone-500">{sans.length < 4 ? 'Play at least four moves (two for each side).' : 'Give the line a name.'}</p>}
         </div>
       </div>
     </div>

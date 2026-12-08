@@ -30,10 +30,10 @@ export function CauseBreakdown({ r, title = 'Why your mistakes happened', bare =
   const max = Math.max(1, ...CAUSES.map((c) => r.totals[c]));
   return (
     <div className={bare ? '' : 'card !p-3'}>
-      {!bare && <div className="mb-2 section-title">{title}</div>}
+      {!bare && <div className="section-title">{title}</div>}
       <div className="space-y-1.5">
         {CAUSES.filter((c) => r.totals[c] > 0).sort((a, b) => r.totals[b] - r.totals[a]).map((c) => (
-          <div key={c} className="grid grid-cols-[1.25rem_8.5rem_1fr_1.5rem] items-center gap-2 text-sm">
+          <div key={c} className="grid grid-cols-[1.25rem_8.5rem_1fr_1.5rem] items-center gap-2 text-body">
             <span className="text-stone-500">{ICON[c]}</span>
             <span className="truncate">{CAUSE_INFO[c].label}</span>
             <span className="h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-white/10">
@@ -50,7 +50,7 @@ export function CauseBreakdown({ r, title = 'Why your mistakes happened', bare =
         </div>
       )}
       {r.top && (
-        <p className="mt-2.5 rounded-xl bg-stone-100 px-3 py-2 text-[13px] leading-snug dark:bg-white/[0.05]">
+        <p className="mt-2.5 rounded-xl bg-stone-100 px-3 py-2 text-small leading-snug dark:bg-white/[0.05]">
           <b>Work on this:</b> {CAUSE_INFO[r.top.cause].tip}
           {r.totals.fast >= Math.max(2, r.mistakes * 0.4) && <> {CAUSE_INFO.fast.tip}</>}
         </p>

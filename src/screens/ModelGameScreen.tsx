@@ -93,11 +93,11 @@ export function ModelGameScreen({ gameId }: { gameId: string }) {
               <Star key={k} size={44} className={`animate-star ${k <= stars ? 'fill-gold-400 text-gold-500' : 'text-stone-300 dark:text-stone-700'}`} style={{ animationDelay: `${k * 160}ms` }} />
             ))}
           </div>
-          <h2 className="font-display text-2xl font-semibold">Game studied</h2>
+          <h2 className="font-display text-h1 font-semibold">Game studied</h2>
           <p className="text-stone-600 dark:text-stone-300">
             You found <b>{right} of {g.guess.length}</b> of {heroName}’s key moves on the first try.
           </p>
-          <p className="text-sm text-stone-500">The idea to take with you: <b>{g.theme}</b>.</p>
+          <p className="text-body text-stone-500">The idea to take with you: <b>{g.theme}</b>.</p>
           <div className="mt-2 flex w-full gap-2">
             <button className="btn-secondary flex-1" onClick={() => { setDone(false); setAnswered({}); step(0); setStarted(false); }}>Replay</button>
             <button className="btn-primary flex-1" onClick={pop}>Continue</button>
@@ -109,7 +109,7 @@ export function ModelGameScreen({ gameId }: { gameId: string }) {
 
   return (
     <div className="flex h-full flex-col">
-      <Header title={g.title} back right={<span className="pr-2 text-xs font-semibold text-stone-500 tabular-nums">{right}/{g.guess.length} found</span>} />
+      <Header title={g.title} back right={<span className="pr-2 text-meta font-semibold text-stone-500 tabular-nums">{right}/{g.guess.length} found</span>} />
       <div className="mx-auto mb-1 h-1.5 w-[calc(100%-1.5rem)] max-w-xl overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800 land:max-w-6xl">
         <div className="h-full rounded-full bg-brand-500 transition-[width] duration-300" style={{ width: `${(n / plies.length) * 100}%` }} />
       </div>
@@ -127,9 +127,9 @@ export function ModelGameScreen({ gameId }: { gameId: string }) {
         <div className="space-y-3 px-3">
           {!started ? (
             <CoachBubble label={g.theme}>
-              <p className="text-xs font-semibold text-stone-500">{g.players}</p>
+              <p className="text-meta font-semibold text-stone-500">{g.players}</p>
               <p className="mt-1"><Rich text={g.intro} /></p>
-              <p className="mt-1.5 text-sm text-stone-500">You guess {heroName}’s key moves — {g.guess.length} of them.</p>
+              <p className="mt-1.5 text-body text-stone-500">You guess {heroName}’s key moves — {g.guess.length} of them.</p>
             </CoachBubble>
           ) : guessing ? (
             <CoachBubble
@@ -147,7 +147,7 @@ export function ModelGameScreen({ gameId }: { gameId: string }) {
               label={n > 0 ? label(n, plies[n - 1].san) : g.theme}
             >
               {n > 0 && g.guess.includes(n) && (
-                <p className={`mb-1 text-xs font-bold tracking-wide uppercase ${answered[n] ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500'}`}>{answered[n] ? 'You found it' : 'The game move'}</p>
+                <p className={`mb-1 text-meta font-bold tracking-wide uppercase ${answered[n] ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500'}`}>{answered[n] ? 'You found it' : 'The game move'}</p>
               )}
               <p>{note ? <Rich text={note.replace(/^\S+\s/, '')} /> : n === 0 ? 'The starting position. Step through with the arrows.' : n % 2 === (g.hero === 'w' ? 1 : 0) ? `${heroName} plays ${plies[n - 1].san}.` : `The reply: ${plies[n - 1].san}.`}</p>
             </CoachBubble>

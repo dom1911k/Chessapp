@@ -35,11 +35,11 @@ export function RewardsCards() {
         <span className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-gold-300/25 to-transparent" />
         <Medallion name="map" tint="gold" size={48} />
         <span className="relative flex-1">
-          <span className="block text-xs font-bold tracking-wider text-stone-500 uppercase">Your journey</span>
-          <span className="block font-display text-xl leading-tight font-semibold">
+          <span className="block text-meta font-bold tracking-wider text-stone-500 uppercase">Your journey</span>
+          <span className="block font-display text-h2 font-semibold">
             <Arrive inline ready={!!r} skeleton={<SkelText w="6em" />}>{r?.rating} · {r ? titleFor(r.peak) : ''}</Arrive>
           </span>
-          {next && r && <span className="block text-xs text-stone-500">{next.rating - r.peak} to {next.title}</span>}
+          {next && r && <span className="block text-meta text-stone-500">{next.rating - r.peak} to {next.title}</span>}
         </span>
         <ChevronRight className="relative text-stone-400" size={20} />
       </button>
@@ -51,7 +51,7 @@ export function RewardsCards() {
           </span>
           <span className="flex gap-1.5">
             {[1, 2, 3].map((t, i) => (
-              <span key={t} className="flex items-center gap-1 text-sm font-bold">
+              <span key={t} className="flex items-center gap-1 text-body font-bold">
                 <span className="h-3 w-3 rounded-full" style={{ background: TIERS[t].color }} />
                 {medals[i]}
               </span>
@@ -63,7 +63,7 @@ export function RewardsCards() {
             <span className="font-semibold">Collection</span>
             <Glyph name="palette" size={18} className="text-brand-700" />
           </span>
-          <span className="text-sm">
+          <span className="text-body">
             <b>{owned}</b> <span className="text-stone-500">of {COSMETICS.length} unlocked</span>
           </span>
         </button>
@@ -79,13 +79,13 @@ export function CareerCard() {
   useEffect(() => void getCareer().then(setC), [key]);
   return (
     <div className="card !p-3">
-      <div className="mb-2 section-title">Your chess career</div>
+      <div className="section-title">Your chess career</div>
       <div className="grid grid-cols-3 gap-2">
         {TACTIC_KEYS.map((k) => (
           <div key={k} className={`flex flex-col items-center rounded-xl bg-stone-100 px-1 py-2 text-center dark:bg-stone-800/60 ${c[k] ? '' : 'opacity-50'}`}>
             <Glyph name={TACTIC_LABEL[k].icon} size={16} className="text-brand-700" />
-            <span className="text-lg leading-tight font-bold">{c[k] ?? 0}</span>
-            <span className="text-xs leading-tight text-stone-500">{TACTIC_LABEL[k].many}</span>
+            <span className="text-h2 font-bold">{c[k] ?? 0}</span>
+            <span className="text-meta leading-tight text-stone-500">{TACTIC_LABEL[k].many}</span>
           </div>
         ))}
       </div>

@@ -1,6 +1,6 @@
 // The trophy cabinet (round 10): a shelf of all seven trophies on dark wood, your record per cup,
 // the styles you've beaten, and your nemesis.
-import { Header, useBackHandler } from '../../components/ui';
+import { Header, useBackHandler, SectionHead } from '../../components/ui';
 import { CupTrophy } from '../../components/CupTrophy';
 import { TypeIcon } from '../../components/TypeIcon';
 import { QUIRKS } from '../../lib/playerTypes';
@@ -31,9 +31,9 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
                 <div key={t} className="flex flex-col items-center border-b-[5px] border-[#1a110a] px-1 pt-2 pb-1 text-center" style={{ boxShadow: '0 6px 0 -1px rgba(255,214,150,.08)' }}>
                   <span className="relative">
                     <CupTrophy tier={t} size={52} lit={n > 0} className={n > 0 ? 'drop-shadow-[0_4px_8px_rgba(0,0,0,.5)]' : 'opacity-70'} />
-                    {n > 1 && <span className="absolute -top-1 -right-2 rounded-full bg-[#f2b51c] px-1.5 text-[11px] font-extrabold text-[#3a2a00]">×{n}</span>}
+                    {n > 1 && <span className="absolute -top-1 -right-2 rounded-full bg-[#f2b51c] px-1.5 text-caption font-extrabold text-[#3a2a00]">×{n}</span>}
                   </span>
-                  <span className={`mt-1 text-[11px] leading-tight font-bold ${n > 0 ? 'text-[#f7e2b0]' : 'text-[#bfa98a]/55'}`}>{tierInfo(t).name.replace(' Cup', '')}</span>
+                  <span className={`mt-1 text-caption leading-tight font-bold ${n > 0 ? 'text-[#f7e2b0]' : 'text-[#bfa98a]/55'}`}>{tierInfo(t).name.replace(' Cup', '')}</span>
                 </div>
               );
             })}
@@ -41,7 +41,7 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
         </section>
 
         <section data-testid="cabinet-cups">
-          <h2 className="mb-1.5 section-title">Your cups</h2>
+          <h2 className="section-title">Your cups</h2>
           {entered.length ? (
             <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
               {entered.map((t) => (
@@ -49,25 +49,25 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
               ))}
             </div>
           ) : (
-            <p className="card !p-3.5 text-[14px] text-stone-600 dark:text-stone-300">Your cups will be listed here once you've played one.</p>
+            <p className="card !p-3.5 text-body text-stone-600 dark:text-stone-300">Your cups will be listed here once you've played one.</p>
           )}
         </section>
 
         {meta.history.length > 0 && (
           <section data-testid="cabinet-history">
-            <h2 className="mb-1.5 section-title">Recent cups</h2>
+            <h2 className="section-title">Recent cups</h2>
             <div className="card divide-y divide-stone-100 !p-0 dark:divide-white/[0.06]">
               {[...meta.history]
                 .sort((a, b) => b.endedAt - a.endedAt)
                 .slice(0, 8)
                 .map((h) => (
-                  <div key={h.id} className="flex items-center gap-3 px-3.5 py-2.5 text-[13.5px]" data-tier={h.tier}>
+                  <div key={h.id} className="flex items-center gap-3 px-3.5 py-2.5 text-body" data-tier={h.tier}>
                     <CupTrophy tier={h.tier} size={26} lit={h.place === 'winner'} className="shrink-0" />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">
                         {tierInfo(h.tier as CupTier)?.name ?? 'Cup'} · {PLACE[h.place]}
                       </span>
-                      <span className="block truncate text-[12px] text-stone-500 dark:text-stone-400">
+                      <span className="block truncate text-meta text-stone-500 dark:text-stone-400">
                         {[h.perf !== undefined ? `perf. ${h.perf}` : '', new Date(h.endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}
                       </span>
                     </span>
@@ -78,14 +78,12 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
         )}
 
         <section data-testid="cabinet-styles">
-          <h2 className="mb-1.5 section-title">
-            Styles you've beaten · {beaten} of {QUIRKS.length}
-          </h2>
+          <SectionHead title="Styles you've beaten" right={`${beaten} of ${QUIRKS.length}`} />
           <div className="card flex flex-wrap gap-1.5 !p-3">
             {QUIRKS.map((q) => {
               const on = (meta.codex[q.id]?.beaten ?? 0) > 0;
               return (
-                <span key={q.id} className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[12px] font-semibold ${on ? 'bg-[#f2b51c]/20 text-stone-800 ring-1 ring-[#f2b51c]/50 dark:text-[#f7e2b0]' : 'bg-stone-100 text-stone-400 dark:bg-white/[0.04] dark:text-stone-500'}`} data-on={on || undefined}>
+                <span key={q.id} className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-meta font-semibold ${on ? 'bg-[#f2b51c]/20 text-stone-800 ring-1 ring-[#f2b51c]/50 dark:text-[#f7e2b0]' : 'bg-stone-100 text-stone-400 dark:bg-white/[0.04] dark:text-stone-500'}`} data-on={on || undefined}>
                   <TypeIcon type={q.id} size={12} />
                   {q.name}
                 </span>
@@ -96,11 +94,11 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
 
         {nem && (
           <section data-testid="cabinet-nemesis">
-            <h2 className="mb-1.5 section-title">Your nemesis</h2>
-            <div className="card !p-3.5 text-[14px] text-stone-700 dark:text-stone-200">
+            <h2 className="section-title">Your nemesis</h2>
+            <div className="card !p-3.5 text-body text-stone-700 dark:text-stone-200">
               <b>{nemName}</b> knocked you out of the {tierName(nem.tier as CupTier)}
               {nem.grudge > 1 ? ` ${nem.grudge} times` : ''}. Beat them in your next {tierName(nem.tier as CupTier)} to settle it.
-              {meta.nemesesBeaten.length > 0 && <span className="mt-1 block text-[13px] text-stone-500">Nemeses beaten so far: {meta.nemesesBeaten.length}</span>}
+              {meta.nemesesBeaten.length > 0 && <span className="mt-1 block text-small text-stone-500">Nemeses beaten so far: {meta.nemesesBeaten.length}</span>}
             </div>
           </section>
         )}
@@ -124,7 +122,7 @@ function CupRow({ t }: { t: CupTier }) {
       <CupTrophy tier={t} size={36} lit={wins.length > 0} className="shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{tierName(t)}</span>
-        <span className="block truncate text-[12.5px] text-stone-500 dark:text-stone-400">{parts.join(' · ')}</span>
+        <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{parts.join(' · ')}</span>
       </span>
       <Stars have={meta.stars[t] ?? [false, false, false]} />
     </div>

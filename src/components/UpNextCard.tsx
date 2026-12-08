@@ -47,14 +47,14 @@ export function UpNextCard() {
   const ic = ICON[u.kind];
   return (
     <section>
-      <h2 className="mb-1.5 section-title">Up next</h2>
+      <h2 className="section-title">Up next</h2>
       <div className="card overflow-hidden !p-0">
         <button className="press flex w-full items-center gap-3 px-3.5 py-3 text-left" onClick={go} data-testid="up-next" data-kind={u.kind}>
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] ${ic.tint}`}>{ic.el}</span>
           <span className="min-w-0 flex-1 leading-tight">
             {/* Long opponent names wrap to a second line rather than cut the title off. */}
-            <span className="line-clamp-2 block text-[15px] font-bold">{t.title}</span>
-            <span className="mt-0.5 block truncate text-[12px] text-stone-500 dark:text-stone-400">{t.detail}</span>
+            <span className="line-clamp-2 block text-item font-bold">{t.title}</span>
+            <span className="mt-0.5 block truncate text-meta text-stone-500 dark:text-stone-400">{t.detail}</span>
           </span>
           <ChevronRight size={18} className="shrink-0 text-stone-400" />
         </button>

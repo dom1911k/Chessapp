@@ -37,7 +37,7 @@ export function SettingsScreen() {
       <Header title="Settings" back />
       <div className="mx-auto w-full max-w-md flex-1 space-y-4 overflow-y-auto p-4">
         <div className="card">
-          <div className="mb-2 section-title">Appearance</div>
+          <div className="section-title">Appearance</div>
           <Segmented
             value={s.theme}
             onChange={(theme) => s.set({ theme })}
@@ -51,7 +51,7 @@ export function SettingsScreen() {
             <LookPreview size={52} />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Boards, pieces & effects</span>
-              <span className="block truncate text-xs text-stone-500">{look} — change it in the Collection</span>
+              <span className="block truncate text-meta text-stone-500">{look} — change it in the Collection</span>
             </span>
             <ChevronRight size={18} className="text-stone-400" />
           </button>
@@ -60,7 +60,7 @@ export function SettingsScreen() {
           <Toggle checked={s.sound} onChange={(v) => s.set({ sound: v })} label="Sound effects" />
           <Toggle checked={s.haptics} onChange={(v) => s.set({ haptics: v })} label="Vibration on captures and key moves" />
           {s.sound && (
-            <label className="flex items-center gap-3 py-1 text-sm">
+            <label className="flex items-center gap-3 py-1 text-body">
               <span>Volume</span>
               <input
                 type="range"
@@ -94,8 +94,8 @@ export function SettingsScreen() {
               {Object.entries(SOUND_PACKS).filter(([id]) => unlockedSounds.includes(id)).map(([id, pack]) => (
                 <div key={id} className={`flex items-center gap-2 rounded-xl p-2 ring-1 ${s.soundPack === id ? 'bg-brand-50 ring-brand-500 dark:bg-brand-700/20' : 'ring-stone-200 dark:ring-stone-700'}`}>
                   <button className="flex-1 text-left" onClick={() => { s.set({ soundPack: id }); previewPack(id); }}>
-                    <span className="block text-sm font-semibold">{pack.label}{s.soundPack === id ? <Check size={14} strokeWidth={3} className="ml-1 inline -translate-y-px text-brand-700" /> : null}</span>
-                    <span className="block text-xs text-stone-500">{pack.description}</span>
+                    <span className="block text-body font-semibold">{pack.label}{s.soundPack === id ? <Check size={14} strokeWidth={3} className="ml-1 inline -translate-y-px text-brand-700" /> : null}</span>
+                    <span className="block text-meta text-stone-500">{pack.description}</span>
                   </button>
                   <button className="btn-secondary !px-3 !py-1.5" aria-label={`Preview ${pack.label}`} onClick={() => previewPack(id)}><Play size={14} className="fill-current" /></button>
                 </div>
@@ -107,7 +107,7 @@ export function SettingsScreen() {
           <Toggle checked={s.showLegalMoves} onChange={(v) => s.set({ showLegalMoves: v })} label="Show legal moves" />
           <Toggle checked={s.premoves} onChange={(v) => s.set({ premoves: v })} label="Premoves (queue a move while the opponent thinks)" />
           <div className="py-2">
-            <div className="mb-1.5 text-sm">Piece animation</div>
+            <div className="mb-1.5 text-body">Piece animation</div>
             <Segmented
               value={s.moveSpeed}
               onChange={(v) => s.set({ moveSpeed: v })}
@@ -118,13 +118,13 @@ export function SettingsScreen() {
                 { value: 'instant', label: 'None' },
               ]}
             />
-            <p className="mt-1.5 text-xs text-stone-500">Long-press a square (or right-click) and drag to draw an arrow; release on the same square for a circle. Tap the board to clear.</p>
+            <p className="mt-1.5 text-meta text-stone-500">Long-press a square (or right-click) and drag to draw an arrow; release on the same square for a circle. Tap the board to clear.</p>
           </div>
         </div>
         <div className="card divide-y divide-stone-100 dark:divide-stone-800">
-          <div className="pb-1 section-title">Coaching</div>
+          <div className="section-title">Coaching</div>
           <div className="py-2">
-              <div className="mb-1.5 text-sm">Human-like brain</div>
+              <div className="mb-1.5 text-body">Human-like brain</div>
               <Segmented
                 value={s.maiaVersion}
                 onChange={(v) => s.set({ maiaVersion: v })}
@@ -133,12 +133,12 @@ export function SettingsScreen() {
                   { value: 'maia1', label: 'Maia-1 (classic)' },
                 ]}
               />
-              <p className="mt-1.5 text-xs text-stone-500">
+              <p className="mt-1.5 text-meta text-stone-500">
                 {s.maiaVersion === 'maia3' ? 'One model for every rating that also knows your strength: its mistakes are the ones real players at that level make.' : 'The original networks, one per rating band. Use this if Maia-3 is slow on your device.'}
               </p>
           </div>
           <div className="py-2">
-            <div className="mb-1.5 text-sm">Sam talks (Play Coach)</div>
+            <div className="mb-1.5 text-body">Sam talks (Play Coach)</div>
             <Segmented
               value={s.coachLevel === 'full' ? 'full' : 'warnings'}
               onChange={(v) => s.set({ coachLevel: v, coachLevelSince: Date.now() })}
@@ -147,10 +147,10 @@ export function SettingsScreen() {
                 { value: 'warnings', label: 'Only when it matters' },
               ]}
             />
-            <p className="mt-1.5 text-xs text-stone-500">Games against the characters and Quick match are real games, with no help. Sam helps in Play Coach.</p>
+            <p className="mt-1.5 text-meta text-stone-500">Games against the characters and Quick match are real games, with no help. Sam helps in Play Coach.</p>
           </div>
           <div className="py-2">
-            <div className="mb-1.5 text-sm">How chatty is Coach Sam?</div>
+            <div className="mb-1.5 text-body">How chatty is Coach Sam?</div>
             <Segmented
               value={s.coachStyle}
               onChange={(v) => s.set({ coachStyle: v })}
@@ -160,7 +160,7 @@ export function SettingsScreen() {
                 { value: 'off', label: 'Off' },
               ]}
             />
-            <p className="mt-1.5 text-xs text-stone-500">
+            <p className="mt-1.5 text-meta text-stone-500">
               {s.coachStyle === 'gentle'
                 ? 'Sam only speaks up when a move really costs you, and cheers you on now and then. Full details are in the game report.'
                 : s.coachStyle === 'detailed'
@@ -175,9 +175,9 @@ export function SettingsScreen() {
           <Toggle checked={s.showEvalBar} onChange={(v) => s.set({ showEvalBar: v })} label="Show evaluation bar" />
         </div>
         <div className="card divide-y divide-stone-100 dark:divide-stone-800" data-testid="settings-puzzles">
-          <div className="pb-1 section-title">Puzzles</div>
+          <div className="section-title">Puzzles</div>
           <div className="py-2">
-            <div className="mb-1.5 text-sm">Difficulty</div>
+            <div className="mb-1.5 text-body">Difficulty</div>
             <Segmented
               value={s.puzzleDifficulty ?? 'standard'}
               onChange={(v) => s.set({ puzzleDifficulty: v })}
@@ -187,12 +187,12 @@ export function SettingsScreen() {
                 { value: 'extraHard', label: 'Extra hard' },
               ]}
             />
-            <p className="mt-1.5 text-xs text-stone-500">Harder puzzles on the puzzle path, for more points: ×1.3 on Hard, ×1.6 on Extra hard.</p>
+            <p className="mt-1.5 text-meta text-stone-500">Harder puzzles on the puzzle path, for more points: ×1.3 on Hard, ×1.6 on Extra hard.</p>
           </div>
           <Toggle checked={s.puzzleShowRating ?? true} onChange={(v) => s.set({ puzzleShowRating: v })} label="Show puzzle rating while solving" />
           <Toggle checked={(s.puzzleTallySpeed ?? 'normal') === 'fast'} onChange={(v) => s.set({ puzzleTallySpeed: v ? 'fast' : 'normal' })} label="Fast tally" />
           <div className="py-2">
-            <div className="mb-1.5 text-sm">Reduce animations</div>
+            <div className="mb-1.5 text-body">Reduce animations</div>
             <Segmented
               value={s.reduceAnimations ?? 'system'}
               onChange={(v) => s.set({ reduceAnimations: v })}
@@ -202,7 +202,7 @@ export function SettingsScreen() {
                 { value: 'off', label: 'Off' },
               ]}
             />
-            <p className="mt-1.5 text-xs text-stone-500">On: no flights, particles or path panel after a solve, just a quick "Level 5" banner. "Like my phone" follows Android's "Remove animations".</p>
+            <p className="mt-1.5 text-meta text-stone-500">On: no flights, particles or path panel after a solve, just a quick "Level 5" banner. "Like my phone" follows Android's "Remove animations".</p>
           </div>
         </div>
         <ChessComCard />
@@ -214,14 +214,14 @@ export function SettingsScreen() {
         <FeedbackCard />
         <div className="card">
           <Toggle checked={runMode.enabled} onChange={runMode.set} label="Show the Cups tab" />
-          <p className="mt-1 text-xs text-stone-500">Short knockout tournaments of real games at a fixed chess.com rating.</p>
+          <p className="mt-1 text-meta text-stone-500">Short knockout tournaments of real games at a fixed chess.com rating.</p>
         </div>
         <div className="card">
           <div className="section-title">Developer</div>
           <Maia3Bench />
           <BotHumanBench />
         </div>
-        <p className="px-2 text-xs text-stone-500">
+        <p className="px-2 text-meta text-stone-500">
           Chess Coach runs fully offline (the optional chess.com import is the only thing that uses the internet). Engine: Stockfish 19 (GPLv3). Human-like opponents: Maia by the University of Toronto CSSLab (Maia-1: GPLv3, Leela Chess Zero networks; Maia-3: AGPLv3, run with ONNX Runtime, MIT). Puzzles: Lichess puzzle database (CC0). Standard piece sounds: recordings from Lichess (AGPLv3+). Portraits and avatars: painted illustrations made for this app.
         </p>
       </div>
@@ -243,7 +243,7 @@ function ReminderCard() {
       <div className="section-title">Daily reminder</div>
       <Toggle checked={s.reminderEnabled} onChange={(v) => void apply(v, s.reminderTime)} label="Remind me to train every day" />
       {s.reminderEnabled && (
-        <label className="flex items-center justify-between py-1 text-sm">
+        <label className="flex items-center justify-between py-1 text-body">
           <span>Time</span>
           <input
             type="time"
@@ -253,7 +253,7 @@ function ReminderCard() {
           />
         </label>
       )}
-      {denied && <p className="text-sm text-danger-700">Notifications are blocked. Allow them for Chess Coach in Android settings.</p>}
+      {denied && <p className="text-body text-danger-700">Notifications are blocked. Allow them for Chess Coach in Android settings.</p>}
     </div>
   );
 }

@@ -17,7 +17,7 @@ export function BadgeStrip({ rec, size = 16, stacked = false, className = '' }: 
   return (
     <span className={`inline-flex min-w-0 items-center ${stacked ? 'flex-col gap-1' : 'gap-1.5'} ${className}`} data-testid="badge-strip" data-held={n}>
       <BadgeIcons held={held} size={size} />
-      <span className="shrink-0 text-[12px] font-semibold text-stone-500 tabular-nums dark:text-stone-400">
+      <span className="shrink-0 text-meta font-semibold text-stone-500 tabular-nums dark:text-stone-400">
         {n}/8<span className={stacked ? '' : 'max-[380px]:hidden'}> badges</span>
       </span>
     </span>
@@ -46,7 +46,7 @@ export function BadgeLine({ opponentId, rec }: { opponentId: string; rec?: Oppon
   return (
     <>
       <button
-        className="press flex w-full min-w-0 items-center gap-2 rounded-[8px] bg-stone-100 px-2.5 py-2 text-left text-[12px] dark:bg-white/[0.05]"
+        className="press flex w-full min-w-0 items-center gap-2 rounded-[8px] bg-stone-100 px-2.5 py-2 text-left text-meta dark:bg-white/[0.05]"
         onClick={() => setOpen(true)}
         data-testid="badge-line"
         data-held={n}
@@ -78,8 +78,8 @@ export function BadgeSheet({ open, onClose, opponentId, rec }: { open: boolean; 
       <div data-testid="badge-sheet">
         <div className="mb-3 flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl leading-tight font-extrabold tracking-[-0.01em]">Badges with {o.name}</h2>
-            <p className="mt-0.5 text-[13px] text-stone-500 dark:text-stone-400">
+            <h2 className="text-h2 font-extrabold tracking-[-0.01em]">Badges with {o.name}</h2>
+            <p className="mt-0.5 text-small text-stone-500 dark:text-stone-400">
               {n} of 8{next ? ` · Next: ${next.label}` : ' · all eight'}
             </p>
           </div>
@@ -94,23 +94,23 @@ export function BadgeSheet({ open, onClose, opponentId, rec }: { open: boolean; 
               {chOpen || rec?.challengeDone ? <Trophy size={18} /> : <Lock size={17} />}
             </span>
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold tracking-[0.08em] text-[#8a6416] uppercase dark:text-gold-300">Special challenge</div>
+              <div className="text-label font-bold text-[#8a6416] uppercase dark:text-gold-300">Special challenge</div>
               {rec?.challengeDone ? (
                 <>
                   <div className="font-bold">{ch.title}</div>
-                  <div className="text-[12px] text-stone-500 dark:text-stone-400">Done!</div>
+                  <div className="text-meta text-stone-500 dark:text-stone-400">Done!</div>
                 </>
               ) : chOpen ? (
                 <>
                   <div className="font-bold">{ch.title}</div>
-                  <div className="text-[12px] text-stone-500 dark:text-stone-400">{ch.description}</div>
+                  <div className="text-meta text-stone-500 dark:text-stone-400">{ch.description}</div>
                 </>
               ) : (
                 <>
                   <div className="font-bold tabular-nums">
                     {Math.min(n, CHALLENGE_BADGES)} of {CHALLENGE_BADGES} badges
                   </div>
-                  <div className="text-[12px] text-stone-500 dark:text-stone-400">Earn {CHALLENGE_BADGES} of the 8 badges against them and a special challenge opens.</div>
+                  <div className="text-meta text-stone-500 dark:text-stone-400">Earn {CHALLENGE_BADGES} of the 8 badges against them and a special challenge opens.</div>
                   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-white/10">
                     <div className="h-full rounded-full bg-gold-400" style={{ width: `${(Math.min(n, CHALLENGE_BADGES) / CHALLENGE_BADGES) * 100}%` }} />
                   </div>
@@ -138,8 +138,8 @@ export function BadgeTiles({ rec }: { rec?: OpponentRecord }) {
               {on && <Check size={11} strokeWidth={4} className="absolute -right-1 -bottom-0.5 rounded-full bg-gold-400 p-px text-[#4a3500] ring-2 ring-hue-amber-50 dark:ring-[#3b3020]" />}
             </span>
             <span className="min-w-0 leading-tight">
-              <span className={`block text-[13px] font-semibold ${on ? 'text-[#8a6416] dark:text-gold-300' : ''}`}>{b.label}</span>
-              <span className="block text-[12px] text-stone-500 dark:text-stone-400">{b.hint}</span>
+              <span className={`block text-small font-semibold ${on ? 'text-[#8a6416] dark:text-gold-300' : ''}`}>{b.label}</span>
+              <span className="block text-meta text-stone-500 dark:text-stone-400">{b.hint}</span>
             </span>
           </span>
         );

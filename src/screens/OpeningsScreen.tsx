@@ -47,12 +47,12 @@ export function OpeningsScreen() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-bold">The {PRINCIPLES.length} golden rules</span>
-              <span className="block text-[13px] text-stone-500 dark:text-stone-400">Centre, develop, castle early — tap to read</span>
+              <span className="block text-small text-stone-500 dark:text-stone-400">Centre, develop, castle early — tap to read</span>
             </span>
             <ChevronDown size={18} className={`shrink-0 text-stone-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
           </button>
           <Collapse open={open}>
-            <ol className="space-y-1.5 px-3.5 pb-3.5 text-[15px]">
+            <ol className="space-y-1.5 px-3.5 pb-3.5 text-item">
               {PRINCIPLES.map(([t, d], i) => (
                 <li key={t}>
                   <span className="font-semibold">{i + 1}. {t}.</span> <span className="text-stone-600 dark:text-stone-300">{d}</span>
@@ -69,17 +69,17 @@ export function OpeningsScreen() {
         />
         {groups.map(([g, list]) => (
           <section key={g}>
-            <h2 className="mb-2 section-title-plain">{g}</h2>
+            <h2 className="section-title-plain">{g}</h2>
             <div className="space-y-2">
               {list.map((o) => (
                 <div key={o.name + o.moves} className="card !p-3">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="font-semibold">{o.name}</span>
-                    <span className="text-xs text-stone-500">{o.eco}</span>
+                    <span className="text-meta text-stone-500">{o.eco}</span>
                   </div>
-                  <div className="text-sm text-brand-700 dark:text-brand-500">{formatLine(START_FEN, o.moves.split(' '))}</div>
-                  <div className="mt-1 text-sm text-stone-600 dark:text-stone-300">{o.idea}</div>
-                  <button className="btn-secondary mt-2 !py-1.5 text-xs" onClick={() => push({ name: 'openingPractice', index: ECO.indexOf(o) })}>
+                  <div className="text-body text-brand-700 dark:text-brand-500">{formatLine(START_FEN, o.moves.split(' '))}</div>
+                  <div className="mt-1 text-body text-stone-600 dark:text-stone-300">{o.idea}</div>
+                  <button className="btn-secondary mt-2 !py-1.5 text-meta" onClick={() => push({ name: 'openingPractice', index: ECO.indexOf(o) })}>
                     <Play size={12} className="fill-current" /> Practise
                   </button>
                 </div>

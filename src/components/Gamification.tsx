@@ -36,7 +36,7 @@ export function WeeklyGoalCard({ editable = false }: { editable?: boolean }) {
       <div className="flex items-center justify-between">
         <div>
           <div className="font-bold">{w.met ? 'Weekly goal reached!' : 'Weekly goal'}</div>
-          <div className="text-xs text-stone-500 dark:text-stone-400">
+          <div className="text-meta text-stone-500 dark:text-stone-400">
             {w.days} of {w.goal} training days this week · rest days never reset anything
           </div>
         </div>
@@ -44,7 +44,7 @@ export function WeeklyGoalCard({ editable = false }: { editable?: boolean }) {
           <select
             value={w.goal}
             onChange={(e) => void kvSet(GOAL_KEY, Number(e.target.value)).then(load)}
-            className="rounded-lg bg-stone-100 px-2 py-1 text-sm dark:bg-stone-800"
+            className="rounded-lg bg-stone-100 px-2 py-1 text-body dark:bg-stone-800"
             aria-label="Days per week"
           >
             {[2, 3, 4, 5, 6, 7].map((n) => (
@@ -62,7 +62,7 @@ export function WeeklyGoalCard({ editable = false }: { editable?: boolean }) {
           return (
             <div key={i} className="flex flex-col items-center gap-0.5">
               <div
-                className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
+                className={`flex h-8 w-8 items-center justify-center rounded-full text-body font-bold ${
                   done ? 'bg-brand-700 text-white' : i === todayIdx ? 'ring-2 ring-brand-500 text-brand-700 dark:text-brand-500' : 'bg-stone-100 text-stone-500 dark:text-stone-400 dark:bg-stone-800'
                 }`}
               >
@@ -86,7 +86,7 @@ export function AchievementsPreview() {
       <Medallion name="medal" tint="gold" />
       <span className="flex-1">
         <span className="block font-semibold">Achievements</span>
-        <span className="block text-xs text-stone-500 dark:text-stone-400">{n} of {ACHIEVEMENTS.length} collected</span>
+        <span className="block text-meta text-stone-500 dark:text-stone-400">{n} of {ACHIEVEMENTS.length} collected</span>
       </span>
       <ChevronRight size={18} className="text-stone-400" />
     </button>
@@ -120,9 +120,9 @@ export function AchievementsScreen() {
             // One short line per tile (round 9); a tap opens the whole story.
             <button key={a.id} className="card flex flex-col items-center !p-2.5 text-center press" data-got={got || undefined} data-testid="achievement-tile" onClick={() => setOpen(a)}>
               {medal(a, got, 40)}
-              <span className={`mt-1 text-xs leading-tight font-bold ${got ? '' : 'text-stone-600 dark:text-stone-300'}`}>{a.title}</span>
-              <span className="mt-0.5 line-clamp-2 text-xs leading-tight text-stone-500 dark:text-stone-400">{a.short ?? a.description}</span>
-              {prog && prog[1] > 1 && <span className="mt-1 text-xs font-semibold text-brand-700 dark:text-brand-500">{prog[0]}/{prog[1]}</span>}
+              <span className={`mt-1 text-meta leading-tight font-bold ${got ? '' : 'text-stone-600 dark:text-stone-300'}`}>{a.title}</span>
+              <span className="mt-0.5 line-clamp-2 text-meta leading-tight text-stone-500 dark:text-stone-400">{a.short ?? a.description}</span>
+              {prog && prog[1] > 1 && <span className="mt-1 text-meta font-semibold text-brand-700 dark:text-brand-500">{prog[0]}/{prog[1]}</span>}
             </button>
           );
         })}
@@ -131,9 +131,9 @@ export function AchievementsScreen() {
         {sel && (
           <div className="flex flex-col items-center pt-1 pb-1 text-center" data-testid="achievement-sheet">
             {medal(sel, !!have[sel.id], 64)}
-            <h2 className="mt-2 text-xl font-extrabold tracking-[-0.01em]">{sel.title}</h2>
-            <p className="mt-1 text-[15px] text-stone-600 dark:text-stone-300">{sel.description}</p>
-            <p className={`mt-3 text-sm font-semibold ${have[sel.id] ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`} data-testid="achievement-status">
+            <h2 className="mt-2 text-h2 font-extrabold tracking-[-0.01em]">{sel.title}</h2>
+            <p className="mt-1 text-item text-stone-600 dark:text-stone-300">{sel.description}</p>
+            <p className={`mt-3 text-body font-semibold ${have[sel.id] ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`} data-testid="achievement-status">
               {achievementStatus(sel, have[sel.id], stats)}
             </p>
             <button className="btn-primary mt-4 w-full" onClick={() => setOpen(null)}>
@@ -213,8 +213,8 @@ export function WeekRing() {
       <>
         <button className="card tile flex w-full items-center gap-3 !p-3.5 text-left" onClick={open} data-testid="week-card" data-state="last">
           <span className="min-w-0 flex-1">
-            <span className="block text-[11px] font-bold tracking-[0.1em] text-brand-700 uppercase dark:text-brand-500">Last week</span>
-            <span className="mt-0.5 block text-[16px] leading-snug">
+            <span className="block text-label font-bold text-brand-700 uppercase dark:text-brand-500">Last week</span>
+            <span className="mt-0.5 block text-title leading-snug">
               {parts.map((t, i) => (
                 <span key={i}>
                   {i > 0 && ' · '}
@@ -235,7 +235,7 @@ export function WeekRing() {
                 </span>
               ))}
             </span>
-            <span className="mt-0.5 block text-[12px] text-stone-500 dark:text-stone-400">Tap to see your week</span>
+            <span className="mt-0.5 block text-meta text-stone-500 dark:text-stone-400">Tap to see your week</span>
           </span>
           <ChevronRight size={18} className="shrink-0 text-stone-400" />
         </button>
@@ -256,8 +256,8 @@ export function WeekRing() {
             <circle cx="28" cy="28" r={R} fill="none" strokeWidth="6" className="stroke-stone-200 dark:stroke-white/10" />
             <circle ref={ring} cx="28" cy="28" r={R} fill="none" strokeWidth="6" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - from)} className={w.met ? 'stroke-hue-amber-400' : 'stroke-brand-500'} />
           </svg>
-          <span className={`absolute inset-0 flex items-center justify-center font-display text-lg font-semibold tabular-nums ${grew ? 'animate-count-pop' : ''}`} style={grew ? { animationDelay: '1300ms' } : undefined}>
-            {w.days}<span className="text-xs text-stone-500 dark:text-stone-400">/{w.goal}</span>
+          <span className={`absolute inset-0 flex items-center justify-center font-display text-cta font-semibold tabular-nums ${grew ? 'animate-count-pop' : ''}`} style={grew ? { animationDelay: '1300ms' } : undefined}>
+            {w.days}<span className="text-meta text-stone-500 dark:text-stone-400">/{w.goal}</span>
           </span>
         </div>
         <div className="min-w-0 flex-1">
@@ -272,7 +272,7 @@ export function WeekRing() {
               return (
                 <span
                   key={i}
-                  className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${done ? (w.met ? 'bg-hue-amber-400 text-hue-amber-950' : 'bg-brand-700 text-white') : i === todayIdx ? 'text-brand-700 ring-2 ring-brand-500 dark:text-brand-500' : 'bg-stone-100 text-stone-500 dark:text-stone-400 dark:bg-white/[0.06]'} ${fresh ? 'animate-badge-pop' : ''}`}
+                  className={`flex h-6 w-6 items-center justify-center rounded-full text-meta font-bold ${done ? (w.met ? 'bg-hue-amber-400 text-hue-amber-950' : 'bg-brand-700 text-white') : i === todayIdx ? 'text-brand-700 ring-2 ring-brand-500 dark:text-brand-500' : 'bg-stone-100 text-stone-500 dark:text-stone-400 dark:bg-white/[0.06]'} ${fresh ? 'animate-badge-pop' : ''}`}
                   style={fresh ? { animationDelay: '1200ms' } : undefined}
                 >
                   {done ? <Check size={11} strokeWidth={3.5} /> : d}
@@ -280,7 +280,7 @@ export function WeekRing() {
               );
             })}
           </div>
-          {line && <div className="mt-1.5 truncate text-[12px] text-stone-500 dark:text-stone-400" data-testid="week-line">{line}</div>}
+          {line && <div className="mt-1.5 truncate text-meta text-stone-500 dark:text-stone-400" data-testid="week-line">{line}</div>}
         </div>
         <ChevronRight size={18} className="shrink-0 text-stone-400" />
       </button>

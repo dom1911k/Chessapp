@@ -133,20 +133,20 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
           </span>
           {stage !== undefined ? (
             <>
-              <h2 className="font-display text-2xl font-semibold">You start at Stage {stage + 1}</h2>
+              <h2 className="font-display text-h1 font-semibold">You start at Stage {stage + 1}</h2>
               <p className="text-stone-600 dark:text-stone-300">
                 <b>{STAGES[stage].title}</b> ({STAGES[stage].range}). You solved {steps.length - missed.size} of {steps.length}. Everything before it is open too — go back any time.
               </p>
             </>
           ) : (
             <>
-              <h2 className="font-display text-2xl font-semibold">{mode === 'review' ? 'Refreshed!' : 'Lesson complete'}</h2>
+              <h2 className="font-display text-h1 font-semibold">{mode === 'review' ? 'Refreshed!' : 'Lesson complete'}</h2>
               {total > 0 && (
                 <p className="text-stone-600 dark:text-stone-300">
                   <b>{right} of {total}</b> right first time{right === total ? ' — perfect.' : '.'}
                 </p>
               )}
-              <p className="text-sm text-stone-500">
+              <p className="text-body text-stone-500">
                 {mode === 'review'
                   ? missed.size === 0
                     ? 'It will come back later, with a longer gap each time.'
@@ -205,7 +205,7 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
                         key={k}
                         disabled={state !== 'todo'}
                         onClick={() => pick(k)}
-                        className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-[14.5px] ring-1 transition active:scale-[0.98] ${
+                        className={`flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-body ring-1 transition active:scale-[0.98] ${
                           right
                             ? 'bg-brand-50 font-semibold text-brand-800 ring-brand-500 dark:bg-brand-500/15 dark:text-brand-100'
                             : wrong
@@ -213,7 +213,7 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
                               : 'bg-stone-50 ring-stone-200 dark:bg-white/[0.04] dark:ring-white/10'
                         } ${state !== 'todo' && !right && !wrong ? 'opacity-55' : ''}`}
                       >
-                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${right ? 'bg-brand-500 text-white' : wrong ? 'bg-danger-700 text-white' : 'bg-white text-stone-500 ring-1 ring-stone-300 dark:bg-stone-800 dark:ring-stone-600'}`}>
+                        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-meta font-bold ${right ? 'bg-brand-500 text-white' : wrong ? 'bg-danger-700 text-white' : 'bg-white text-stone-500 ring-1 ring-stone-300 dark:bg-stone-800 dark:ring-stone-600'}`}>
                           {right ? <Check size={14} strokeWidth={3.5} /> : wrong ? <X size={14} strokeWidth={3.5} /> : String.fromCharCode(65 + k)}
                         </span>
                         <span className="flex-1">{o}</span>
@@ -221,8 +221,8 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
                     );
                   })}
                 </div>
-                {state === 'done' && <p className="mt-2.5 text-[14.5px] text-stone-700 dark:text-stone-200"><Rich text={step.quiz.explain} /></p>}
-                {state === 'wrong' && <p className="mt-2.5 text-sm text-stone-500">Not that one — have another think.</p>}
+                {state === 'done' && <p className="mt-2.5 text-body text-stone-700 dark:text-stone-200"><Rich text={step.quiz.explain} /></p>}
+                {state === 'wrong' && <p className="mt-2.5 text-body text-stone-500">Not that one — have another think.</p>}
               </>
             ) : placementFail ? (
               <p>Not this time — the green arrow shows the move. No worries, that is what the check is for.</p>
@@ -233,11 +233,11 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
             ) : (
               <>
                 <p><Rich text={step.text} /></p>
-                {hinted && step.hint && <p className="mt-1.5 text-sm text-warn-700 dark:text-warn-500"><Lightbulb size={13} className="mr-1 inline -translate-y-px" />{step.hint}</p>}
+                {hinted && step.hint && <p className="mt-1.5 text-body text-warn-700 dark:text-warn-500"><Lightbulb size={13} className="mr-1 inline -translate-y-px" />{step.hint}</p>}
               </>
             )}
           </CoachBubble>
-          {mode === 'placement' && i === 0 && state === 'todo' && <p className="px-1 text-xs text-stone-500">One try per position. It gets harder — just do your best.</p>}
+          {mode === 'placement' && i === 0 && state === 'todo' && <p className="px-1 text-meta text-stone-500">One try per position. It gets harder — just do your best.</p>}
         </div>
       </div>
       <Dock>

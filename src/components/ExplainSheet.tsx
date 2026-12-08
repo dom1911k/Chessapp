@@ -131,8 +131,8 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
       <header className="flex items-center gap-3 px-3 pt-1 pb-2">
         <ReviewIcon cls={cls} size={28} />
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-[17px] font-bold">{p.san} <span className={`text-sm font-semibold ${ink.className}`} style={ink.style}>· {RC[cls].label}</span></div>
-          <div className="text-xs text-stone-500">{isUser ? 'Your move' : 'Their move'} explained</div>
+          <div className="truncate text-h2 font-bold">{p.san} <span className={`text-body font-semibold ${ink.className}`} style={ink.style}>· {RC[cls].label}</span></div>
+          <div className="text-meta text-stone-500">{isUser ? 'Your move' : 'Their move'} explained</div>
         </div>
         <button aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full text-stone-500 active:bg-stone-200 dark:active:bg-stone-800" onClick={onClose}>
           <X size={22} />
@@ -147,7 +147,7 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
               <div className="mb-3 flex items-start gap-3">
                 <CoachAvatar mood={bad && isUser ? 'concerned' : 'happy'} size={40} />
                 <div className="card min-w-0 flex-1 !rounded-[10px] !rounded-tl-md !px-3.5 !py-3">
-                  <p className={`text-[15px] leading-snug font-semibold ${ink.className}`} style={ink.style}>{e.headline}</p>
+                  <p className={`text-item leading-snug font-semibold ${ink.className}`} style={ink.style}>{e.headline}</p>
                   <Swing wpBefore={e.swing.wpBefore} wpAfter={e.swing.wpAfter} before={e.swing.before} after={e.swing.after} you={isUser} />
                 </div>
               </div>
@@ -156,11 +156,11 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                 <CoachAvatar mood="thinking" size={40} />
                 <div className="card flex-1 !rounded-[10px] !rounded-tl-md !px-3.5 !py-3">
                   <div className="font-semibold">Coach Sam is looking deeper…</div>
-                  <div className="flex items-center gap-1.5 text-sm text-stone-500"><Spinner className="!h-3 !w-3" /> checking the best lines</div>
+                  <div className="flex items-center gap-1.5 text-body text-stone-500"><Spinner className="!h-3 !w-3" /> checking the best lines</div>
                 </div>
               </div>
             ) : (
-              <div className="card mb-3 !p-4 text-sm text-stone-500">The engine couldn’t look at this move right now. Try again in a moment.</div>
+              <div className="card mb-3 !p-4 text-body text-stone-500">The engine couldn’t look at this move right now. Try again in a moment.</div>
             )}
 
             <div className="mx-auto max-w-[440px]">
@@ -177,13 +177,13 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                       <button
                         key={l.id}
                         onClick={() => pick(l.id)}
-                        className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-semibold ring-1 transition-colors ${
+                        className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-small font-semibold ring-1 transition-colors ${
                           on ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-50 dark:text-stone-900 dark:ring-stone-50' : 'bg-white text-stone-700 ring-stone-200 dark:bg-white/[0.04] dark:text-stone-200 dark:ring-white/10'
                         }`}
                       >
                         <span className={`h-2 w-2 rounded-full ${dot}`} />
                         {l.label}
-                        {l.score && <span className="font-medium tabular-nums opacity-60">{l.score}</span>}
+                        {l.score && <span className="font-semibold tabular-nums opacity-60">{l.score}</span>}
                       </button>
                     );
                   })}
@@ -196,7 +196,7 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                   <button
                     aria-label={playing ? 'Pause' : 'Play the line'}
                     onClick={() => (k >= n ? (setK(0), setPlaying(true)) : setPlaying(!playing))}
-                    className="flex h-10 flex-[1.6] items-center justify-center gap-1.5 rounded-xl bg-brand-700 text-sm font-semibold text-white shadow-[0_6px_14px_-8px_rgba(27,90,60,0.8)] active:scale-[0.98]"
+                    className="flex h-10 flex-[1.6] items-center justify-center gap-1.5 rounded-xl bg-brand-700 text-body font-semibold text-white shadow-[0_6px_14px_-8px_rgba(27,90,60,0.8)] active:scale-[0.98]"
                   >
                     {playing ? <><Pause size={17} /> Pause</> : <><Play size={17} /> {k >= n ? 'Replay' : 'Play line'}</>}
                   </button>
@@ -209,10 +209,10 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                   {note ? (
                     <>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-2 text-sm font-bold">
+                        <span className="flex items-center gap-2 text-body font-bold">
                           <span className={`h-2 w-2 rounded-full ${note.who === 'you' ? 'bg-brand-500' : 'bg-stone-400'}`} />
                           {note.label}
-                          <span className="text-xs font-semibold text-stone-500">{note.who === 'you' ? 'You' : 'Them'} · {k}/{n}</span>
+                          <span className="text-meta font-semibold text-stone-500">{note.who === 'you' ? 'You' : 'Them'} · {k}/{n}</span>
                         </span>
                         {note.material !== 0 && (
                           <span className={`chip tabular-nums ${note.material > 0 ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/15 dark:text-brand-500' : 'bg-danger-50 text-danger-700 dark:bg-danger-500/15 dark:text-danger-300'}`}>
@@ -220,10 +220,10 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                           </span>
                         )}
                       </div>
-                      <p className="mt-1.5 text-[14.5px] leading-snug">{note.text}</p>
+                      <p className="mt-1.5 text-body">{note.text}</p>
                     </>
                   ) : (
-                    <p className="text-[14px] leading-snug text-stone-500">
+                    <p className="text-body leading-snug text-stone-500">
                       {line?.id === 'played' ? 'The position before the move.' : 'The start of the line.'} Press <b className="text-stone-700 dark:text-stone-200">Play line</b> to watch it unfold — each move is explained here.
                     </p>
                   )}
@@ -256,11 +256,11 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                       <Block title="Why it happened" icon={<CauseIcon c={cause.cause} />} right={<span className="chip bg-stone-100 text-stone-600 dark:bg-white/[0.06] dark:text-stone-300">{CAUSE_INFO[cause.cause].label}</span>}>
                         <p>{cause.text}</p>
                         {cause.secs !== undefined && (
-                          <p className={`mt-1 text-[13px] ${cause.fast || cause.timeTrouble ? 'font-semibold text-warn-700 dark:text-warn-500' : 'text-stone-500'}`}>
+                          <p className={`mt-1 text-small ${cause.fast || cause.timeTrouble ? 'font-semibold text-warn-700 dark:text-warn-500' : 'text-stone-500'}`}>
                             {cause.secs < 10 ? cause.secs.toFixed(1) : Math.round(cause.secs)} seconds on the clock{cause.timeTrouble ? ' — with very little time left.' : cause.fast ? ' — a quick safety check would likely have caught it.' : '.'}
                           </p>
                         )}
-                        <p className="mt-1.5 text-[13px] text-stone-500">{CAUSE_INFO[cause.cause].tip}</p>
+                        <p className="mt-1.5 text-small text-stone-500">{CAUSE_INFO[cause.cause].tip}</p>
                       </Block>
                     )}
                     {hard && (
@@ -273,30 +273,30 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                         }
                       >
                         <div className="mb-2.5 flex items-center gap-2.5">
-                          <span className="font-display w-14 text-2xl leading-none font-semibold tabular-nums">{Math.round(hard.best * 100)}%</span>
+                          <span className="font-display w-14 text-h1 leading-none font-semibold tabular-nums">{Math.round(hard.best * 100)}%</span>
                           <div className="h-2 flex-1 overflow-hidden rounded-full bg-stone-200 dark:bg-white/10">
                             <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-600" style={{ width: `${Math.max(2, hard.best * 100)}%` }} />
                           </div>
                         </div>
                         <Points list={difficultySentence({ bestSan: hard.bestSan, bestShare: hard.best, playedSan: p.san, playedShare: hard.played, rating: hard.rating, isUser, same: hard.same })} />
-                        <p className="mt-1.5 text-[12px] text-stone-500 dark:text-stone-400">Estimated with Maia, trained on millions of human games.</p>
+                        <p className="mt-1.5 text-meta text-stone-500 dark:text-stone-400">Estimated with Maia, trained on millions of human games.</p>
                       </Block>
                     )}
                     {remember && (
                       <Block title="Remember">
-                        <p className="rounded-xl bg-warn-50 px-3 py-2.5 text-[14px] leading-snug text-warn-800 ring-1 ring-warn-100/70 dark:bg-warn-500/10 dark:text-warn-100 dark:ring-warn-500/20">{remember.points[0]}</p>
+                        <p className="rounded-xl bg-warn-50 px-3 py-2.5 text-body leading-snug text-warn-800 ring-1 ring-warn-100/70 dark:bg-warn-500/10 dark:text-warn-100 dark:ring-warn-500/20">{remember.points[0]}</p>
                       </Block>
                     )}
                   </>
                 )}
                 {tab === 'moves' && line && (
-                  <Block title={line.label} plain right={<span className="text-xs text-stone-500">tap a move to jump there</span>}>
+                  <Block title={line.label} plain right={<span className="text-meta text-stone-500">tap a move to jump there</span>}>
                     <ol className="-mx-1.5 space-y-0.5">
                       {notes.map((x, i) => (
                         <li key={i}>
                           <button
                             onClick={() => (setPlaying(false), setK(i + 1))}
-                            className={`flex w-full gap-2.5 rounded-xl px-1.5 py-1.5 text-left text-[13.5px] leading-snug transition-colors ${i + 1 === k ? 'bg-brand-50 ring-1 ring-brand-500/30 dark:bg-brand-500/10' : 'press'}`}
+                            className={`flex w-full gap-2.5 rounded-xl px-1.5 py-1.5 text-left text-body transition-colors ${i + 1 === k ? 'bg-brand-50 ring-1 ring-brand-500/30 dark:bg-brand-500/10' : 'press'}`}
                           >
                             <span className={`mt-[5px] h-2 w-2 shrink-0 rounded-full ${x.who === 'you' ? 'bg-brand-500' : 'bg-stone-400'}`} />
                             <span>
@@ -339,9 +339,9 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
 /** `plain`: the title has a move in it ("After Nf3"), so it keeps its case. */
 function Block({ title, icon, right, children, plain }: { title: string; icon?: React.ReactNode; right?: React.ReactNode; children: React.ReactNode; plain?: boolean }) {
   return (
-    <section className="px-4 py-3.5 text-[14.5px] leading-snug">
+    <section className="px-4 py-3.5 text-body">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h3 className={`flex items-center gap-1.5 font-bold text-stone-500 ${plain ? 'text-[12px]' : 'text-[11px] tracking-[0.08em] uppercase'}`}>
+        <h3 className={`flex items-center gap-1.5 font-bold text-stone-500 ${plain ? 'text-meta' : 'text-label uppercase'}`}>
           {icon}
           {title}
         </h3>
@@ -371,11 +371,11 @@ function Swing({ wpBefore, wpAfter, before, after, you }: { wpBefore: number; wp
   const color = Math.abs(delta) < 3 ? 'bg-stone-400' : delta < 0 ? 'bg-danger-500' : 'bg-brand-500';
   return (
     <div className="mt-2.5">
-      <div className="flex items-baseline justify-between text-xs">
+      <div className="flex items-baseline justify-between text-meta">
         <span className="text-stone-500">{you ? 'Your' : 'Their'} winning chances</span>
         <span className="font-semibold tabular-nums">
           <span className="text-stone-500">{wpBefore}%</span> → <span style={{ color: Math.abs(delta) < 3 ? undefined : delta < 0 ? '#dc2626' : '#059669' }}>{wpAfter}%</span>
-          <span className="ml-1.5 font-medium text-stone-500">({before} → {after})</span>
+          <span className="ml-1.5 font-semibold text-stone-500">({before} → {after})</span>
         </span>
       </div>
       <div className="relative mt-1.5 h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-white/10">

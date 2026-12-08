@@ -117,7 +117,7 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
         back
         right={
           phase === 'running' ? (
-            <div className="flex items-center gap-3 pr-2 text-sm font-bold">
+            <div className="flex items-center gap-3 pr-2 text-body font-bold">
               <span className="flex gap-1" aria-label={`${misses} of ${STRIKES} mistakes`}>
                 {Array.from({ length: STRIKES }, (_, k) => (
                   <span key={k + (k < misses ? 'x' : 'o')} className={`h-3 w-3 rounded-full ${k < misses ? 'animate-count-pop bg-danger-500 shadow-[0_0_0_2px_rgba(239,68,68,0.25)]' : 'bg-stone-300 dark:bg-stone-700'}`} />
@@ -126,8 +126,8 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
               {mode !== 'survival' && <span className={`tabular-nums ${left <= 10 ? 'animate-urgent text-danger-700' : left <= 20 ? 'text-danger-700' : ''}`}>{mm}:{ss}</span>}
               <span className="relative">
                 {/* (Distinct keys: the score and the "+1" are siblings, and clashing numbers left old scores behind.) */}
-                <span key={'s' + score} className="animate-count-pop font-display inline-block min-w-[1.6ch] text-center text-xl text-brand-700 tabular-nums dark:text-brand-500" data-testid="rush-score">{score}</span>
-                {plus > 0 && <span key={'p' + plus} className="animate-float-up pointer-events-none absolute -top-4 -right-3 text-[11px] font-black text-brand-700">+1</span>}
+                <span key={'s' + score} className="animate-count-pop font-display inline-block min-w-[1.6ch] text-center text-h2 text-brand-700 tabular-nums dark:text-brand-500" data-testid="rush-score">{score}</span>
+                {plus > 0 && <span key={'p' + plus} className="animate-float-up pointer-events-none absolute -top-4 -right-3 text-caption font-extrabold text-brand-700">+1</span>}
               </span>
             </div>
           ) : null
@@ -149,10 +149,10 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
             <Segmented value={mode} onChange={setMode} options={(['3', '5', 'survival'] as RushMode[]).map((m) => ({ value: m, label: RUSH_LABEL[m] }))} />
             <div className="card flex flex-col items-center gap-1 !p-6 text-center">
               <span className={`flex h-14 w-14 items-center justify-center rounded-[10px] ${mode === 'survival' ? 'bg-hue-sky-500/15 text-hue-sky-500' : 'bg-hue-amber-500/15 text-hue-amber-500'}`}>{mode === 'survival' ? <Shield size={30} strokeWidth={2.2} /> : <Zap size={30} strokeWidth={2.2} className="fill-current" />}</span>
-              <span className="font-display text-2xl font-semibold">Puzzle Rush · {RUSH_LABEL[mode]}</span>
-              <span className="text-sm text-stone-500">{mode === 'survival' ? 'No clock. Puzzles get harder and harder — three mistakes and you are out.' : `Solve as many as you can in ${mode} minutes. They start easy and get harder. Three mistakes end the run.`}</span>
-              <span className="mt-2 text-sm">Your best: <b className="text-lg">{best}</b></span>
-              <button className="btn-primary mt-3 w-full !py-3.5 text-lg" onClick={() => void start()}>Start</button>
+              <span className="font-display text-h1 font-semibold">Puzzle Rush · {RUSH_LABEL[mode]}</span>
+              <span className="text-body text-stone-500">{mode === 'survival' ? 'No clock. Puzzles get harder and harder — three mistakes and you are out.' : `Solve as many as you can in ${mode} minutes. They start easy and get harder. Three mistakes end the run.`}</span>
+              <span className="mt-2 text-body">Your best: <b className="text-title">{best}</b></span>
+              <button className="btn-primary mt-3 w-full !py-3.5 text-cta" onClick={() => void start()}>Start</button>
             </div>
           </div>
         )}
@@ -179,27 +179,27 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
         {phase === 'done' && (
           <div className="space-y-3 p-4">
             <div className={`card flex flex-col items-center !p-6 text-center ${newBest ? 'ring-2 !ring-gold-400/70' : ''}`}>
-              <span className="text-[11px] font-bold tracking-wider text-stone-500 uppercase">{misses >= STRIKES ? 'Three strikes' : "Time's up"}</span>
-              <CountUp from={0} to={score} ms={Math.min(1400, 300 + score * 60)} delay={200} className={`font-display mt-1 text-[64px] leading-none font-semibold ${newBest ? 'text-gold-500' : ''}`} />
-              <span className="text-sm text-stone-500">puzzles solved</span>
+              <span className="text-label font-bold text-stone-500 uppercase">{misses >= STRIKES ? 'Three strikes' : "Time's up"}</span>
+              <CountUp from={0} to={score} ms={Math.min(1400, 300 + score * 60)} delay={200} className={`font-display mt-1 text-num-xl leading-none font-semibold ${newBest ? 'text-gold-500' : ''}`} />
+              <span className="text-body text-stone-500">puzzles solved</span>
               <div className="mt-4 w-full">
-                <div className="mb-1 flex justify-between text-xs text-stone-500">
+                <div className="mb-1 flex justify-between text-meta text-stone-500">
                   {/* (No "Best 0" on a first run.) */}
                   {prevBest > 0 ? <span>Best {prevBest}</span> : <span />}
                   {newBest && <span className="animate-reveal flex items-center gap-1 font-bold text-gold-500" style={{ animationDelay: '1100ms' }}><Trophy size={13} /> New best!</span>}
-                  {newBest && recordPts > 0 && <span className="animate-reveal rounded-full bg-[#f2b51c] px-2 py-0.5 text-xs font-extrabold text-[#3a2a00]" style={{ animationDelay: '1300ms' }} data-testid="rush-record">Rush record +{recordPts}</span>}
+                  {newBest && recordPts > 0 && <span className="animate-reveal rounded-full bg-[#f2b51c] px-2 py-0.5 text-meta font-extrabold text-[#3a2a00]" style={{ animationDelay: '1300ms' }} data-testid="rush-record">Rush record +{recordPts}</span>}
                 </div>
                 <FillBar from={0} to={Math.min(1, score / Math.max(1, prevBest, score))} delay={200} ms={1100} className="h-2.5" fill={newBest ? 'bg-gradient-to-r from-hue-amber-300 to-gold-500' : 'bg-gradient-to-r from-hue-lime-400 to-brand-500'} />
               </div>
             </div>
             {run.length > 0 && (
               <div className="card !px-3 !py-3">
-                <div className="mb-2 px-1 text-xs font-semibold text-stone-500">Your run · tap a puzzle to see its solution</div>
+                <div className="mb-2 px-1 text-meta font-semibold text-stone-500">Your run · tap a puzzle to see its solution</div>
                 <RunStrip run={run} tappable />
               </div>
             )}
             <CoachBubble actions={<button className="btn-primary" onClick={() => void start()}>Try again</button>}>
-              <p className="text-sm text-stone-600 dark:text-stone-300">
+              <p className="text-body text-stone-600 dark:text-stone-300">
                 {newBest ? `A new personal best in ${RUSH_LABEL[mode]} — ${score - prevBest} more than before.` : prevBest - score <= 2 ? `So close — ${prevBest - score === 0 ? 'you tied' : `${prevBest - score} short of`} your best.` : `Your best in ${RUSH_LABEL[mode]} is ${best}.`} Speed comes from recognising patterns — the more you solve, the faster you get.
               </p>
             </CoachBubble>
@@ -232,7 +232,7 @@ function RunStrip({ run, tappable = false }: { run: { spec: PuzzleSpec; ok: bool
         const cell = (
           <>
             <span className={`flex h-[30px] w-[30px] items-center justify-center rounded-[7px] text-white ${r.ok ? 'bg-brand-500' : 'bg-danger-500'}`}>{r.ok ? <Check size={17} strokeWidth={3.2} /> : <X size={17} strokeWidth={3.2} />}</span>
-            <span className="text-[10px] leading-none font-semibold text-stone-500 tabular-nums">{r.spec.rating ?? ''}</span>
+            <span className="text-caption leading-none font-semibold text-stone-500 tabular-nums">{r.spec.rating ?? ''}</span>
           </>
         );
         return tappable ? (
