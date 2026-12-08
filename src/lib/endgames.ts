@@ -132,7 +132,7 @@ DRILLS.push(
     fens: ['1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1', '2K5/2P1k3/8/8/8/8/1r6/3R4 w - - 0 1'],
     tips: [
       'First push the enemy king away from your pawn with a rook check along the file.',
-      'Then bring your rook to the 4th rank: later it will block the checks — that’s the "bridge".',
+      'Then bring your rook to the 4th rank: later it will block the checks — that’s the “bridge”.',
       'Walk your king out toward your rook; when the checks come, put your rook in between.',
     ],
   },

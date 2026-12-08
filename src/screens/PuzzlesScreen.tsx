@@ -14,7 +14,6 @@ import { useNav, type RushMode } from '../lib/nav';
 import { getRating } from '../lib/puzzles/rating';
 import { THEME_SETS } from '../lib/puzzles/themes';
 import { dailyState, dailyStreak } from '../lib/puzzles/sources';
-import { loadIndex } from '../lib/puzzles/data';
 import { dueCount } from '../lib/store/daily';
 import { RUSH_LABEL, rushBestKey } from './RushScreen';
 import { SettingsButton } from './PlayScreen';
@@ -32,7 +31,6 @@ interface HubData {
   rush: Record<RushMode, number>;
   dailySolved: boolean;
   dailyStreak: number;
-  total: number;
   due: number;
   path: PathState;
 }
@@ -67,7 +65,6 @@ export function PuzzlesScreen() {
         dailySolved: daily.solved.includes(today()),
         dailyStreak: dailyStreak(daily.solved),
         due: await dueCount(),
-        total: (await loadIndex().catch(() => ({ total: 0 }))).total,
         path: await getPathState(),
       });
     })();
@@ -90,7 +87,7 @@ export function PuzzlesScreen() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Daily Puzzle</span>
-                <span className="block text-meta text-stone-500 dark:text-stone-400">{d?.dailySolved ? 'Solved today · a new one tomorrow' : 'A new puzzle every day'}</span>
+                <span className="block text-meta text-stone-500 dark:text-stone-400">{d?.dailySolved ? 'Solved today' : 'New every day'}</span>
               </span>
               {d && d.dailyStreak > 0 && (
                 <span className="flex items-center gap-0.5 font-bold text-hue-orange-700 dark:text-hue-orange-400">
@@ -105,7 +102,7 @@ export function PuzzlesScreen() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">Daily training</span>
-                <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{d?.due ? `${d.due} position${d.due === 1 ? '' : 's'} to review, then weak-spot puzzles` : 'Puzzles picked for your weak spots'}</span>
+                <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{d?.due ? `${d.due} to review, then new puzzles` : 'Picked for your weak spots'}</span>
               </span>
               {d?.due ? <span className="chip bg-danger-700 text-white">{d.due}</span> : null}
               <ChevronRight size={18} className="shrink-0 text-stone-400" />
@@ -118,15 +115,14 @@ export function PuzzlesScreen() {
           <div className="mb-2 flex items-center gap-2">
             <Zap size={18} className="fill-hue-amber-400 text-hue-amber-500" />
             <span className="font-semibold">Puzzle Rush</span>
-            <span className="text-meta text-stone-500 dark:text-stone-400">· beat your best</span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             {(['3', '5', 'survival'] as RushMode[]).map((m) => (
               <button key={m} className="flex flex-col items-center rounded-[10px] bg-stone-100 py-2.5 active:scale-[0.97] dark:bg-stone-800" onClick={() => push({ name: 'rush', mode: m })} data-testid={`rush-${m}`}>
                 {m === 'survival' ? <Shield size={20} className="text-hue-sky-600" /> : <Timer size={20} className="text-hue-amber-600" />}
                 <span className="mt-0.5 text-body font-semibold">{RUSH_LABEL[m]}</span>
-                {/* No run yet: an invitation rather than "Best 0". */}
-                <span className="text-meta text-stone-500 dark:text-stone-400">{d?.rush[m] ? `Best ${d.rush[m]}` : 'Try it'}</span>
+                {/* No run yet: nothing, rather than "Best 0" or an invitation. */}
+                {d?.rush[m] ? <span className="text-meta text-stone-500 dark:text-stone-400" data-testid={`rush-best-${m}`}>Best {d.rush[m]}</span> : null}
               </button>
             ))}
           </div>
@@ -229,8 +225,7 @@ function PathHubCard({ d, onOpen, onSolve }: { d: HubData | null; onOpen: () => 
       </div>
       {d && (
         <p className="mt-2 text-center text-meta text-stone-500 dark:text-stone-400">
-          Puzzle rating {d.rating} · best {d.peak}
-          {d.total > 0 ? ` · ${d.total.toLocaleString('en-US')} puzzles, all offline` : ''}
+          <b className="text-stone-700 dark:text-stone-200">Rating {d.rating}</b> · Best {d.peak}
         </p>
       )}
     </div>

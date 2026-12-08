@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTween } from './Reward';
 import { kvSet } from '../lib/db';
 import { useNav } from '../lib/nav';
-import { ACHIEVEMENTS, achievementStatus, gatherStats, unlockedAchievements, type Achievement, type Stats } from '../lib/progress/achievements';
+import { ACHIEVEMENTS, achievementStatus, gatherStats, tileLine, unlockedAchievements, type Achievement, type Stats } from '../lib/progress/achievements';
 import { GOAL_KEY, weeklyGoal } from '../lib/progress/weekly';
 import { useCelebrate } from '../lib/celebrate';
 import { Portrait } from './Coach';
@@ -37,7 +37,7 @@ export function WeeklyGoalCard({ editable = false }: { editable?: boolean }) {
         <div>
           <div className="font-bold">{w.met ? 'Weekly goal reached' : 'Weekly goal'}</div>
           <div className="text-meta text-stone-500 dark:text-stone-400">
-            {w.days} of {w.goal} training days this week · rest days never reset anything
+            <b className="text-stone-700 tabular-nums dark:text-stone-200">{w.days} of {w.goal}</b> days this week
           </div>
         </div>
         {editable && (
@@ -115,14 +115,13 @@ export function AchievementsScreen() {
       <div className="mx-auto grid w-full max-w-xl flex-1 auto-rows-min grid-cols-3 gap-2.5 overflow-y-auto p-4">
         {ACHIEVEMENTS.map((a) => {
           const got = !!have[a.id];
-          const prog = !got && stats && a.progress ? a.progress(stats) : null;
+          const line = tileLine(a, have[a.id], stats);
           return (
-            // One short line per tile (round 9); a tap opens the whole story.
+            // The title and one small line (round 11): the date, "Rated 200" or progress. A tap opens the whole story.
             <button key={a.id} className="card flex flex-col items-center !p-2.5 text-center press" data-got={got || undefined} data-testid="achievement-tile" onClick={() => setOpen(a)}>
               {medal(a, got, 40)}
               <span className={`mt-1 text-meta leading-tight font-bold ${got ? '' : 'text-stone-600 dark:text-stone-300'}`}>{a.title}</span>
-              <span className="mt-0.5 line-clamp-2 text-meta leading-tight text-stone-500 dark:text-stone-400">{a.short ?? a.description}</span>
-              {prog && prog[1] > 1 && <span className="mt-1 text-meta font-semibold text-brand-700 dark:text-brand-500">{prog[0]}/{prog[1]}</span>}
+              {line && <span className={`mt-0.5 text-meta leading-tight tabular-nums ${!got && !a.portrait ? 'font-semibold text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`}>{line}</span>}
             </button>
           );
         })}
@@ -235,7 +234,6 @@ export function WeekRing() {
                 </span>
               ))}
             </span>
-            <span className="mt-0.5 block text-meta text-stone-500 dark:text-stone-400">Tap to see your week</span>
           </span>
           <ChevronRight size={18} className="shrink-0 text-stone-400" />
         </button>

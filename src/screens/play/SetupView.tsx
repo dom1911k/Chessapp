@@ -296,7 +296,6 @@ export function SetupView() {
 /** The Play Coach card: Sam, the line, the level switch and its own button. */
 /** Quick match's clocks (always one), as on chess.com. */
 const QUICK_TCS = ['180+2', '300+0', '600+0', '900+10', '1800+0'];
-const quickTcLabel = (tc: string) => (tc.endsWith('+0') ? `${Number(tc.split('+')[0]) / 60} min` : `${Number(tc.split('+')[0]) / 60}|${tc.split('+')[1]}`);
 
 /** The Quick match side of the Play card: someone new near your rating every game, a clock, Play. */
 function QuickSide({ running, onPlay }: { running: boolean; onPlay: () => void }) {
@@ -329,7 +328,7 @@ function QuickSide({ running, onPlay }: { running: boolean; onPlay: () => void }
             className={`min-w-0 flex-1 rounded-[8px] px-1 py-2 text-small font-bold whitespace-nowrap tabular-nums press ${t === tc ? 'bg-brand-500 text-white on-green' : 'bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200'}`}
             onClick={() => settings.set({ quickTimeControl: t })}
           >
-            {quickTcLabel(t)}
+            {timeControlLabel(t)}
           </button>
         ))}
       </div>
@@ -395,7 +394,7 @@ function ResumeCard() {
       <span className="flex-1">
         <span className="block text-meta font-bold tracking-wider text-brand-700 uppercase dark:text-brand-500">Game in progress</span>
         <span className="block font-semibold">vs {o ? o.name : g.stranger ? g.stranger.name : 'the bot'}</span>
-        <span className="block text-meta text-stone-500">{moves ? `Move ${moves}` : 'Just started'} · tap to continue</span>
+        <span className="block text-meta text-stone-500">{moves ? `Move ${moves}` : 'Just started'}</span>
       </span>
       <span className="btn-primary !min-h-9 !px-4 !py-1.5">Continue</span>
     </button>

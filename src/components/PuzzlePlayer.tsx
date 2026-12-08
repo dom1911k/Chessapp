@@ -408,7 +408,8 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
               ) : state === 'checking' ? (
                 <Spinner className="!h-4 !w-4" />
               ) : (
-                <span className={`h-4 w-4 rounded-[4px] ring-1 ${userColor === 'w' ? 'bg-white ring-stone-400' : 'bg-stone-900 ring-stone-500'}`} />
+                // Whose move: a filled 12 px swatch, radius 2, no checkbox ring. The card is light in both themes, so only the white swatch needs a hairline edge.
+                <span data-testid="side-swatch" className={`mx-0.5 h-3 w-3 shrink-0 rounded-[2px] ${userColor === 'w' ? 'bg-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.4),0_1px_1px_rgba(0,0,0,0.15)]' : 'bg-[#312e2b]'}`} />
               )}
               <span className={bubble.tone === 'good' ? 'text-ok' : bubble.tone === 'bad' ? 'text-bad' : bubble.tone === 'hint' ? 'text-[#946a00]' : ''}>{bubble.head}</span>
               {hint && state === 'solving' && <span className="ml-auto text-meta font-semibold text-[#946a00]">{hintLabel}</span>}

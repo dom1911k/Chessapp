@@ -51,7 +51,7 @@ export function SettingsScreen() {
             <LookPreview size={52} />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Boards, pieces & effects</span>
-              <span className="block text-meta text-stone-500">{look} — change it in the Collection</span>
+              <span className="block text-meta text-stone-500">{look}</span>
             </span>
             <ChevronRight size={18} className="text-stone-400" />
           </button>
@@ -168,7 +168,7 @@ export function SettingsScreen() {
                   : 'Sam stays quiet while you play and you see the move list instead. Tap a move to look back. Hints still work, and the game report has all the feedback.'}
             </p>
           </div>
-          <Toggle checked={s.checkBeforeMove} onChange={(v) => s.set({ checkBeforeMove: v })} label='Ask "are you sure?" before a risky move' />
+          <Toggle checked={s.checkBeforeMove} onChange={(v) => s.set({ checkBeforeMove: v })} label='Ask “are you sure?” before a risky move' />
           <Toggle checked={s.pauseOnMistakes} onChange={(v) => s.set({ pauseOnMistakes: v })} label="Pause and explain mistakes" />
           <Toggle checked={s.botNotes} onChange={(v) => s.set({ botNotes: v })} label="Point out threats from the bot’s moves" />
           <Toggle checked={s.safetyOverlay} onChange={(v) => s.set({ safetyOverlay: v })} label="Safety overlay (hanging pieces & threats)" />

@@ -11,7 +11,7 @@ import { Board } from '../components/Board';
 import { CoachBubble } from '../components/Coach';
 import { ChessComBadge, ImportProgress } from '../components/ChessCom';
 import { allGames } from '../lib/games';
-import { mistakeReport, PHASES, trendWord, type MistakeTheme, type Phase } from '../lib/games/mistakes';
+import { MIN_GAMES_FOR_SHARES, mistakeReport, PHASES, themeMeta, topLine, trendWord, type MistakeTheme, type Phase } from '../lib/games/mistakes';
 import type { GameSource } from '../lib/chesscom/analysis';
 import type { AnyGame } from '../lib/store/types';
 import { THEMES } from '../lib/themes';
@@ -44,7 +44,7 @@ export function MistakesScreen() {
   const maxShare = Math.max(0.01, ...r.themes.map((t) => t.share));
   return (
     <div className="flex h-full flex-col">
-      <Header title="My mistakes" back subtitle={`${r.games} analysed game${r.games === 1 ? '' : 's'} · ${r.mistakes} mistakes & blunders`} />
+      <Header title="My mistakes" back subtitle={r.games ? `From ${plural(r.games, 'game')}` : undefined} />
       <div className="mx-auto w-full max-w-xl flex-1 space-y-3 overflow-y-auto p-4">
         {hasImports && <Segmented value={src} onChange={setSrc} options={[{ value: 'all', label: 'All games' }, { value: 'app', label: 'App' }, { value: 'chess.com', label: 'chess.com' }]} />}
         <Segmented value={period} onChange={setPeriod} options={[{ value: 'all', label: 'All time' }, { value: '90', label: '90 days' }, { value: '30', label: '30 days' }]} />
@@ -56,13 +56,16 @@ export function MistakesScreen() {
         ) : (
           <>
             <CoachBubble>
-              <p>
-                Your most common mistake is <b>{THEMES[top.theme].label.toLowerCase()}</b>: it came up in {top.games} of {plural(r.games, 'game')} ({Math.round(top.share * 100)}%), most often in the {mostPhase(top.phases).toLowerCase()}.
+              <p data-testid="mistakes-top">
+                {(() => {
+                  const [a, b, c] = topLine(top, r.games, THEMES[top.theme].label);
+                  return <>{a}<b>{b}</b>{c}</>;
+                })()}
               </p>
               <p className="text-body">{THEMES[top.theme].lesson}</p>
             </CoachBubble>
             {causes && <CauseBreakdown r={causes} title="Why your mistakes happen" />}
-            <PhaseBar phases={r.phases} />
+            <PhaseBar phases={r.phases} shares={r.games >= MIN_GAMES_FOR_SHARES} />
             {r.themes.map((t) => (
               <ThemeRow key={t.theme} t={t} total={r.games} max={maxShare} open={open === t.theme} onToggle={() => setOpen(open === t.theme ? null : t.theme)} />
             ))}
@@ -73,10 +76,9 @@ export function MistakesScreen() {
   );
 }
 
-const mostPhase = (p: Record<Phase, number>) => PHASE_LABEL[PHASES.reduce((a, b) => (p[b] > p[a] ? b : a))];
 
 /** Where your mistakes happen: opening / middlegame / endgame. */
-function PhaseBar({ phases }: { phases: Record<Phase, number> }) {
+function PhaseBar({ phases, shares }: { phases: Record<Phase, number>; shares: boolean }) {
   const total = Math.max(1, PHASES.reduce((a, p) => a + phases[p], 0));
   const color: Record<Phase, string> = { opening: 'bg-hue-sky-500', middlegame: 'bg-hue-amber-500', endgame: 'bg-hue-violet-500' };
   return (
@@ -88,7 +90,7 @@ function PhaseBar({ phases }: { phases: Record<Phase, number> }) {
       <div className="flex justify-between text-meta text-stone-500">
         {PHASES.map((p) => (
           <span key={p} className="flex items-center gap-1">
-            <span className={`h-2 w-2 rounded-full ${color[p]}`} /> {PHASE_LABEL[p]} {Math.round((phases[p] / total) * 100)}%
+            <span className={`h-2 w-2 rounded-full ${color[p]}`} /> {PHASE_LABEL[p]}{shares ? ` ${Math.round((phases[p] / total) * 100)}%` : ''}
           </span>
         ))}
       </div>
@@ -114,9 +116,7 @@ function ThemeRow({ t, total, max, open, onToggle }: { t: MistakeTheme; total: n
           <span className="mt-1 block h-2 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
             <span className="block h-full rounded-full bg-hue-amber-500" style={{ width: `${(t.share / max) * 100}%` }} />
           </span>
-          <span className="mt-0.5 block text-meta text-stone-500">
-            {t.games} of {plural(total, 'game')} · {t.count}× in all · most in the {mostPhase(t.phases).toLowerCase()} · as White {t.colors.w}, as Black {t.colors.b}
-          </span>
+          <span className="mt-0.5 block text-meta text-stone-500" data-testid="theme-meta">{themeMeta(t, total)}</span>
         </span>
         {open ? <ChevronDown size={18} className="text-stone-400" /> : <ChevronRight size={18} className="text-stone-400" />}
       </button>

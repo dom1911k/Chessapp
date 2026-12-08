@@ -80,7 +80,7 @@ export const MODEL_GAMES: ModelGame[] = [
     notes: {
       9: 'Qd3 An unusual move that keeps the knight on e4 defended and prepares to castle long.',
       12: '…Qa5+ wins the pawn back with a check — but brings the queen out early.',
-      15: 'Castling queenside: the rook lands on the d-file, opposite the black king. The knight on e4 is now "hanging"…',
+      15: 'Castling queenside: the rook lands on the d-file, opposite the black king. The knight on e4 is now “hanging”…',
       16: '…Nxe4?? Black takes it. What is on the d-file?',
       17: 'Qd8+!! Attraction: the king is pulled onto d8, in front of the rook.',
       19: 'Bg5++ Double check from bishop and rook. The king must move; nothing else is legal.',
@@ -144,7 +144,7 @@ export const MODEL_GAMES: ModelGame[] = [
     notes: {
       19: 'Qd2 The queen will have to move again; White is drifting.',
       25: 'Bd3 The bishop took two moves to reach d3 (Bd3, Bxc4, Bd3). Black has gained time.',
-      28: '…Bb7 Count the pieces: Black’s rooks and bishops all have open lines. This is what "good development" looks like.',
+      28: '…Bb7 Count the pieces: Black’s rooks and bishops all have open lines. This is what “good development” looks like.',
       33: 'f4? and e4–e5 look active but open the diagonals to White’s own king.',
       36: '…Rac8 The last piece joins. Now every black piece is better than its white counterpart.',
       40: '…Ng4! Threatening …Qh4 and mate on h2.',
@@ -170,7 +170,7 @@ export const MODEL_GAMES: ModelGame[] = [
       26: '…Nxe4! The centre is ripped open. White’s king has not castled.',
       32: '…Rfe8+ The king loses the right to castle. All of Black’s pieces are developed with gain of time.',
       34: '…Be6!! The move that made the game famous. Black lets his queen be taken.',
-      36: '…Bxc4+ Now a "windmill": the knight checks again and again, collecting material each time.',
+      36: '…Bxc4+ Now a “windmill”: the knight checks again and again, collecting material each time.',
       46: '…axb6 The dust settles. Black has a rook, two bishops and a pawn for the queen — and every piece works together.',
       57: 'Fischer’s technique is as instructive as the combination: he takes no risks, brings every piece closer and weaves a mating net.',
       82: 'Checkmate. Rook, two bishops and knight against a lone queen that could only watch.',

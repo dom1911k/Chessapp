@@ -17,7 +17,7 @@ const imagesFrom = (files: Record<string, string>) => Object.fromEntries(Object.
 const shadow = 'drop-shadow(0 1.5px 1px rgba(40,20,5,0.35))';
 
 export const PIECE_SETS: Record<string, PieceSet> = {
-  kaneo: { label: 'Neo-style', images: imagesFrom(kaneoFiles) },
+  kaneo: { label: 'Neo', images: imagesFrom(kaneoFiles) },
   classic: { label: 'Classic' },
   wood: { label: 'Wood', fill: { w: '#f3dcb2', b: '#2e1c0e' }, filter: { w: shadow, b: shadow } },
   marble: { label: 'Marble', fill: { w: 'url(#pg-marble-w)', b: 'url(#pg-marble-b)' }, filter: { w: shadow, b: shadow } },

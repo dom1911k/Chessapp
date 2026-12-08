@@ -5,7 +5,7 @@ import type { Settings } from '../settings';
 export type CoachLevel = 'full' | 'warnings' | 'silent';
 export const COACH_LEVELS: { id: CoachLevel; label: string; text: string }[] = [
   { id: 'full', label: 'Full', text: 'Coach Sam comments, warns, explains mistakes and shows threats.' },
-  { id: 'warnings', label: 'Warnings only', text: 'Only the "are you sure?" warning before a blunder. Nothing else unless you ask.' },
+  { id: 'warnings', label: 'Warnings only', text: 'Only the “are you sure?” warning before a blunder. Nothing else unless you ask.' },
   { id: 'silent', label: 'Silent', text: "No comments and no warnings. Hints and take-backs still work if you ask." },
 ];
 

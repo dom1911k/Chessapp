@@ -482,8 +482,8 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                   testId="row-rivalry"
                   onOpen={newBadges.length || challengeLine ? open('rivalry') : undefined}
                   icon={<BadgeIcon id={newBadges[0] ?? next?.id ?? 'streak'} size={30} on={newBadges.length > 0 || !next} />}
-                  title={newBadges.length ? <>{o.name} · {newBadges.length} new badge{newBadges.length === 1 ? '' : 's'}</> : <>{o.name} · {held}/8 badges</>}
-                  sub={challengeLine ?? (newBadges.length ? undefined : next ? `Next: ${next.label} · ${next.hint.toLowerCase()}` : 'All eight badges')}
+                  title={newBadges.length ? <><b>{o.name}</b> · {newBadges.length} new badge{newBadges.length === 1 ? '' : 's'}</> : <><b>{o.name}</b> · {held} of 8 badges</>}
+                  sub={challengeLine ?? (newBadges.length ? undefined : next ? `Next: ${next.next}` : 'All eight badges')}
                   strip={newBadges.length ? newBadges.map((id) => stripIcon(id, <BadgeIcon id={id} size={20} />)) : undefined}
                   right={newBadges.length ? <span className="shrink-0 text-meta font-bold text-hue-rose-700 tabular-nums dark:text-hue-rose-300" data-testid="row-rivalry-count">{held}/8</span> : undefined}
                 />

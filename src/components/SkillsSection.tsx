@@ -70,7 +70,7 @@ export function SkillsSection() {
         </span>
       </div>
       <CoachBubble>
-        <p>Every skill grows from <b>puzzles</b>, from <b>using it in your games</b> (that counts extra!) and from <b>lessons</b>. Tap a skill to see how to grow it.</p>
+        <p>Every skill grows from <b>puzzles</b>, from <b>your games</b> (they count most) and from <b>lessons</b>. Tap a skill to see how to grow it.</p>
       </CoachBubble>
       {states && (
         <div className="card relative grid grid-cols-4 gap-1 !px-1.5 !py-3">

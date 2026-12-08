@@ -167,7 +167,7 @@ export function LearnScreen() {
           )}
           <Group title="Openings">
             <Row icon="library" tint="green" title="My repertoire" sub="Choose your openings and train the lines from memory" onClick={() => push({ name: 'repertoire' })} />
-            <Row icon="eye" tint="blue" title="What you face" sub="Your chess.com openings: results and where you go wrong" onClick={() => push({ name: 'face' })} />
+            <Row icon="eye" tint="blue" title="What you face" sub="Your chess.com openings" onClick={() => push({ name: 'face' })} />
             <Row icon="swords" tint="rose" title="Traps & tricks" sub={`${TRAPS.length} traps to spot and refute`} onClick={() => push({ name: 'traps' })} />
             <Row icon="book" tint="stone" title="Opening names & ideas" sub="The main idea behind the common openings" onClick={() => push({ name: 'openings' })} />
           </Group>

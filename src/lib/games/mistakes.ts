@@ -113,6 +113,23 @@ export function mistakeReport(all: AnyGame[], opts: { src?: GameSource; sinceDay
   return { games: games.length, mistakes, themes, phases };
 }
 
+/** Below this many analysed games there are no percentages, colour splits or "most often" (round 11, 2.3). */
+export const MIN_GAMES_FOR_SHARES = 5;
+const PHASE_WORD: Record<Phase, string> = { opening: 'opening', middlegame: 'middlegame', endgame: 'endgame' };
+/** The phase where a theme came up most. */
+export const mainPhase = (p: Record<Phase, number>): Phase => PHASES.reduce((a, b) => (p[b] > p[a] ? b : a));
+/** A theme card's one meta line: "Seen in 1 game" under 5 games, then "In 3 of 8 games · mostly in the opening". */
+export function themeMeta(t: Pick<MistakeTheme, 'games' | 'phases'>, total: number): string {
+  if (total < MIN_GAMES_FOR_SHARES) return `Seen in ${t.games} game${t.games === 1 ? '' : 's'}`;
+  return `In ${t.games} of ${total.toLocaleString('en-US')} games · mostly in the ${PHASE_WORD[mainPhase(t.phases)]}`;
+}
+/** Sam's opening line, in parts so the theme can be bold: [before, theme, after]. */
+export function topLine(t: Pick<MistakeTheme, 'games' | 'share' | 'phases'>, total: number, label: string): [string, string, string] {
+  const theme = label.toLowerCase();
+  if (total < MIN_GAMES_FOR_SHARES) return ['From your first games, the mistake that shows up is ', theme, '. A few more games and this gets sharper.'];
+  return ['Your most common mistake is ', theme, `: it came up in ${t.games} of ${total.toLocaleString('en-US')} games (${Math.round(t.share * 100)}%), mostly in the ${PHASE_WORD[mainPhase(t.phases)]}.`];
+}
+
 /** "getting rarer" / "more often" / "about the same" (a change of at least 10 points counts). */
 export function trendWord(t: MistakeTheme['trend']): 'better' | 'worse' | 'same' | null {
   if (!t) return null;

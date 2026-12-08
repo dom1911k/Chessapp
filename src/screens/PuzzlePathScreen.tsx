@@ -15,6 +15,7 @@ import { usePathUi } from '../lib/puzzles/pathUi';
 import { buildScene, cellPoint, pathTag, walkTiles, type Scene, type WPos } from '../lib/puzzles/walk';
 import { ISO } from '../lib/puzzles/world';
 import { useSettings } from '../lib/settings';
+import { loadIndex } from '../lib/puzzles/data';
 
 const steps = (a: WPos, b: WPos) => (b.i - a.i) * 20 + (b.l - a.l);
 
@@ -251,6 +252,10 @@ function NewBoardPill({ board }: { board: number }) {
 /** Every rule in plain words, with this board's numbers. */
 export function HowPointsWork({ open, onClose, points }: { open: boolean; onClose: () => void; points: number }) {
   const setting = useSettings((s) => s.puzzleDifficulty) ?? 'standard';
+  const [total, setTotal] = useState(0);
+  useEffect(() => {
+    if (open) void loadIndex().then((ix) => setTotal(ix.total), () => {});
+  }, [open]);
   const pos = levelAt(points);
   const g = BOARD_FACTORS[Math.min(7, pos.board)];
   const sm = SETTING_MULT[setting];
@@ -308,6 +313,7 @@ export function HowPointsWork({ open, onClose, points }: { open: boolean; onClos
           <h3 className="section-title">Difficulty and clues</h3>
           <p>Puzzles get harder as you climb the path, not with your rating. Hard and Extra hard (on the Puzzles screen) pick tougher puzzles and pay ×1.3 and ×1.6. The prompt names the theme at first; the clues fade as you climb, and from Champion there are none.</p>
           <p className="mt-1">Your puzzle rating still moves as before; it’s shown small while you solve, and you can hide it in Settings.</p>
+          <p className="mt-1" data-testid="how-offline">{total ? `All ${total.toLocaleString('en-US')} puzzles` : 'All the puzzles'} are stored on your phone, so they work offline.</p>
         </section>
       </div>
     </Dialog>

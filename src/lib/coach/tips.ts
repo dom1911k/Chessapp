@@ -5,7 +5,7 @@ import { THEMES } from '../themes';
 import { FOCUS_KEY } from '../store/finish';
 
 export const TIPS = [
-  'Before every move, ask: "What does my opponent’s last move want to do?"',
+  'Before every move, ask: “What does my opponent’s last move want to do?”',
   'Checks, captures, threats — look at these first, for both sides.',
   'A knight on the rim is dim: knights love central squares.',
   'Castle early, then connect your rooks.',
@@ -19,7 +19,7 @@ export const TIPS = [
   'Count attackers and defenders before you capture.',
   'Pins are everywhere: watch pieces lined up with your king or queen.',
   'A piece that defends two things is overloaded — attack one of them.',
-  'Make a little escape square ("luft") for your king when your back rank is crowded.',
+  'Make a little escape square (“luft”) for your king when your back rank is crowded.',
   'Look at your least active piece and improve it.',
   'Every pawn move leaves squares behind that it can never defend again.',
   'Two bishops are strong in open positions.',

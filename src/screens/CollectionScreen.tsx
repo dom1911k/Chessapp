@@ -66,9 +66,13 @@ export function CollectionScreen() {
                 )}
               </div>
               <span className="text-body leading-tight font-semibold">{c.name}</span>
-              <span className={`text-meta leading-tight ${open ? 'text-brand-700 dark:text-brand-500' : 'text-stone-500 dark:text-stone-400'}`}>
-                {on ? 'In use' : open ? (c.unlock.kind === 'free' ? 'Tap to use' : 'Unlocked · tap to use') : unlockText(c.unlock)}
-              </span>
+              {on ? (
+                <span className="text-meta leading-tight font-semibold text-brand-700 dark:text-brand-500">In use</span>
+              ) : !open ? (
+                <span className="text-meta leading-tight text-stone-500 dark:text-stone-400" data-testid="unlock-line">
+                  {c.unlock.kind === 'rating' ? <><b className="text-stone-700 tabular-nums dark:text-stone-200">{c.unlock.n}</b> on the journey</> : unlockText(c.unlock)}
+                </span>
+              ) : null}
             </button>
           );
         })}

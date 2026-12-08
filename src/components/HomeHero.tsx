@@ -7,7 +7,8 @@ import { weeklyGoal } from '../lib/progress/weekly';
 import { currentStreak, trainedToday } from '../lib/stats';
 import { useNav } from '../lib/nav';
 import { useCelebrate } from '../lib/celebrate';
-import { UserAvatar, useMyName } from './UserAvatar';
+import { UserAvatar } from './UserAvatar';
+import { useSettings } from '../lib/settings';
 import { DeltaChip, useLastSeen } from './Odometer';
 
 type Daypart = 'morning' | 'afternoon' | 'evening' | 'night';
@@ -58,7 +59,8 @@ export function HomeHero({ right }: { right?: ReactNode }) {
   // Numbers change in front of you: back from a game, your rating rolls from what you last saw
   // here to where it is now, with a "+12" (or "−8") chip.
   const seen = useLastSeen('home.rating', rating);
-  const name = useMyName();
+  // With a chess.com name it's the big line; without one the rating is (round 11: not "You").
+  const ccName = useSettings((s) => s.ccUsername);
   const line =
     streak >= 2
       ? `${streak} days in a row`
@@ -75,12 +77,22 @@ export function HomeHero({ right }: { right?: ReactNode }) {
         </button>
         <div className="min-w-0 flex-1 leading-tight">
           <div className="truncate text-meta font-semibold text-stone-500 dark:text-stone-400">{GREETING[part]}</div>
-          <div className="truncate text-h2 font-extrabold tracking-[-0.01em]">{name}</div>
-          <div className="mt-0.5 flex items-center gap-1 text-meta text-stone-500 dark:text-stone-400" data-testid="home-rating">
-            <span className="font-semibold">Rating</span>
-            <span className="font-bold text-stone-800 tabular-nums dark:text-stone-100">{seen.shown === null ? '\u00a0' : Math.round(seen.shown)}</span>
-            {seen.delta && seen.delta.d !== 0 && <DeltaChip key={seen.delta.id} d={seen.delta.d} className="!ml-0.5 !text-meta" />}
-          </div>
+          {ccName ? (
+            <>
+              <div className="truncate text-h2 font-extrabold tracking-[-0.01em]">{ccName}</div>
+              <div className="mt-0.5 flex items-center gap-1 text-meta text-stone-500 dark:text-stone-400" data-testid="home-rating">
+                <span className="font-semibold">Rating</span>
+                <span className="font-bold text-stone-800 tabular-nums dark:text-stone-100">{seen.shown === null ? '\u00a0' : Math.round(seen.shown)}</span>
+                {seen.delta && seen.delta.d !== 0 && <DeltaChip key={seen.delta.id} d={seen.delta.d} className="!ml-0.5 !text-meta" />}
+              </div>
+            </>
+          ) : (
+            <div className="flex items-baseline gap-1.5 text-h2 font-extrabold tracking-[-0.01em]" data-testid="home-rating">
+              <span>Rating</span>
+              <span className="tabular-nums">{seen.shown === null ? '\u00a0' : Math.round(seen.shown)}</span>
+              {seen.delta && seen.delta.d !== 0 && <DeltaChip key={seen.delta.id} d={seen.delta.d} className="!ml-0 !text-small" />}
+            </div>
+          )}
         </div>
         {/* The streak chip once there's a streak (a new profile sees no "0"). */}
         {streak >= 1 && (

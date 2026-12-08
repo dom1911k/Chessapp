@@ -58,7 +58,8 @@ export function timeControlLabel(tc: string): string {
   if (!Number.isFinite(base)) return tc;
   const min = base / 60;
   const mins = Number.isInteger(min) ? String(min) : min.toFixed(1);
-  if (inc) return base < 60 ? `${base} sec | ${inc}` : `${mins} | ${inc}`;
+  // Thin spaces around the bar, as chess.com sets it.
+  if (inc) return base < 60 ? `${base} sec\u2009|\u2009${inc}` : `${mins}\u2009|\u2009${inc}`;
   return base < 60 ? `${base} sec` : `${mins} min`;
 }
 

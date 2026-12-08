@@ -15,7 +15,6 @@ import { useCelebrate } from '../lib/celebrate';
 import { progress } from '../lib/progress';
 import { weakestThemes } from '../lib/puzzles/select';
 import { themeLabel } from '../lib/puzzles/themes';
-import { formatDue } from '../lib/srs';
 import { currentStreak } from '../lib/stats';
 import { dueCount, gameToday, planFor, SHORT_SIZE, useDaily } from '../lib/store/daily';
 import { WeeklyGoalCard } from '../components/Gamification';
@@ -27,19 +26,17 @@ export function DailyScreen() {
   const d = useDaily();
   const onTop = useNav((s) => s.stack[s.stack.length - 1]?.name === 'daily');
   const [inSession, setInSession] = useState(false);
-  const [info, setInfo] = useState<{ due: number; streak: number; weak: string[]; doneToday: boolean; nextDue: string | null; short: boolean } | null>(null);
+  const [info, setInfo] = useState<{ due: number; streak: number; weak: string[]; doneToday: boolean; short: boolean } | null>(null);
 
   useEffect(() => {
     if (inSession) return;
     void (async () => {
       const act = await db.activity.get(today());
-      const next = await db.cards.orderBy('due').first();
       setInfo({
         due: await dueCount(),
         streak: await currentStreak(),
         weak: await weakestThemes(3),
         doneToday: !!act?.dailyDone,
-        nextDue: next ? formatDue(next) : null,
         short: await gameToday(),
       });
     })();
@@ -103,20 +100,18 @@ export function DailyScreen() {
             </button>
           }
         >
-          <p className="font-semibold" data-testid="daily-plan">Today's plan ({plan.minutes})</p>
+          <p className="font-semibold" data-testid="daily-plan">Today’s plan ({plan.minutes})</p>
+          {/* Only what's in it: no "No reviews due" (round 11). */}
           <ul className="list-disc pl-5 text-item">
-            <li>
-              {reviewsToday > 0 ? `${reviewsToday} review${reviewsToday === 1 ? '' : 's'} of positions you missed` : 'No reviews due'}
-              {reviewsToday === 0 && info?.nextDue ? ` (next ${info.nextDue})` : ''}
-            </li>
+            {reviewsToday > 0 && <li>{reviewsToday} review{reviewsToday === 1 ? '' : 's'} of positions you missed</li>}
             <li>
               {plan.fresh} new puzzle{plan.fresh === 1 ? '' : 's'}
-              {info?.weak.length ? ` on ${info.weak.map(themeLabel).join(', ').toLowerCase()}` : ''}
+              {info?.weak.length ? `: ${info.weak.map(themeLabel).join(', ').toLowerCase()}` : ''}
             </li>
           </ul>
         </CoachBubble>
         <p className="px-1 text-body text-stone-500">
-          Mistakes from your games and puzzles you miss come back after 1, 3, 7, 14 and 30 days. Get one wrong and it starts over — that's how it sticks!
+          Mistakes from your games and puzzles come back after 1, 3, 7, 14 and 30 days. Get one wrong and it starts over.
         </p>
       </div>
     </div>

@@ -14,13 +14,13 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Hanging pieces',
     lessonId: 'hanging',
     puzzleThemes: ['hangingPiece'],
-    lesson: 'Before every move, ask: "Which of my pieces are attacked, and are they defended?" Then check whether your opponent left anything unprotected.',
+    lesson: 'Before every move, ask: “Which of my pieces are attacked, and are they defended?” Then check whether your opponent left anything unprotected.',
   },
   defense: {
     label: 'Spotting threats',
     lessonId: 'hanging',
     puzzleThemes: ['defensiveMove', 'hangingPiece'],
-    lesson: 'After your opponent moves, ask "What does that move threaten?" before you make your own plan.',
+    lesson: 'After your opponent moves, ask “What does that move threaten?” before you make your own plan.',
   },
   fork: {
     label: 'Forks',
@@ -102,7 +102,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Removing the defender',
     lessonId: 'defender',
     puzzleThemes: ['capturingDefender'],
-    lesson: 'Ask "what is this piece guarding?" Capturing a defender can leave the piece it protected hanging.',
+    lesson: 'Ask “what is this piece guarding?” Capturing a defender can leave the piece it protected hanging.',
   },
   deflection: {
     label: 'Overloaded pieces',
@@ -120,7 +120,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Calculation',
     lessonId: 'hanging',
     puzzleThemes: ['advantage', 'crushing'],
-    lesson: 'Before moving, take a few seconds for a "blunder check": what is my opponent’s best reply to this move?',
+    lesson: 'Before moving, take a few seconds for a “blunder check”: what is my opponent’s best reply to this move?',
   },
 };
 

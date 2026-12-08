@@ -17,7 +17,7 @@ export type Cause = 'missedThreat' | 'hungPiece' | 'missedTactic' | 'calculation
 export const CAUSES: Cause[] = ['missedThreat', 'hungPiece', 'missedTactic', 'calculation', 'plan'];
 
 export const CAUSE_INFO: Record<Cause | 'fast' | 'timeTrouble', { label: string; tip: string }> = {
-  missedThreat: { label: 'Missed their threat', tip: 'After every opponent move, ask first: "What does that move attack or threaten?"' },
+  missedThreat: { label: 'Missed their threat', tip: 'After every opponent move, ask first: “What does that move attack or threaten?”' },
   hungPiece: { label: 'Left a piece loose', tip: 'Before you let go of a piece, check every piece of yours: is it attacked, and is it defended enough?' },
   missedTactic: { label: 'Missed a winning shot', tip: 'Start each move by looking at checks, captures and attacks — for you as well as for them.' },
   calculation: { label: 'Didn’t see far enough', tip: 'When pieces can be captured, play the line out in your head to the end: who takes last, and what is left?' },

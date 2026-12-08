@@ -99,3 +99,34 @@ describe('coloured text reads in both themes', () => {
     expect(bare).toEqual([]);
   });
 });
+
+describe('My mistakes speaks to the evidence', () => {
+  const t = { games: 1, share: 1, phases: { opening: 1, middlegame: 0, endgame: 0 } };
+  it('says "Seen in 1 game" and no shares under 5 games', async () => {
+    const { themeMeta, topLine } = await import('../lib/games/mistakes');
+    expect(themeMeta(t, 1)).toBe('Seen in 1 game');
+    expect(themeMeta({ ...t, games: 3 }, 4)).toBe('Seen in 3 games');
+    const line = topLine(t, 1, 'Spotting threats').join('');
+    expect(line).toBe('From your first games, the mistake that shows up is spotting threats. A few more games and this gets sharper.');
+    expect(line).not.toMatch(/%|most often/);
+  });
+  it('gives counts and the main phase from 5 games', async () => {
+    const { themeMeta, topLine } = await import('../lib/games/mistakes');
+    const big = { games: 3, share: 3 / 8, phases: { opening: 4, middlegame: 1, endgame: 0 } };
+    expect(themeMeta(big, 8)).toBe('In 3 of 8 games · mostly in the opening');
+    expect(topLine(big, 8, 'Forks')).toEqual(['Your most common mistake is ', 'forks', ': it came up in 3 of 8 games (38%), mostly in the opening.']);
+  });
+});
+
+describe('achievement tiles carry one small line', () => {
+  it('shows the date once earned, "Rated N" for a character, else progress, never the description', async () => {
+    const { ACHIEVEMENTS, tileLine } = await import('../lib/progress/achievements');
+    const games = ACHIEVEMENTS.find((a) => a.id === 'games-25')!;
+    const maya = ACHIEVEMENTS.find((a) => a.portrait)!;
+    const now = new Date(2026, 11, 8).getTime();
+    expect(tileLine(games, new Date(2026, 11, 7).getTime(), null, now)).toBe('7 Dec');
+    expect(tileLine(maya, undefined, null, now)).toMatch(/^Rated \d+$/);
+    expect(tileLine(games, undefined, { games: 1 } as never, now)).toBe('1/25');
+    expect(tileLine(ACHIEVEMENTS.find((a) => a.id === 'checkmate')!, undefined, null, now)).toBe('');
+  });
+});

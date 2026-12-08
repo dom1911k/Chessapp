@@ -8,7 +8,7 @@ export const S3 = [
   lesson('s3-castled', 'Attacking a castled king', 'swords', 'Count attackers against defenders — then open a line.', [
     say(GIFT, 'An attack on the king works when you can bring **more pieces to that side than the defender has**. Count them. Here White has bishop, knight and queen ready to jump in; Black’s king has only pawns for company — the f6 knight, the best defender, is missing.', { arrows: ['?d3h7', '?f3g5', '?d1h5'] }),
     ask(GIFT, 'Which black piece is usually the most important defender of a castled king?', ['The knight on f6', 'The rook on a8', 'The queen on d8'], 0, 'A knight on f6 guards h7 and stops Qh5. When it is gone (traded, chased by e5 or pinned), look for an attack straight away.'),
-    ask(GIFT, 'What do attackers need besides pieces?', ['Open lines toward the king: files, diagonals, or a pawn storm to open them', 'A closed position', 'Trading queens'], 0, 'Pieces need roads. Sacrifices on h7, g7 and f7 are just a violent way to open one. Without open lines an "attack" is only pieces standing near the king.'),
+    ask(GIFT, 'What do attackers need besides pieces?', ['Open lines toward the king: files, diagonals, or a pawn storm to open them', 'A closed position', 'Trading queens'], 0, 'Pieces need roads. Sacrifices on h7, g7 and f7 are just a violent way to open one. Without open lines an “attack” is only pieces standing near the king.'),
     ask(GIFT, 'And when should you NOT attack?', ['When my own king is still in the centre or my pieces are undeveloped', 'When I am ahead in development', 'When their defenders are far away'], 0, 'Finish development first. An attack with three pieces while the rest sleep usually runs out of steam and leaves you worse.'),
   ]),
   lesson('s3-greekgift', 'The Greek gift: Bxh7+', 'gift', 'The most famous sacrifice in chess.', [
@@ -27,7 +27,7 @@ export const S3 = [
     mate('3rkr2/8/8/8/8/7Q/8/4K3 w - - 0 1', 'The **epaulette mate**: the king’s own rooks sit on his shoulders. Find the mate.', 'The queen gives check from two squares in front of the king.', 'Qe6#. The rooks block d8 and f8, the queen covers the rest.'),
   ]),
   lesson('s3-centreking', 'The king caught in the centre', 'king', 'Open the middle before he can castle.', [
-    say(pos(OPERA), 'This is the end of Morphy’s "Opera Game" (Paris 1858). Black never castled; all his pieces are tied up defending. White, a rook down, has everything aimed at the king.', { arrows: ['?d1d8', '?b3b8'] }),
+    say(pos(OPERA), 'This is the end of Morphy’s “Opera Game” (Paris 1858). Black never castled; all his pieces are tied up defending. White, a rook down, has everything aimed at the king.', { arrows: ['?d1d8', '?b3b8'] }),
     play(pos(OPERA), 'Find Morphy’s queen sacrifice.', 'Qb8+', 'The queen gives check on the back rank; only the knight can take.', 'Qb8+!! The knight must capture — and it was the only piece guarding d8.'),
     mate(pos(OPERA + ' Qb8+ Nxb8'), 'Now finish.', 'The rook has an open file to the back rank.', 'Rd8#. Rook and bishop against a king that stayed in the middle.'),
     ask(pos('e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3'), 'What is the general plan against an uncastled king?', ['Open the centre files (trade or sacrifice centre pawns) and develop with threats', 'Attack on the wing with pawns', 'Trade queens'], 0, 'Every open file in the centre is a road to the king. Morphy developed a new piece with every move while his opponent kept answering threats.'),

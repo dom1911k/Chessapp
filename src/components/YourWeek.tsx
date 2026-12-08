@@ -119,6 +119,7 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
         />
         <Tile value={`${w.activeDays}/7`} label="Training days" sub={goalMet ? 'goal met' : `goal ${w.goal} days`} subClass={goalMet ? 'font-semibold text-brand-700 dark:text-brand-500' : undefined} />
       </div>
+      {tab === 'this' && <p className="px-0.5 text-meta text-stone-500 dark:text-stone-400" data-testid="week-rest">A game, a puzzle or a lesson makes a training day. Rest days never reset anything.</p>}
       {extra.length > 0 && (
         <p className="px-0.5 text-small text-stone-500 dark:text-stone-400" data-testid="week-extra">
           {extra.map((e, i) => (

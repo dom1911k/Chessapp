@@ -161,7 +161,7 @@ describe('4.2 · no account XP', () => {
     expect(meets(sky, { ...ctx, peak: 300 })).toBe(true);
     // Someone who reached level 2 before XP went away keeps it.
     expect(meets(sky, { ...ctx, level: 2 })).toBe(true);
-    expect(unlockText(sky)).toBe('Reach 300 on your journey');
+    expect(unlockText(sky)).toBe('300 on the journey');
   });
 
   it('frames come from the Journey; titles are your milestones, old level titles stay for those who had them', async () => {
@@ -195,7 +195,7 @@ describe('4.2 · no account XP', () => {
     const html = renderToStaticMarkup(createElement(RewardsOverlay, { r: rewards, onClose: () => {} }));
     expect(html).toContain('Game rating');
     expect(html).toContain('Accuracy');
-    expect(html.replace(/<!-- -->/g, '')).toContain('Grandpa Tom · 2 new badges');
+    expect(html.replace(/<!-- -->/g, '')).toContain('<b>Grandpa Tom</b> · 2 new badges');
     expect(html).not.toMatch(/\bXP\b|Level up|Level \d|row-level/);
     // Without a game rating (a short game), just the first two tiles.
     const short = renderToStaticMarkup(createElement(RewardsOverlay, { r: { ...(rewards as object), gameRating: undefined } as never, onClose: () => {} }));

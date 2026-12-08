@@ -75,8 +75,9 @@ export function LookPreview({ size = 56 }: { size?: number }) {
   );
 }
 
-/** "Green · Neo-style" for your current board and pieces. */
+/** "Green board · Neo pieces" for your current board and pieces. */
+export const lookLabel = (board: string, pieces: string) => `${/’/.test(board) ? board : `${board} board`} · ${pieces} pieces`;
 export function useLookLabel(): string {
   const s = useSettings();
-  return `${(BOARD_THEMES[s.boardTheme] ?? BOARD_THEMES.green).label} · ${(PIECE_SETS[s.pieceStyle] ?? PIECE_SETS.kaneo).label}`;
+  return lookLabel((BOARD_THEMES[s.boardTheme] ?? BOARD_THEMES.green).label, (PIECE_SETS[s.pieceStyle] ?? PIECE_SETS.kaneo).label);
 }

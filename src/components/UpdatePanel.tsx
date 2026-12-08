@@ -14,9 +14,9 @@ function UpdateBody({ u, onClose }: { u: UpdateInfo; onClose: () => void }) {
       const r = await installUpdate(u, setProgress);
       if (r === 'needs-permission') {
         setProgress(null);
-        setMsg('Allow Chess Coach to install updates (switch on "Allow from this source"), come back, and tap Update again.');
+        setMsg('Allow Chess Coach to install updates (switch on “Allow from this source”), come back, and tap Update again.');
       } else {
-        setMsg('Tap "Update" in the Android window. Your games and progress are kept.');
+        setMsg('Tap “Update” in the Android window. Your games and progress are kept.');
       }
     } catch (e) {
       setProgress(null);

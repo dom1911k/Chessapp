@@ -9,20 +9,22 @@ export interface Badge {
   id: string;
   label: string;
   hint: string;
+  /** After "Next:" on the result sheet: "win with White". */
+  next: string;
 }
 
 /** The same eight feats against every opponent; each can be earned once per opponent. */
 export const BADGES: Badge[] = [
-  { id: 'white', label: 'With White', hint: 'Win with the white pieces' },
-  { id: 'black', label: 'With Black', hint: 'Win with the black pieces' },
+  { id: 'white', label: 'With White', hint: 'Win with the white pieces', next: 'win with White' },
+  { id: 'black', label: 'With Black', hint: 'Win with the black pieces', next: 'win with Black' },
   // Every real game is without help now, so the old "On your own" (id kept) became Comeback.
-  { id: 'clean', label: 'Comeback', hint: 'Win a game you were losing' },
-  { id: 'sharp', label: 'Sharp', hint: 'Win with 85% accuracy or more' },
-  { id: 'quick', label: 'Quick work', hint: 'Win in 30 moves or fewer' },
-  { id: 'mate', label: 'Checkmate', hint: 'Win by checkmate' },
+  { id: 'clean', label: 'Comeback', hint: 'Win a game you were losing', next: 'win from behind' },
+  { id: 'sharp', label: 'Sharp', hint: 'Win with 85% accuracy or more', next: 'win with 85% accuracy' },
+  { id: 'quick', label: 'Quick work', hint: 'Win in 30 moves or fewer', next: 'win in 30 moves' },
+  { id: 'mate', label: 'Checkmate', hint: 'Win by checkmate', next: 'win by checkmate' },
   // And the old "Match play" (id kept) became With a clock.
-  { id: 'match', label: 'With a clock', hint: 'Win a timed game' },
-  { id: 'streak', label: 'Hat-trick', hint: 'Win three games in a row against them' },
+  { id: 'match', label: 'With a clock', hint: 'Win a timed game', next: 'win a timed game' },
+  { id: 'streak', label: 'Hat-trick', hint: 'Win three games in a row against them', next: 'win three in a row' },
 ];
 
 /** Badges this game earns (ignoring ones already held). `streak` is your win run against them including this game. */

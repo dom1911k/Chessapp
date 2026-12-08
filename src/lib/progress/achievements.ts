@@ -1,4 +1,5 @@
 // Achievements: collected forever, never lost. Checked after every activity.
+import { shortDate } from '../dates';
 import { useCelebrate } from '../celebrate';
 import { db, kvGet, kvSet } from '../db';
 import { DRILLS } from '../endgames';
@@ -68,6 +69,14 @@ export function achievementStatus(a: Pick<Achievement, 'progress'>, earnedAt: nu
   const p = s && a.progress ? a.progress(s) : null;
   if (p && p[1] > 1) return `${p[0]} of ${p[1]} so far · ${p[1] - p[0]} to go`;
   return 'Not earned yet';
+}
+
+/** A tile's one small line under the title: the date once earned ("7 Dec"), "Rated 200" for a character, else progress ("1/25"). */
+export function tileLine(a: Pick<Achievement, 'progress' | 'portrait' | 'short'>, earnedAt: number | undefined, s: Stats | null, now = Date.now()): string {
+  if (earnedAt) return shortDate(earnedAt, now);
+  if (a.portrait) return a.short ?? '';
+  const p = s && a.progress ? a.progress(s) : null;
+  return p && p[1] > 1 ? `${p[0]}/${p[1]}` : '';
 }
 
 const count = (n: number, of: (s: Stats) => number) => ({ check: (s: Stats) => of(s) >= n, progress: (s: Stats) => [Math.min(of(s), n), n] as [number, number] });

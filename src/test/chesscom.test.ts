@@ -83,8 +83,8 @@ describe('chess.com import: parsing', () => {
     expect(normalizeTimeControl('1/86400')).toBe('daily');
     expect(timeControlLabel('600+0')).toBe('10 min');
     expect(timeControlLabel('600')).toBe('10 min');
-    expect(timeControlLabel('180+2')).toBe('3 | 2');
-    expect(timeControlLabel('900+10')).toBe('15 | 10');
+    expect(timeControlLabel('180+2')).toBe('3\u2009|\u20092');
+    expect(timeControlLabel('900+10')).toBe('15\u2009|\u200910');
     expect(timeControlLabel('1800+0')).toBe('30 min');
     expect(timeControlLabel('30')).toBe('30 sec');
     expect(timeControlLabel('daily')).toBe('Daily');

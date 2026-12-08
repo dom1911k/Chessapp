@@ -21,9 +21,9 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: 'Your games',
     items: [
-      { icon: <History size={19} />, label: 'Game history', sub: 'Every game with its Game Review', to: { name: 'history' } },
-      { icon: <Target size={19} />, label: 'My mistakes', sub: 'What keeps going wrong, with positions', to: { name: 'mistakes' } },
-      { icon: <Lightbulb size={19} />, label: 'Insights', sub: 'Phase, openings, colour, time of day, speed', to: { name: 'insights' } },
+      { icon: <History size={19} />, label: 'Game history', sub: 'Every game, with its review', to: { name: 'history' } },
+      { icon: <Target size={19} />, label: 'My mistakes', sub: 'Your repeat mistakes', to: { name: 'mistakes' } },
+      { icon: <Lightbulb size={19} />, label: 'Insights', sub: 'Where you win and lose', to: { name: 'insights' } },
       { icon: <Microscope size={19} />, label: 'Analysis board', sub: 'Engine lines and your own variations', to: { name: 'explore', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', orientation: 'white', title: 'Analysis' } },
     ],
   },
@@ -72,8 +72,8 @@ export function MoreScreen() {
         ))}
         <BackupReminder />
         <div className="card divide-y divide-stone-100 overflow-hidden !p-0 dark:divide-white/[0.06]">
-          <Row item={{ icon: <CloudDownload size={19} />, label: 'chess.com import', sub: ccUser ? `Linked to ${ccUser}` : 'Bring in your games (optional, uses the internet)', to: { name: 'settings' } }} onClick={() => push({ name: 'settings' })} />
-          <Row item={{ icon: <Settings size={19} />, label: 'Settings', sub: 'Board, sounds, coach, backup', to: { name: 'settings' } }} onClick={() => push({ name: 'settings' })} />
+          <Row item={{ icon: <CloudDownload size={19} />, label: 'chess.com import', sub: ccUser ? `Linked to ${ccUser}` : 'Bring in your chess.com games', to: { name: 'settings' } }} onClick={() => push({ name: 'settings' })} />
+          <Row item={{ icon: <Settings size={19} />, label: 'Settings', sub: 'Look, sound and backup', to: { name: 'settings' } }} onClick={() => push({ name: 'settings' })} />
         </div>
       </div>
     </div>

@@ -2111,7 +2111,7 @@ async function run([W, H], scheme) {
     await push({ name: 'daily' });
     await p.waitForTimeout(1500);
     const plan = await p.locator('[data-testid="daily-plan"]').textContent().catch(() => null);
-    if (plan !== "Today's plan (~5 min)") errors.push(`daily-short: the plan reads ${plan}`);
+    if (plan !== 'Today’s plan (~5 min)') errors.push(`daily-short: the plan reads ${plan}`);
     await shot('r6-daily-short');
     await p.locator('button:has-text("Start training"), button:has-text("Train some more"), button:has-text("Continue session")').first().click();
     await p.waitForTimeout(3500);
@@ -2376,7 +2376,7 @@ async function run([W, H], scheme) {
     await waitFor(p, ['userTurn'], 60000);
     await p.waitForTimeout(600);
     // No Sam in a real game: the versus card already said who you play and with which colour.
-    if (await p.evaluate(() => /You're playing|You have the (white|black) pieces/.test(document.body.textContent))) errors.push('draw-offer: Sam still opens a real game');
+    if (await p.evaluate(() => /You[’']re playing|You have the (white|black) pieces/.test(document.body.textContent))) errors.push('draw-offer: Sam still opens a real game');
     const drawBtn = p.locator('button[aria-label="Draw"], button:has-text("Draw")').first();
     if (!(await drawBtn.count()) || !(await drawBtn.isDisabled())) errors.push('draw-offer: the Draw button is not there, or on before move 10');
     const offer = () => p.evaluate(() => { const s = window.__play; const g = s.getState().game; s.setState({ game: { ...g, draws: { ...g.draws, pending: 'bot', botCount: (g.draws?.botCount ?? 0) + 1, botAt: g.plies.length } } }); });
@@ -2426,7 +2426,7 @@ async function run([W, H], scheme) {
     const qline = await p.locator('[data-testid="quick-line"]').textContent().catch(() => null);
     if (qline !== `A new opponent near ${rating} every game`) errors.push(`home-quick: the line reads ${qline} (rating ${rating})`);
     const tcs = await p.evaluate(() => [...document.querySelectorAll('[data-testid="quick-tcs"] [role="radio"]')].map((b) => `${b.textContent}${b.getAttribute('aria-checked') === 'true' ? '*' : ''}`).join(','));
-    if (tcs !== '3|2,5 min,10 min*,15|10,30 min') errors.push(`home-quick: the clocks read ${tcs}`);
+    if (tcs !== '3\u2009|\u20092,5 min,10 min*,15\u2009|\u200910,30 min') errors.push(`home-quick: the clocks read ${tcs}`);
     const fits = await p.evaluate(() => [...document.querySelectorAll('[data-testid="quick-tcs"] [role="radio"]')].every((b) => b.scrollWidth <= b.clientWidth + 1));
     if (!fits) errors.push('home-quick: a clock chip is clipped');
     if (!(await p.locator('[data-testid="quick-side"] [data-testid="stranger-avatar"]').count())) errors.push('home-quick: no default avatars');
@@ -2453,7 +2453,7 @@ async function run([W, H], scheme) {
     if (top.title !== 'Quick match' || top.sub !== 'Rated · 15 | 10') errors.push(`quick-game: the top bar reads ${JSON.stringify(top)}`);
     const bar = await p.evaluate((name) => document.body.textContent.includes(name), g.name);
     if (!bar) errors.push('quick-game: the player bar has no username');
-    if (await p.evaluate(() => /You're playing|You have the (white|black) pieces/.test(document.body.textContent))) errors.push('quick-game: Sam opens the game');
+    if (await p.evaluate(() => /You[’']re playing|You have the (white|black) pieces/.test(document.body.textContent))) errors.push('quick-game: Sam opens the game');
     await shot('r7-quick-game');
     // The results sheet: their username and style, Rematch and New opponent, no badge row.
     await p.evaluate(() => window.__play.getState().resign());
@@ -2634,6 +2634,8 @@ async function run([W, H], scheme) {
     await shot('settings');
     await home();
   }
+  // ---- Round 11 QA (opt-in: --only=round11, or any of these names) ----
+  const E = (k) => !!ONLY && (ONLY.includes(k) || ONLY.includes('round11'));
   // ---- Round 9 QA (opt-in: --only=round9, or any of these names) ----
   const N = (k) => !!ONLY && (ONLY.includes(k) || ONLY.includes('round9'));
   /** Effective opacity (the element's and its ancestors') and whether it's on screen. */
@@ -2860,13 +2862,14 @@ async function run([W, H], scheme) {
     await home();
     await p.waitForTimeout(500);
   }
-  if (N('achievements-tiles') || N('achievements-sheet')) {
+  if (N('achievements-tiles') || N('achievements-sheet') || E('achievements-tiles')) {
     await push({ name: 'achievements' });
     await p.waitForTimeout(1400);
     const lily = await p.evaluate(() => [...document.querySelectorAll('[data-testid="achievement-tile"]')].map((t) => t.innerText.replace(/\s+/g, ' ').trim()).find((t) => t.startsWith('Beat Lily')));
     if (lily !== 'Beat Lily Rated 200') errors.push(`achievements-tiles: Lily's tile reads ${JSON.stringify(lily)}`);
-    const tall = await p.evaluate(() => [...document.querySelectorAll('[data-testid="achievement-tile"] span.line-clamp-2')].filter((e) => e.getBoundingClientRect().height > parseFloat(getComputedStyle(e).lineHeight) * 2 + 1).length);
-    if (tall) errors.push(`achievements-tiles: ${tall} descriptions run past two lines`);
+    // Round 11: a title and at most one small line (a date, "Rated N" or "n/m"), never the description.
+    const odd = await p.evaluate(() => [...document.querySelectorAll('[data-testid="achievement-tile"]')].map((t) => [...t.querySelectorAll(':scope > span')].map((s) => s.innerText.trim()).filter(Boolean)).filter((x) => x.length > 2 || (x[1] && !/^(\d{1,2} [A-Z][a-z]{2}( \d{4})?|Rated \d+|\d+\/\d+)$/.test(x[1]))));
+    if (odd.length) errors.push(`achievements-tiles: ${odd.length} tiles carry more than a title and one small line, e.g. ${JSON.stringify(odd[0])}`);
     await shot('achievements-tiles');
     await p.locator('[data-testid="achievement-tile"]', { hasText: 'Regular' }).first().click();
     await p.waitForTimeout(700);
@@ -3133,6 +3136,77 @@ async function run([W, H], scheme) {
     }
     await home();
     await p.waitForTimeout(600);
+  }
+
+  // Round 11, Phase 2: the copy.
+  if (E('more-subtitles')) {
+    await p.evaluate(() => window.__nav.getState().setTab('more'));
+    await p.waitForTimeout(1200);
+    const txt = await p.evaluate(() => document.body.innerText);
+    for (const want of ['Every game, with its review', 'Your repeat mistakes', 'Where you win and lose', 'Bring in your chess.com games', 'Boards, pieces and sounds'])
+      if (!txt.includes(want)) errors.push(`more-subtitles: "${want}" is missing`);
+    if (/—|!/.test(await p.evaluate(() => [...document.querySelectorAll('.card button .text-meta, .card button .text-small')].map((e) => e.innerText).join(' ')))) errors.push('more-subtitles: a subtitle has an em dash or "!"');
+    await shot('more-subtitles');
+    await home();
+  }
+  if (E('puzzles-hub-meta')) {
+    await p.evaluate(() => window.__nav.getState().setTab('puzzles'));
+    await p.waitForTimeout(1800);
+    const meta = await p.evaluate(() => [...document.querySelectorAll('p')].map((e) => e.innerText.trim()).find((t) => /^Rating \d/.test(t)) ?? null);
+    if (!/^Rating \d+ · Best \d+$/.test(meta ?? '')) errors.push(`puzzles-hub-meta: the meta line reads ${JSON.stringify(meta)}`);
+    const rush = await p.evaluate(() => ['3', '5', 'survival'].map((m) => document.querySelector(`[data-testid="rush-${m}"]`)?.innerText.replace(/\s+/g, ' ').trim()));
+    if (rush.some((t) => !t || /Try it|Best 0/.test(t))) errors.push(`puzzles-hub-meta: the Rush tiles read ${JSON.stringify(rush)}`);
+    const today = await p.evaluate(() => document.querySelector('[data-testid="today-card"]')?.innerText ?? '');
+    if (!/New every day/.test(today) || !/Picked for your weak spots/.test(today)) errors.push(`puzzles-hub-meta: the Today card reads ${JSON.stringify(today)}`);
+    if (/beat your best/.test(await p.evaluate(() => document.body.innerText))) errors.push('puzzles-hub-meta: "beat your best" is still there');
+    await shot('puzzles-hub-meta');
+    await home();
+  }
+  if (E('mistakes-early')) {
+    await newLegal();
+    await push({ name: 'mistakes' });
+    await p.waitForTimeout(1800);
+    const m = await p.evaluate(() => ({
+      top: document.querySelector('[data-testid="mistakes-top"]')?.innerText ?? null,
+      meta: [...document.querySelectorAll('[data-testid="theme-meta"]')].map((e) => e.innerText),
+      sub: [...document.querySelectorAll('header')].map((h) => h.innerText).find((t) => /My mistakes/.test(t)) ?? null,
+      pct: [...document.querySelectorAll('.card')].some((c) => /When they happen/.test(c.innerText) && /%/.test(c.innerText)),
+    }));
+    if (!/^From your first games, the mistake that shows up is .+\. A few more games and this gets sharper\.$/.test(m.top ?? '')) errors.push(`mistakes-early: Sam says ${JSON.stringify(m.top)}`);
+    if (!m.meta.length || m.meta.some((t) => !/^Seen in \d+ games?$/.test(t))) errors.push(`mistakes-early: the cards read ${JSON.stringify(m.meta)}`);
+    if (!/From 1 game/.test(m.sub)) errors.push(`mistakes-early: the header reads ${JSON.stringify(m.sub)}`);
+    if (m.pct) errors.push('mistakes-early: "When they happen" shows percentages from one game');
+    await shot('mistakes-early');
+    await home();
+  }
+  if (E('collection-boards')) {
+    await push({ name: 'collection' });
+    await p.waitForTimeout(1500);
+    const c = await p.evaluate(() => ({
+      tap: /tap to use/i.test(document.body.innerText),
+      locks: [...document.querySelectorAll('[data-testid="unlock-line"]')].map((e) => e.innerText.trim()),
+      inUse: [...document.querySelectorAll('.card')].filter((e) => /In use/.test(e.innerText)).length,
+    }));
+    if (c.tap) errors.push('collection-boards: "Tap to use" is still on a tile');
+    if (c.inUse !== 1) errors.push(`collection-boards: ${c.inUse} tiles say In use`);
+    const journey = c.locks.filter((t) => /journey/.test(t));
+    if (!journey.length || journey.some((t) => !/^\d+ on the journey$/.test(t))) errors.push(`collection-boards: the locked lines read ${JSON.stringify(journey)}`);
+    await shot('collection-boards');
+    await home();
+  }
+  if (E('daily-plan')) {
+    await push({ name: 'daily' });
+    await p.waitForTimeout(1800);
+    const d = await p.evaluate(() => ({
+      plan: document.querySelector('[data-testid="daily-plan"]')?.parentElement?.innerText ?? '',
+      goal: [...document.querySelectorAll('.card .text-meta')].map((e) => e.innerText.trim()).find((t) => /days this week/.test(t)) ?? null,
+      para: [...document.querySelectorAll('p')].map((e) => e.innerText).find((t) => /come back after/.test(t)) ?? null,
+    }));
+    if (/No reviews due/.test(d.plan)) errors.push('daily-plan: the plan still lists "No reviews due"');
+    if (!/^\d+ of \d+ days this week$/.test(d.goal ?? '')) errors.push(`daily-plan: the goal line reads ${JSON.stringify(d.goal)}`);
+    if (d.para !== 'Mistakes from your games and puzzles come back after 1, 3, 7, 14 and 30 days. Get one wrong and it starts over.') errors.push(`daily-plan: the paragraph reads ${JSON.stringify(d.para)}`);
+    await shot('daily-plan');
+    await home();
   }
 
   if (want('collection')) {

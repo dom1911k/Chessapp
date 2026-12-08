@@ -82,7 +82,7 @@ export function describeThreat(fen: string, analysis: AnalysisResult | null): Th
 /** A short note when the bot's last move creates a threat against you (static, no engine). */
 export function botMoveNote(fenBefore: string, fenAfter: string, botUci: string, me: Color, who = 'the bot'): ThreatInfo | null {
   const Who = who[0].toUpperCase() + who.slice(1);
-  const whose = who === 'the bot' ? "the bot’s" : `${who}'s`;
+  const whose = who === 'the bot' ? "the bot’s" : `${who}’s`;
   const c = new Chess(fenAfter);
   if (c.isGameOver()) return null;
   const to = botUci.slice(2, 4);

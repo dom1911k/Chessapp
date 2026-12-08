@@ -125,12 +125,12 @@ export function unlockText(u: Unlock): string {
     case 'level':
       return `Reach level ${u.n}`;
     case 'rating':
-      return `Reach ${u.n} on your journey`;
+      return `${u.n} on the journey`;
     case 'achievement':
       return `Achievement: ${u.label}`;
     case 'challenge': {
       const o = OPPONENTS.find((x) => x.id === u.opponentId);
-      return `Complete ${o?.name}'s challenge`;
+      return `Complete ${o?.name}’s challenge`;
     }
     case 'gold':
       return `Master ${u.n} skill${u.n === 1 ? '' : 's'} (Insights › Skills)`;

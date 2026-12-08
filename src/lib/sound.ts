@@ -107,7 +107,7 @@ export const SOUND_PACKS: Record<string, SoundPack> = {
   },
   deep: {
     label: 'Heavy wood',
-    description: 'Weighted tournament pieces with a deep, round "thock".',
+    description: 'Weighted tournament pieces with a deep, round “thock”.',
     modes: [[105, 0.56, 0.036], [290, 0.38, 0.026], [740, 0.13, 0.014], [1500, 0.04, 0.007]],
     contact: { amp: 0.12, freq: 1400 },
     warmth: 2600,
