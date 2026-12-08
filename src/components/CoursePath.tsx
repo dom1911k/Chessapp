@@ -63,7 +63,7 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
             <div key={ch.id} className="relative">
               <span
                 className={`absolute top-3 -left-[17px] flex h-5 w-5 items-center justify-center rounded-full text-caption font-bold ring-4 ring-stone-100 dark:ring-stone-950 ${
-                  isDone ? 'bg-brand-700 text-white' : isOpen ? 'bg-hue-amber-400 text-white' : 'bg-stone-300 text-stone-500 dark:bg-stone-700'
+                  isDone ? 'bg-brand-700 text-white' : isOpen ? 'bg-hue-amber-400 text-hue-amber-950' : 'bg-stone-300 text-stone-700 dark:bg-stone-700 dark:text-stone-300'
                 }`}
               >
                 {isDone ? <Check size={12} strokeWidth={3} /> : i + 1}

@@ -28,7 +28,7 @@ export const RC: Record<ReviewClass, { label: string; symbol: string; color: str
   inaccuracy: { label: 'Inaccuracy', symbol: '?!', color: '#f7c045', ink: '#9a6c07', inkDark: '#f7c045', verdict: 'is an inaccuracy' },
   mistake: { label: 'Mistake', symbol: '?', color: '#ffa459', ink: '#bf5600', inkDark: '#ffa459', verdict: 'is a mistake' },
   miss: { label: 'Miss', symbol: '✕', color: '#ff7769', ink: '#c8374a', inkDark: '#ff7769', verdict: 'is a miss' },
-  blunder: { label: 'Blunder', symbol: '??', color: '#fa412d', ink: '#d1321f', inkDark: '#ff5a45', verdict: 'is a blunder' },
+  blunder: { label: 'Blunder', symbol: '??', color: '#fa412d', ink: '#c42d1b', inkDark: '#ff5a45', verdict: 'is a blunder' },
 };
 /** How bad a class is (higher = worse), for "at least a mistake" comparisons. */
 const SEVERITY: Record<ReviewClass, number> = { brilliant: 0, great: 0, best: 0, excellent: 0, book: 0, good: 1, inaccuracy: 2, mistake: 3, miss: 3, blunder: 4 };
