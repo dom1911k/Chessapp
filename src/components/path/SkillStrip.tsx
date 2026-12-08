@@ -3,7 +3,7 @@
 // next tier filling with this solve's +1. It replaces the old per-theme mastery.
 import { useEffect, useState } from 'react';
 import { Glyph } from '../Glyph';
-import { TIERS, skillForThemes, skillStates, type Skill, type SkillState, type Tier } from '../../lib/rewards/skills';
+import { TIERS, tierInk, skillForThemes, skillStates, type Skill, type SkillState, type Tier } from '../../lib/rewards/skills';
 import { useNav } from '../../lib/nav';
 
 export function SkillStrip({ themes }: { themes: string[] }) {
@@ -37,8 +37,8 @@ export function SkillStrip({ themes }: { themes: string[] }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-1.5 text-small">
-          <b className="truncate">{skill.name}</b>
-          <span className={`text-meta font-bold ${s.tier === 0 ? 'text-stone-500 dark:text-stone-400' : ''} ${tierUp ? 'animate-pop' : ''}`} style={s.tier ? { color: TIERS[s.tier].color } : undefined}>
+          <b className="min-w-0 leading-tight">{skill.name}</b>
+          <span className={`shrink-0 text-meta font-bold ${tierInk(s.tier).className} ${tierUp ? 'animate-pop' : ''}`} style={tierInk(s.tier).style}>
             {s.tier === 0 ? 'Getting started' : TIERS[s.tier].name}
           </span>
           <span className="ml-auto shrink-0 text-meta font-extrabold text-brand-700 dark:text-brand-500">+1</span>

@@ -472,7 +472,7 @@ function ChallengeCard({ opponentId, badges, open, done }: { opponentId: string;
           ))}
         </div>
         <div className="flex-1">
-          <div className="flex items-center gap-1 text-label font-bold text-gold-500 uppercase">
+          <div className="flex items-center gap-1 text-label font-bold text-[#8a6416] uppercase dark:text-gold-500">
             {done ? <Check size={12} strokeWidth={3} /> : open ? <Trophy size={12} /> : <Lock size={12} />} Special challenge
           </div>
           <div className="font-semibold leading-tight">{open ? ch.title : `${Math.min(badges, CHALLENGE_BADGES)} of ${CHALLENGE_BADGES} badges`}</div>

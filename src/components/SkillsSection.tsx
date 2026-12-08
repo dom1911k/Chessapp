@@ -7,7 +7,7 @@ import { Glyph } from './Glyph';
 import { Dialog } from './ui';
 import { useNav } from '../lib/nav';
 import { getCareer, type TacticCounts } from '../lib/rewards/career';
-import { BRANCHES, SKILLS, skillStates, TIERS, type Skill, type SkillState } from '../lib/rewards/skills';
+import { BRANCHES, SKILLS, skillStates, TIERS, tierInk, type Skill, type SkillState } from '../lib/rewards/skills';
 import { THEME_SETS } from '../lib/puzzles/themes';
 
 /** A medal-coloured skill node with a progress ring. */
@@ -99,7 +99,7 @@ export function SkillsSection() {
             <p className="text-stone-600 dark:text-stone-300">{open.description}</p>
             <div>
               <div className="mb-1 flex justify-between text-body font-semibold">
-                <span style={{ color: st.tier ? TIERS[st.tier].color : undefined }}>{TIERS[st.tier].name}</span>
+                <span className={tierInk(st.tier).className} style={tierInk(st.tier).style}>{TIERS[st.tier].name}</span>
                 <span className="text-stone-500 dark:text-stone-400">{st.tier === 3 ? `${st.points} points` : `${st.points} / ${TIERS[(st.tier + 1) as 1 | 2 | 3].points} for ${TIERS[(st.tier + 1) as 1 | 2 | 3].name}`}</span>
               </div>
               <div className="h-2.5 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">

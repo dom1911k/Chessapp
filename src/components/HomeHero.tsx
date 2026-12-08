@@ -87,7 +87,7 @@ export function HomeHero({ right }: { right?: ReactNode }) {
           <span
             title={line}
             className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-body font-bold tabular-nums transition-colors ${
-              streak && doneToday ? 'bg-hue-orange-500/15 text-hue-orange-600 dark:text-hue-orange-400' : 'bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-300'
+              streak && doneToday ? 'bg-hue-orange-500/15 text-hue-orange-800 dark:text-hue-orange-400' : 'bg-stone-200 text-stone-600 dark:bg-stone-800 dark:text-stone-300'
             }`}
           >
             <Flame

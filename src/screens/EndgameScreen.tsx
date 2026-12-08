@@ -206,8 +206,8 @@ export function EndgameScreen({ drillId }: { drillId: string }) {
       <Header title={drill.title} back />
       <div className="board-split mx-auto w-full max-w-xl flex-1 space-y-3 overflow-y-auto pb-4 land:max-w-6xl">
         <div className="flex items-center justify-between px-3 text-body">
-          <span className="font-semibold"><Target size={15} className="mr-1 inline -translate-y-px text-brand-700" />{drill.goalText}</span>
-          <span className={myMoves >= drill.maxMoves - 3 ? 'font-bold text-danger-700' : 'text-stone-500'}>
+          <span className="font-semibold"><Target size={15} className="mr-1 inline -translate-y-px text-ok" />{drill.goalText}</span>
+          <span className={myMoves >= drill.maxMoves - 3 ? 'font-bold text-bad' : 'text-stone-500'}>
             Move {Math.min(myMoves + (movable ? 1 : 0), drill.maxMoves)}/{drill.maxMoves}
           </span>
         </div>

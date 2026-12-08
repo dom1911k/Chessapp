@@ -46,7 +46,7 @@ export function PreMatch({ c }: { c: CupState }) {
               <span className="max-w-full truncate text-body font-bold">{myName}</span>
               <span className="text-small text-stone-500 tabular-nums">{getPlayerRating()}</span>
             </div>
-            <span className="text-small font-extrabold tracking-wider text-stone-400 uppercase">vs</span>
+            <span className="text-small font-extrabold tracking-wider text-stone-500 uppercase">vs</span>
             <div className="flex min-w-0 flex-col items-center gap-1.5">
               <PlayerAvatar c={c} id={opp} size={64} />
               <span className="max-w-full truncate text-body font-bold" data-testid="prematch-name">

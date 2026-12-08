@@ -40,7 +40,7 @@ export function BoardFlash({ flash, orientation }: { flash: { id: number; kind: 
         <span className="animate-flash-mark absolute flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-b from-hue-lime-400 to-brand-600 text-body text-white shadow-lg ring-2 ring-white" style={{ left: `calc(${at.left} + 5.2%)`, top: `calc(${at.top} - 5.2%)` }}>
           ★
         </span>
-        <span className="animate-flash-chip absolute rounded-full bg-white px-2.5 py-0.5 text-meta font-extrabold whitespace-nowrap text-brand-700 shadow-md ring-1 ring-black/5" style={{ ...at, ...chipX(col), top: `calc(${at.top} - ${parseFloat(String(at.top)) < 14 ? '-9' : '18'}%)` }}>
+        <span className="surface-light animate-flash-chip absolute rounded-full bg-white px-2.5 py-0.5 text-meta font-extrabold whitespace-nowrap text-ok shadow-md ring-1 ring-black/5" style={{ ...at, ...chipX(col), top: `calc(${at.top} - ${parseFloat(String(at.top)) < 14 ? '-9' : '18'}%)` }}>
           Best move
         </span>
       </div>

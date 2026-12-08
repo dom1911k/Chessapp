@@ -12,7 +12,7 @@ import type { CupSummary } from '../meta';
 
 /** Gold for cup things: #f2b51c fills; small caps labels in #e3b341 (a deeper gold on light). */
 export const GOLD = '#f2b51c';
-export const goldText = 'text-[#a8780a] dark:text-[#e3b341]';
+export const goldText = 'text-[#8a6416] dark:text-[#e3b341]';
 
 /** "YOUR CUP", "GOLD CUP · SEMI-FINAL". */
 export function GoldLabel({ children, className = '' }: { children: ReactNode; className?: string }) {

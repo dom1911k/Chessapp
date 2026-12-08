@@ -174,9 +174,9 @@ export function ProfileScreen() {
                   )}
                 </div>
                 <div className="mt-1.5 grid grid-cols-3 text-center text-body">
-                  <span><b className="text-brand-700">{p.score.w}</b> won</span>
+                  <span><b className="text-ok">{p.score.w}</b> won</span>
                   <span><b>{p.score.d}</b> drawn</span>
-                  <span><b className="text-danger-700">{p.score.l}</b> lost</span>
+                  <span><b className="text-bad">{p.score.l}</b> lost</span>
                 </div>
               </div>
               <div className="card !p-3">

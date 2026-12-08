@@ -365,7 +365,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
           {/* A cup game: where it leaves you comes first (round 10). */}
           {cup && (
             <div className="mb-3 text-center" data-testid="results-cup">
-              <div className="text-label font-extrabold text-[#a8780a] uppercase dark:text-[#e3b341]">{cup.label}</div>
+              <div className="text-label font-extrabold text-[#8a6416] uppercase dark:text-[#e3b341]">{cup.label}</div>
               <div className="mt-0.5 text-h2 font-extrabold tracking-[-0.02em]" data-testid="results-cup-line">
                 {cup.line}
               </div>
@@ -403,7 +403,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               <span className={`relative rounded-md ${ring(theyWon)}`}>
                 {theyWon && crown}
                 {r.firstWin && o && (
-                  <span ref={ref('beaten')} data-tf="rotate(-12deg)" className="pp-hide absolute -top-2 -right-3 z-10 rounded-md border-2 border-danger-700 bg-white/90 px-1.5 text-label font-extrabold text-danger-700 uppercase opacity-0 shadow dark:bg-stone-900/90" style={{ transform: 'rotate(-12deg)' }}>
+                  <span ref={ref('beaten')} data-tf="rotate(-12deg)" className="pp-hide absolute -top-2 -right-3 z-10 rounded-md border-2 border-danger-700 bg-white/90 px-1.5 text-label font-extrabold text-bad uppercase dark:border-danger-300 opacity-0 shadow dark:bg-stone-900/90" style={{ transform: 'rotate(-12deg)' }}>
                     Beaten
                   </span>
                 )}
@@ -417,7 +417,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                   </span>
                 )}
               </span>
-              <span className="w-full truncate text-center text-meta font-semibold text-stone-600 dark:text-stone-300" data-testid="results-opponent">{o ? o.name : r.stranger ? r.stranger.name : 'Bot'}</span>
+              <span className="w-full text-center text-meta leading-tight font-semibold text-stone-600 [overflow-wrap:anywhere] dark:text-stone-300" data-testid="results-opponent">{o ? o.name : r.stranger ? r.stranger.name : 'Bot'}</span>
             </div>
           </div>
 

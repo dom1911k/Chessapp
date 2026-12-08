@@ -65,7 +65,7 @@ function GameTopBar({ onMenu }: { onMenu: () => void }) {
     `${coachLevelLabel(g.coach)} · practice`
   ) : g.cup ? (
     <>
-      <span className="font-semibold text-[#b8860b] dark:text-[#e3b341]" data-testid="game-cup">
+      <span className="font-semibold text-[#8a6416] dark:text-[#e3b341]" data-testid="game-cup">
         {cupLabel(g.cup)}
       </span>
       {g.timeControl ? ` · ${timeControlLabel(g.timeControl)}` : ''}

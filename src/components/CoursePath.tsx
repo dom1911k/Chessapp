@@ -101,7 +101,7 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
                           <span className="block text-body font-semibold">{s.label}</span>
                           <span className="block text-meta text-stone-500">{sub}</span>
                         </span>
-                        <span className={done ? 'text-brand-700' : 'text-stone-300'}>{done ? <CircleCheck size={18} /> : <ChevronRight size={18} />}</span>
+                        <span className={done ? 'text-ok' : 'text-stone-300'}>{done ? <CircleCheck size={18} /> : <ChevronRight size={18} />}</span>
                       </button>
                     );
                   })}

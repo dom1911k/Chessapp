@@ -156,7 +156,7 @@ export function CoachCard({ safetyMessages, onHistory }: { safetyMessages: strin
       {/* (Not while a question is open: "your knight is undefended" would answer it.) */}
       {!s.precheck && !s.quiz && safetyMessages.length > 0 && settings.safetyOverlay && (
         <p className="flex items-start gap-1.5 px-1 text-small text-stone-600 dark:text-stone-300">
-          <ShieldCheck size={15} className="mt-0.5 shrink-0 text-brand-700" />
+          <ShieldCheck size={15} className="mt-0.5 shrink-0 text-ok" />
           {safetyMessages.join(' ')}
         </p>
       )}
@@ -191,18 +191,18 @@ export function QuizBubble() {
   const res = q.result;
   return (
     <div className="surface-light rounded-[10px] bg-[#eef6e6] px-3.5 py-3 text-item leading-snug text-[#312e2b] ring-1 ring-brand-500/50 animate-pop" data-testid="quiz" data-state={res ? (res.ok ? 'right' : 'wrong') : 'open'}>
-      <div className="mb-1 flex items-center gap-1 text-label font-bold text-brand-700 uppercase">
+      <div className="mb-1 flex items-center gap-1 text-label font-bold text-ok uppercase">
         <CircleHelp size={12} /> Quick question
       </div>
       <p>{q.prompt}</p>
       {res ? (
         <p className="mt-1.5 flex items-start gap-1.5 font-semibold" data-testid="quiz-result">
-          {res.ok ? <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-brand-700" /> : <X size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-danger-600" />}
+          {res.ok ? <Check size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-ok" /> : <X size={16} strokeWidth={3} className="mt-0.5 shrink-0 text-danger-600" />}
           <span>{res.ok ? 'Right. ' : 'Not quite. '}{q.why}</span>
         </p>
       ) : (
         <div className="mt-2 flex justify-end">
-          <button className="rounded-[8px] bg-brand-500/15 px-3 py-1.5 text-small font-bold text-brand-700 press" onClick={skip} data-testid="quiz-skip">Skip</button>
+          <button className="rounded-[8px] bg-brand-500/15 px-3 py-1.5 text-small font-bold text-ok press" onClick={skip} data-testid="quiz-skip">Skip</button>
         </div>
       )}
     </div>

@@ -76,7 +76,7 @@ export function CustomPuzzlesScreen() {
                 <Medallion name={q.icon} tint="gold" size={34} />
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{q.label}</span>
-                  <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{q.sub}</span>
+                  <span className="block text-meta text-stone-500 dark:text-stone-400">{q.sub}</span>
                 </span>
                 <ChevronRight size={16} className="text-stone-400" />
               </button>
@@ -109,10 +109,10 @@ export function CustomPuzzlesScreen() {
                     <Medallion name={t.icon} size={34} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{t.label}</span>
-                      <span className="block truncate text-meta text-stone-500">{t.description}</span>
+                      <span className="block text-meta text-stone-500">{t.description}</span>
                       {s && s.solved > 0 && <span className="mt-0.5 block text-meta font-semibold text-stone-500 dark:text-stone-400">{s.solved} solved</span>}
                     </span>
-                    {pct !== null && <span className={`text-meta font-bold ${pct >= 70 ? 'text-brand-700' : pct < 45 ? 'text-danger-700' : 'text-stone-500'}`}>{pct}%</span>}
+                    {pct !== null && <span className={`text-meta font-bold ${pct >= 70 ? 'text-ok' : pct < 45 ? 'text-bad' : 'text-stone-500'}`}>{pct}%</span>}
                     {counts[t.id] ? <span className="text-meta text-stone-500">{counts[t.id] >= 1000 ? `${(counts[t.id] / 1000).toFixed(1)}k` : counts[t.id]}</span> : null}
                     <ChevronRight size={16} className="text-stone-400" />
                   </button>

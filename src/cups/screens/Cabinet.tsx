@@ -33,7 +33,7 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
                     <CupTrophy tier={t} size={52} lit={n > 0} className={n > 0 ? 'drop-shadow-[0_4px_8px_rgba(0,0,0,.5)]' : 'opacity-70'} />
                     {n > 1 && <span className="absolute -top-1 -right-2 rounded-full bg-[#f2b51c] px-1.5 text-caption font-extrabold text-[#3a2a00]">×{n}</span>}
                   </span>
-                  <span className={`mt-1 text-caption leading-tight font-bold ${n > 0 ? 'text-[#f7e2b0]' : 'text-[#bfa98a]/55'}`}>{tierInfo(t).name.replace(' Cup', '')}</span>
+                  <span className={`mt-1 text-caption leading-tight font-bold ${n > 0 ? 'text-[#f7e2b0]' : 'text-[#a88f72]'}`}>{tierInfo(t).name.replace(' Cup', '')}</span>
                 </div>
               );
             })}
@@ -67,7 +67,7 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
                       <span className="block font-semibold">
                         {tierInfo(h.tier as CupTier)?.name ?? 'Cup'} · {PLACE[h.place]}
                       </span>
-                      <span className="block truncate text-meta text-stone-500 dark:text-stone-400">
+                      <span className="block text-meta text-stone-500 dark:text-stone-400">
                         {[h.perf !== undefined ? `perf. ${h.perf}` : '', new Date(h.endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}
                       </span>
                     </span>
@@ -83,7 +83,7 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
             {QUIRKS.map((q) => {
               const on = (meta.codex[q.id]?.beaten ?? 0) > 0;
               return (
-                <span key={q.id} className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-meta font-semibold ${on ? 'bg-[#f2b51c]/20 text-stone-800 ring-1 ring-[#f2b51c]/50 dark:text-[#f7e2b0]' : 'bg-stone-100 text-stone-400 dark:bg-white/[0.04] dark:text-stone-500'}`} data-on={on || undefined}>
+                <span key={q.id} className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-meta font-semibold ${on ? 'bg-[#f2b51c]/20 text-stone-800 ring-1 ring-[#f2b51c]/50 dark:text-[#f7e2b0]' : 'bg-stone-100 text-stone-500 dark:bg-white/[0.04] dark:text-stone-400'}`} data-on={on || undefined}>
                   <TypeIcon type={q.id} size={12} />
                   {q.name}
                 </span>
@@ -122,7 +122,7 @@ function CupRow({ t }: { t: CupTier }) {
       <CupTrophy tier={t} size={36} lit={wins.length > 0} className="shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block font-bold">{tierName(t)}</span>
-        <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{parts.join(' · ')}</span>
+        <span className="block text-meta text-stone-500 dark:text-stone-400">{parts.join(' · ')}</span>
       </span>
       <Stars have={meta.stars[t] ?? [false, false, false]} />
     </div>

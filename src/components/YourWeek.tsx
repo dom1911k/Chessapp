@@ -180,7 +180,7 @@ function Tile({ value, label, sub, trend, subClass }: { value: ReactNode; label:
 /** "+42" in a green chip; a drop in a neutral one. */
 function Delta({ n, small = false, className = '' }: { n: number; small?: boolean; className?: string }) {
   return (
-    <span className={`shrink-0 rounded-[6px] px-1.5 font-bold tabular-nums ${small ? 'py-px text-meta' : 'py-0.5 text-item'} ${n > 0 ? 'bg-brand-500/15 text-brand-700 dark:text-brand-500' : 'bg-stone-200 text-stone-600 dark:bg-white/10 dark:text-stone-300'} ${className}`}>
+    <span className={`shrink-0 rounded-[6px] px-1.5 font-bold tabular-nums ${small ? 'py-px text-meta' : 'py-0.5 text-item'} ${n > 0 ? 'bg-brand-500/15 text-brand-700 dark:text-[#9fd36b]' : 'bg-stone-200 text-stone-600 dark:bg-white/10 dark:text-stone-300'} ${className}`}>
       {signed(n)}
     </span>
   );

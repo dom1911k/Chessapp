@@ -25,7 +25,7 @@ import { CcRatingStart } from './CcRatingStart';
 
 /** A small green "chess.com" tag. */
 export function ChessComBadge({ className = '' }: { className?: string }) {
-  return <span className={`inline-flex items-center rounded bg-chesscom px-1 py-px align-middle text-caption font-bold leading-tight tracking-normal text-white normal-case ${className}`}>chess.com</span>;
+  return <span data-art className={`inline-flex items-center rounded bg-chesscom px-1 py-px align-middle text-caption font-bold leading-tight tracking-normal text-white normal-case ${className}`}>chess.com</span>;
 }
 
 /** "Analysing your chess.com games · 12 of 40" — never blocks anything. */
@@ -90,10 +90,10 @@ export function ChessComCard() {
           {imp.syncing ? <RefreshCw size={16} className="animate-spin" /> : <CloudDownload size={16} />} Sync now
         </button>
       </div>
-      {name && !ok && <p className="text-meta text-danger-700">Usernames have 3–25 letters, digits, "_" or "-".</p>}
+      {name && !ok && <p className="text-meta text-bad">Usernames have 3–25 letters, digits, "_" or "-".</p>}
       <Toggle checked={s.ccAutoSync} onChange={(v) => s.set({ ccAutoSync: v })} label="Sync automatically when you open the app (only when online)" />
       {imp.error && (
-        <p className="flex items-start gap-1.5 text-body text-danger-700">
+        <p className="flex items-start gap-1.5 text-body text-bad">
           <TriangleAlert size={15} className="mt-0.5 shrink-0" /> {imp.error}
         </p>
       )}
@@ -112,7 +112,7 @@ export function ChessComCard() {
         (confirmClear ? (
           <div className="flex gap-2">
             <button className="btn-secondary flex-1" onClick={() => setConfirmClear(false)}>Keep them</button>
-            <button className="btn-secondary flex-1 !text-danger-700" onClick={() => void clearImports().then(() => setConfirmClear(false))}>Delete imported games</button>
+            <button className="btn-secondary flex-1 !text-bad" onClick={() => void clearImports().then(() => setConfirmClear(false))}>Delete imported games</button>
           </div>
         ) : (
           <button className="text-meta text-stone-500 underline" onClick={() => setConfirmClear(true)}>Remove imported games from this phone</button>
@@ -145,7 +145,7 @@ export function LastChessComGames() {
           <ChessComBadge /> Your last chess.com games
         </span>
         <span className="text-meta text-stone-500">
-          last {games.length}: <b className="text-brand-700">{w}W</b> {d ? `${d}D ` : ''}<b className="text-danger-700">{l}L</b>
+          last {games.length}: <b className="text-ok">{w}W</b> {d ? `${d}D ` : ''}<b className="text-bad">{l}L</b>
         </span>
       </div>
       <div className="flex gap-1">

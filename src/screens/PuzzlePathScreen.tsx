@@ -217,7 +217,7 @@ function TrophyCard({ board, x, y, record, onClose }: { board: number; x: number
   const left = Math.max(12, Math.min(innerWidth - W - 12, x - W / 2));
   const when = st ? (([yy, mm, dd]) => new Date(yy, mm - 1, dd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))(st.done.split('-').map(Number)) : '';
   return (
-    <div ref={el} className="fixed z-30 rounded-2xl bg-white px-4 py-3 text-[#312e2b] shadow-[0_10px_28px_rgba(0,0,0,.4)]" style={{ left, top: Math.max(64, y - 132), width: W }} onClick={onClose} data-testid="trophy-card">
+    <div ref={el} className="surface-light fixed z-30 rounded-2xl bg-white px-4 py-3 text-[#312e2b] shadow-[0_10px_28px_rgba(0,0,0,.4)]" style={{ left, top: Math.max(64, y - 132), width: W }} onClick={onClose} data-testid="trophy-card">
       <b className="block text-title font-extrabold">{boardName(board)} board</b>
       <span className="block text-small text-stone-500">Finished{when ? ` ${when}` : ''}</span>
       {st && (

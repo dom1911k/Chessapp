@@ -136,7 +136,7 @@ function ThemeRow({ t, total, max, open, onToggle }: { t: MistakeTheme; total: n
             <div key={`${e.gameId}:${e.ply}`} className="rounded-xl bg-stone-50 p-2 dark:bg-stone-800/50">
               <div className="flex items-center gap-2">
                 <button className="min-w-0 flex-1 text-left text-body" onClick={() => setPeek(peek === k ? null : k)}>
-                  <span className={`font-bold ${e.cls === 'blunder' ? 'text-danger-700' : 'text-warn-700'}`}>
+                  <span className={`font-bold ${e.cls === 'blunder' ? 'text-bad' : 'text-warn-700'}`}>
                     {Math.floor(e.ply / 2) + 1}{e.color === 'w' ? '.' : '…'} {e.san}
                   </span>
                   {e.better && <span className="text-stone-500"> — better {e.better}</span>}

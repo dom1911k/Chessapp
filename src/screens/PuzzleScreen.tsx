@@ -170,6 +170,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
   const streak = path?.streak ?? 0;
   const yoursEmpty = empty && mode.kind === 'yours';
 
+  const peakChip = <span className="chip gap-1 bg-gold-300/50 text-stone-800 dark:bg-gold-500/25 dark:text-gold-300"><Trophy size={12} /> Highest rating</span>;
   return (
     <div className="flex h-full flex-col">
       <Header
@@ -252,10 +253,17 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
                   <Flame size={13} className="shrink-0 text-[#f0861a]" fill="currentColor" />
                   {dailyRun > 1 ? `Daily streak ${dailyRun} · a new puzzle tomorrow` : 'Daily Puzzle solved · a new one tomorrow'}
                 </p>
-              ) : award?.streakLost && award.streakLost >= 3 ? (
+              ) : pathSource !== 'none' ? null : award?.streakLost && award.streakLost >= 3 ? (
                 <p className="mt-1.5 text-meta text-stone-500">Streak of {award.streakLost} ended. Start a new one!</p>
               ) : outcome?.newPeak ? (
-                <div className="mt-1.5 text-meta"><span className="chip gap-1 bg-gold-300/50 text-stone-800 dark:bg-gold-500/25 dark:text-gold-300"><Trophy size={12} /> Highest rating</span></div>
+                <div className="mt-1.5 text-meta">{peakChip}</div>
+              ) : null
+            }
+            badge={
+              pathSource === 'none' ? null : award?.streakLost && award.streakLost >= 3 ? (
+                <span className="text-meta text-stone-500">Streak of {award.streakLost} ended</span>
+              ) : outcome?.newPeak ? (
+                peakChip
               ) : null
             }
           />

@@ -296,7 +296,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
 
         {canRematch(g) && (
           <button className="card flex w-full items-center gap-3 !p-3.5 text-left" data-testid="rematch" onClick={() => void startRematch(g)}>
-            <Swords size={20} className="shrink-0 text-brand-700" />
+            <Swords size={20} className="shrink-0 text-ok" />
             <span className="flex-1 text-body"><b>Rematch {oppName(g)}</b> <span className="block text-stone-500">A stand-in at {g.elo}: opens like they did against you, same clock, Match conditions.</span></span>
             <span className="btn-primary !px-3 !py-1.5 text-body">Rematch</span>
           </button>

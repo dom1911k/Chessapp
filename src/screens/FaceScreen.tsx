@@ -61,10 +61,10 @@ function OpeningCard({ o }: { o: FacedOpening }) {
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{o.name}</span>
           <span className="block text-meta text-stone-500">
-            <ChessComBadge /> {plural(o.games, 'game')} · <b className="text-brand-700">{o.w}W</b> {o.d}D <b className="text-danger-700">{o.l}L</b>
+            <ChessComBadge /> {plural(o.games, 'game')} · <b className="text-ok">{o.w}W</b> {o.d}D <b className="text-bad">{o.l}L</b>
           </span>
         </span>
-        <span className={`text-h2 font-bold ${o.score >= 55 ? 'text-brand-700' : o.score < 45 ? 'text-danger-700' : ''}`}>{o.score}%</span>
+        <span className={`text-h2 font-bold ${o.score >= 55 ? 'text-ok' : o.score < 45 ? 'text-bad' : ''}`}>{o.score}%</span>
       </button>
       {o.line.length > 0 && (
         <div className="text-body">

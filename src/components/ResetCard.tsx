@@ -17,7 +17,7 @@ export function ResetCard() {
     <div className="card">
       <div className="section-title">Start over</div>
       <p className="text-body text-stone-500">Delete all progress and begin again as a new player.</p>
-      <button className="btn-secondary mt-3 w-full !text-danger-700" onClick={() => setOpen(true)}>
+      <button className="btn-secondary mt-3 w-full !text-bad" onClick={() => setOpen(true)}>
         Reset all progress…
       </button>
       <Dialog

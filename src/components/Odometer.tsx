@@ -69,7 +69,7 @@ export function DeltaChip({ d, className = '', stay = false }: { d: number; clas
   }, [stay]);
   if (gone) return null;
   return (
-    <span ref={el} className={`ml-1 text-[0.72em] font-extrabold tabular-nums ${className}`} style={{ color: d >= 0 ? '#8fd14f' : '#e07b6c' }} data-testid="delta-chip">
+    <span ref={el} className={`ml-1 font-extrabold tabular-nums ${/\btext-(caption|meta|small|body|item|title)\b/.test(className) ? '' : 'text-meta'} ${d >= 0 ? 'text-ok' : 'text-bad'} ${className}`} data-testid="delta-chip">
       {d >= 0 ? '+' : '−'}
       {Math.abs(d)}
     </span>

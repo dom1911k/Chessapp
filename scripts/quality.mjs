@@ -19,6 +19,9 @@ export const ALLOW = [
   { kind: 'cut', scene: /review|report/, text: /./, where: /move-list|moves/, why: 'the move list scrolls sideways' },
   { kind: 'cut', where: /chat|coach-line/, why: 'chat lines fade out as they scroll' },
   { kind: 'cut', where: /why-clamp|why-line/, why: '“Why it works” opens to the full text on tap' },
+  { kind: 'contrast', scene: /(-mid|crossfade|reveal-\d+)$/, why: 'captured mid-transition on purpose: the colours are a passing frame' },
+  { kind: 'contrast', where: /^(level-text|moment-layer)$/, why: 'celebration overlays: the text sits on a dark scrim and art the audit cannot composite' },
+  { kind: 'contrast', scene: /opponent-picker/, why: 'the neighbouring cards peek in dimmed; the centred card is full strength' },
 ];
 
 /** In the page: the findings for what is on screen now. */

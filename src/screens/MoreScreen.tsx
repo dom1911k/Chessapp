@@ -110,7 +110,7 @@ function BackupReminder() {
         </span>
         <p className="min-w-0 flex-1 pt-1.5 text-item leading-snug font-semibold">Your games and progress live only on this phone.</p>
       </div>
-      {err && <p className="text-small text-danger-700">{err}</p>}
+      {err && <p className="text-small text-bad">{err}</p>}
       <div className="flex gap-2">
         <button className="btn-primary flex-1" disabled={busy} onClick={() => void backUp()} data-testid="backup-now">
           Back up

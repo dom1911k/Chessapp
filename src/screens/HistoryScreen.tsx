@@ -83,20 +83,20 @@ export function HistoryScreen() {
                 ) : (
                   <Medallion name="brain" size={40} tint="stone" />
                 )}
-                <span className={`absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full text-caption font-bold text-white ring-2 ring-white dark:ring-stone-900 ${g.userResult === 'win' ? 'bg-brand-600' : g.userResult === 'loss' ? 'bg-danger-500' : 'bg-stone-400'}`}>
+                <span className={`absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full text-caption font-bold text-white ring-2 ring-white dark:ring-stone-900 ${g.userResult === 'win' ? 'bg-brand-700' : g.userResult === 'loss' ? 'bg-danger-700' : 'bg-[#6f6b68]'}`}>
                   {g.userResult === 'win' ? 'W' : g.userResult === 'loss' ? 'L' : 'D'}
                 </span>
               </span>
               <span className="min-w-0 flex-1">
                 {/* The opponent in the title (it no longer gets cut off by the rating); colour, rating,
                     date and how it ended underneath. */}
-                <span className="block truncate font-semibold">
+                <span className="block font-semibold break-words">
                   {cc && <ChessComBadge className="mr-1" />}
                   {g.coach && <span className="mr-1 inline-flex rounded bg-brand-500/15 px-1 py-px align-middle text-caption font-bold leading-tight text-brand-700 dark:text-brand-500" data-testid="coach-tag">Coach game</span>}
                   {!cc && (g as GameRecord).stranger && <span className="mr-1 inline-flex rounded bg-stone-500/15 px-1 py-px align-middle text-caption font-bold leading-tight text-stone-600 dark:text-stone-300" data-testid="quick-tag">Quick match</span>}
                   vs {cc ? imported.opponentName : g.opponentName ?? opponentById(g.opponentId)?.name ?? 'Bot'}
                 </span>
-                <span className="block truncate text-meta text-stone-500 dark:text-stone-400">
+                <span className="block text-meta text-stone-500 dark:text-stone-400">
                   {g.userColor === 'w' ? 'White' : 'Black'} · {g.elo} · {shortDate(g.endedAt)} · {cc ? `${timeControlLabel(imported.timeControl)} · ` : ''}
                   {g.reason === 'agreement' ? 'draw by agreement' : g.reason}
                 </span>

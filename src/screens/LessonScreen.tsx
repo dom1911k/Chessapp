@@ -227,7 +227,7 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
             ) : placementFail ? (
               <p>Not this time — the green arrow shows the move. No worries, that is what the check is for.</p>
             ) : state === 'done' && step.task ? (
-              <p><CircleCheck size={16} className="mr-1 inline -translate-y-px text-brand-700" /><Rich text={step.success ?? 'Correct!'} /></p>
+              <p><CircleCheck size={16} className="mr-1 inline -translate-y-px text-ok" /><Rich text={step.success ?? 'Correct!'} /></p>
             ) : state === 'wrong' ? (
               <p>Not quite. {tries >= 2 ? 'The green arrow shows the answer.' : step.hint ?? 'Have another look.'}</p>
             ) : (

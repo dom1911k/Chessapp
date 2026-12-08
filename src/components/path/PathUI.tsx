@@ -77,7 +77,7 @@ export const StreakFlame = forwardRef<HTMLSpanElement, { streak: number; size?: 
         <path d="M12 2.5c.8 3.2 3.6 4.8 4.9 7.6 1.6 3.4.2 8.6-4.9 9.4-4.6.7-7.6-2.6-7.2-6.6.2-2.2 1.4-3.5 2.4-4.6.2 1.7 1 2.8 2.1 3.2-.6-3.4.6-6.8 2.7-9z" fill={c} />
         <path d="M12.2 11.2c.5 1.6 2 2.4 2.3 4 .4 2-1 3.6-2.6 3.6-1.8 0-3-1.5-2.7-3.1.2-1 .8-1.6 1.3-2.1.1.8.5 1.2 1 1.4-.2-1.5.1-2.8.7-3.8z" fill="#fff" opacity=".55" />
       </svg>
-      <span className={`text-item font-extrabold tabular-nums ${streak ? 'text-[var(--ink)] dark:text-[var(--c)]' : ''}`} style={streak ? ({ '--ink': flameInk(streak), '--c': c } as CSSProperties) : undefined}>
+      <span className={`text-item font-extrabold tabular-nums ${streak ? 'text-[var(--ink)] dark:text-[var(--c)]' : ''}`} style={streak ? ({ '--ink': flameInk(streak), '--c': streak >= 10 ? '#f07ab8' : c } as CSSProperties) : undefined}>
         {streak}
       </span>
     </span>

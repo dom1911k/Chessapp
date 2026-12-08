@@ -6,12 +6,16 @@ import { db, kvGet } from '../db';
 import { getCareer, type TacticCounts } from './career';
 
 export type Tier = 0 | 1 | 2 | 3;
+/** color: the medal fill. ink / inkDark: the tier's name as text on light and dark (4.5:1). */
 export const TIERS = [
-  { name: 'Not started', points: 0, color: '#a8a29e' },
-  { name: 'Solid', points: 10, color: '#c27c3e' },
-  { name: 'Strong', points: 30, color: '#94a3b8' },
-  { name: 'Mastered', points: 75, color: '#eab308' },
+  { name: 'Not started', points: 0, color: '#a8a29e', ink: '#6f6b68', inkDark: '#a8a6a3' },
+  { name: 'Solid', points: 10, color: '#c27c3e', ink: '#8f5523', inkDark: '#e0a066' },
+  { name: 'Strong', points: 30, color: '#94a3b8', ink: '#5a6778', inkDark: '#b6c2d1' },
+  { name: 'Mastered', points: 75, color: '#eab308', ink: '#8a6416', inkDark: '#eab308' },
 ] as const;
+
+/** Spread onto an element to write a tier's name in its colour, readable in both themes. */
+export const tierInk = (t: number) => ({ className: 'text-[var(--ti)] dark:text-[var(--td)]', style: { '--ti': TIERS[t].ink, '--td': TIERS[t].inkDark } as Record<string, string> });
 
 export interface Skill {
   id: string;

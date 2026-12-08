@@ -46,6 +46,10 @@ interface Props {
   nextLabel?: string;
   /** Extra content under the coach bubble when finished (rating change…). */
   footer?: React.ReactNode;
+  /** A short note at the right of the card's title row when finished ("Highest rating"): in path
+   *  mode it goes there instead of a footer line, so the card keeps its height and the score row
+   *  under it never moves (round 11). */
+  badge?: React.ReactNode;
   /** The progression row (rating, bar, level) under the coach bubble. */
   progress?: React.ReactNode;
   /** Hold the solved square's ✓ this long (the points tally uses that corner first). */
@@ -69,7 +73,7 @@ interface Props {
   failOnWrong?: boolean;
 }
 
-export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle', footer, progress, markDelayMs = 0, pathMode = false, onBoard, onAgain, solvedStreak = 0, fast = false, combo = 0, overlay, failOnWrong = false, dim = false }: Props) {
+export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle', footer, badge, progress, markDelayMs = 0, pathMode = false, onBoard, onAgain, solvedStreak = 0, fast = false, combo = 0, overlay, failOnWrong = false, dim = false }: Props) {
   const push = useNav((n) => n.push);
   const startFen = useMemo(() => (spec.setup ? tryMove(spec.fen, spec.setup)!.fen : spec.fen), [spec]);
   const userColor = startFen.split(' ')[1] as 'w' | 'b';
@@ -400,14 +404,15 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
               ) : bubble.tone === 'bad' ? (
                 <span className={`flex items-center justify-center rounded-full bg-danger-700 text-white ${pathMode ? 'h-4 w-4' : 'h-5 w-5'}`}><X size={pathMode ? 11 : 13} strokeWidth={3.5} /></span>
               ) : bubble.tone === 'hint' ? (
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#f0a92c] text-caption leading-none font-extrabold text-white">!</span>
+                <span data-art className="flex h-4 w-4 items-center justify-center rounded-full bg-[#f0a92c] text-caption leading-none font-extrabold text-white">!</span>
               ) : state === 'checking' ? (
                 <Spinner className="!h-4 !w-4" />
               ) : (
                 <span className={`h-4 w-4 rounded-[4px] ring-1 ${userColor === 'w' ? 'bg-white ring-stone-400' : 'bg-stone-900 ring-stone-500'}`} />
               )}
-              <span className={bubble.tone === 'good' ? 'text-brand-700' : bubble.tone === 'bad' ? 'text-danger-700' : bubble.tone === 'hint' ? 'text-[#b5740a]' : ''}>{bubble.head}</span>
+              <span className={bubble.tone === 'good' ? 'text-ok' : bubble.tone === 'bad' ? 'text-bad' : bubble.tone === 'hint' ? 'text-[#946a00]' : ''}>{bubble.head}</span>
               {hint && state === 'solving' && <span className="ml-auto text-meta font-semibold text-[#946a00]">{hintLabel}</span>}
+              {done && badge ? <span className="ml-auto shrink-0 font-normal">{badge}</span> : null}
             </p>
             <p className="text-body text-stone-700">{bubble.text}</p>
             {done && explanation && <WhyLine text={explanation.text.join(' ')} open={why} onToggle={() => setWhy(!why)} lines={pathMode ? 1 : 2} />}
@@ -478,7 +483,7 @@ function WhyLine({ text, open, onToggle, lines = 2 }: { text: string; open: bool
   }, [text, open]);
   const body = (
     <p ref={box} className={`mt-1 text-left text-small leading-snug text-stone-600 ${open ? '' : lines === 1 ? 'line-clamp-1' : 'line-clamp-2'}`} data-testid="why-line">
-      <span className="font-semibold text-brand-700">Why it works{cut ? ' ›' : ''}</span> <span className="text-stone-500">{text}</span>
+      <span className="font-semibold text-ok">Why it works{cut ? ' ›' : ''}</span> <span className="text-stone-500">{text}</span>
     </p>
   );
   return cut || open ? (

@@ -183,6 +183,10 @@ body {
   h1, h2, h3, h4, .text-center, .text-balance { text-wrap: balance; }
   p, li { text-wrap: pretty; }
   html { hyphens: manual; }
+  /* Bold inside text is 700 (the browser's "bolder" makes 900 inside semibold); inside text that is
+     already extra bold it stays 800. Only the scale's four weights. */
+  b, strong { font-weight: 700; }
+  :is(.font-extrabold, .font-display, .pp-mom) :is(b, strong) { font-weight: 800; }
 }
 
 /* Keyboard focus: a clear brand ring, never on touch. */
@@ -250,6 +254,26 @@ time {
   }
 }
 /* White text on chess.com green: its subtle shadow (round 11), on every green label. */
+/* Good and bad as text (round 11): deep green and red on light surfaces, the bright ones on
+   charcoal, and deep again inside a light surface in dark mode (the white coach bubble). */
+:root {
+  --ink-ok: var(--color-brand-700);
+  --ink-bad: var(--color-danger-700);
+}
+.dark {
+  --ink-ok: var(--color-brand-500);
+  --ink-bad: var(--color-danger-300);
+}
+.dark .surface-light {
+  --ink-ok: var(--color-brand-700);
+  --ink-bad: var(--color-danger-700);
+}
+@utility text-ok {
+  color: var(--ink-ok);
+}
+@utility text-bad {
+  color: var(--ink-bad);
+}
 @utility on-green {
   text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
 }
@@ -564,7 +588,7 @@ time {
 
 /* ---------- Puzzle Path: the points tally (ported from docs/puzzle-path-prototype.html) ---------- */
 .pp-chip { position: absolute; width: 12.5%; height: 12.5%; z-index: 34; pointer-events: none; }
-.pp-chip .csq { position: absolute; inset: 0; background: color-mix(in srgb, var(--c) 90%, transparent); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: clamp(14px, 4.6vw, 21px); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18); }
+.pp-chip .csq { position: absolute; inset: 0; background: color-mix(in srgb, var(--c) 90%, transparent); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 17px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18); }
 .pp-chip.gold .csq { color: #3a2600; text-shadow: none; }
 .pp-chip .clab { position: absolute; left: var(--lx, 50%); bottom: calc(100% - 9px); transform: translateX(var(--tx, -50%)); background: #fff; color: var(--c); font-weight: 800; font-size: 12px; padding: 2px 10px; border-radius: 99px; white-space: nowrap; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28); z-index: 1; }
 .pp-chip.gold .clab { color: #9a6a08; }
@@ -653,7 +677,7 @@ time {
 .pp-mom .mshine { position: absolute; top: 6px; left: 0; width: 46px; height: 40px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent); mix-blend-mode: overlay; }
 .pp-mom .marc { position: absolute; left: 0; top: 0; }
 .pp-mom .mday { position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(255, 255, 255, 0.35); display: flex; align-items: center; justify-content: center; color: #cfcac2; font-weight: 800; font-size: 12px; }
-.pp-mom .mday.on { background: linear-gradient(#ffd85a, #e9a10f); border-color: #fff; color: #7a4b00; box-shadow: 0 0 14px rgba(255, 210, 90, 0.55); }
+.pp-mom .mday.on { background: linear-gradient(#ffd85a, #e9a10f); border-color: #fff; color: #6b4100; box-shadow: 0 0 14px rgba(255, 210, 90, 0.55); }
 .pp-mom .mday .mchk { position: absolute; right: -8px; bottom: -7px; }
 .pp-mom .mcrown { top: -96px; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5)); }
 .pp-mom .mcrown svg { display: block; }

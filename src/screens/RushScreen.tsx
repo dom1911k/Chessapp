@@ -123,11 +123,11 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
                   <span key={k + (k < misses ? 'x' : 'o')} className={`h-3 w-3 rounded-full ${k < misses ? 'animate-count-pop bg-danger-500 shadow-[0_0_0_2px_rgba(239,68,68,0.25)]' : 'bg-stone-300 dark:bg-stone-700'}`} />
                 ))}
               </span>
-              {mode !== 'survival' && <span className={`tabular-nums ${left <= 10 ? 'animate-urgent text-danger-700' : left <= 20 ? 'text-danger-700' : ''}`}>{mm}:{ss}</span>}
+              {mode !== 'survival' && <span className={`tabular-nums ${left <= 10 ? 'animate-urgent text-bad' : left <= 20 ? 'text-bad' : ''}`}>{mm}:{ss}</span>}
               <span className="relative">
                 {/* (Distinct keys: the score and the "+1" are siblings, and clashing numbers left old scores behind.) */}
                 <span key={'s' + score} className="animate-count-pop font-display inline-block min-w-[1.6ch] text-center text-h2 text-brand-700 tabular-nums dark:text-brand-500" data-testid="rush-score">{score}</span>
-                {plus > 0 && <span key={'p' + plus} className="animate-float-up pointer-events-none absolute -top-4 -right-3 text-caption font-extrabold text-brand-700">+1</span>}
+                {plus > 0 && <span key={'p' + plus} className="animate-float-up pointer-events-none absolute -top-4 -right-3 text-caption font-extrabold text-ok">+1</span>}
               </span>
             </div>
           ) : null
@@ -186,7 +186,7 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
                 <div className="mb-1 flex justify-between text-meta text-stone-500">
                   {/* (No "Best 0" on a first run.) */}
                   {prevBest > 0 ? <span>Best {prevBest}</span> : <span />}
-                  {newBest && <span className="animate-reveal flex items-center gap-1 font-bold text-gold-500" style={{ animationDelay: '1100ms' }}><Trophy size={13} /> New best!</span>}
+                  {newBest && <span className="animate-reveal flex items-center gap-1 font-bold text-[#8a6416] dark:text-gold-500" style={{ animationDelay: '1100ms' }}><Trophy size={13} /> New best!</span>}
                   {newBest && recordPts > 0 && <span className="animate-reveal rounded-full bg-[#f2b51c] px-2 py-0.5 text-meta font-extrabold text-[#3a2a00]" style={{ animationDelay: '1300ms' }} data-testid="rush-record">Rush record +{recordPts}</span>}
                 </div>
                 <FillBar from={0} to={Math.min(1, score / Math.max(1, prevBest, score))} delay={200} ms={1100} className="h-2.5" fill={newBest ? 'bg-gradient-to-r from-hue-amber-300 to-gold-500' : 'bg-gradient-to-r from-hue-lime-400 to-brand-500'} />

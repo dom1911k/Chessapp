@@ -516,7 +516,7 @@ const moveLabel = (g: AnyGame, ply: number) => `${moveNo(g.plies, ply)}${g.plies
 
 const CHIP: Record<FixResult | 'current' | 'next', string> = {
   current: 'ring-[1.5px] ring-stone-400 text-stone-800 dark:ring-stone-500 dark:text-stone-100',
-  fixed: 'bg-brand-500/15 text-brand-700 ring-1 ring-brand-500 dark:text-brand-500',
+  fixed: 'bg-brand-500/15 text-brand-700 ring-1 ring-brand-500 dark:text-[#9fd36b]',
   shown: 'bg-stone-200 text-stone-600 dark:bg-white/10 dark:text-stone-300',
   skipped: 'bg-stone-200 text-stone-600 dark:bg-white/10 dark:text-stone-300',
   next: 'bg-stone-100 text-stone-500 dark:bg-white/[0.05] dark:text-stone-400',
@@ -629,7 +629,7 @@ function CoachText({ g, r, i, best, retry, cause, threat, onSeenThreat }: { g: A
   const nextR = r.plies[i + 1];
   if (retry) {
     const msg = { try: 'Your move — find something better than ' + p.san + '.', checking: 'Checking…', right: `Yes! ${c?.bestSan} is the best move.`, ok: 'That works too — a good alternative.', wrong: 'Not quite. Tap Retry to try again, or Best to see it.', shown: `${c?.bestSan} was the move.` }[retry.state];
-    return <p className={`font-semibold ${retry.state === 'right' || retry.state === 'ok' ? 'text-brand-700 dark:text-brand-500' : retry.state === 'wrong' ? 'text-danger-700' : ''}`}>{msg}</p>;
+    return <p className={`font-semibold ${retry.state === 'right' || retry.state === 'ok' ? 'text-brand-700 dark:text-brand-500' : retry.state === 'wrong' ? 'text-bad' : ''}`}>{msg}</p>;
   }
   // Their threat first (you missed it), then your move.
   if (threat) {

@@ -110,7 +110,7 @@ function ResultRow({ label, row }: { label: string; row: Row }) {
       <div className="flex items-baseline justify-between text-body">
         <span className="min-w-0 truncate font-semibold">{label}</span>
         <span className="shrink-0 pl-2 text-meta text-stone-500 dark:text-stone-400">
-          {row.score.w}W {row.score.d}D {row.score.l}L · <b className={row.pct >= 55 ? 'text-brand-700' : row.pct < 45 ? 'text-danger-700' : 'text-stone-700 dark:text-stone-200'}>{row.pct}%</b>
+          {row.score.w}W {row.score.d}D {row.score.l}L · <b className={row.pct >= 55 ? 'text-ok' : row.pct < 45 ? 'text-bad' : 'text-stone-700 dark:text-stone-200'}>{row.pct}%</b>
         </span>
       </div>
       <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">

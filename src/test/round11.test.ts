@@ -58,3 +58,44 @@ describe('numbers read the same everywhere', () => {
     expect(bad).toEqual([]);
   });
 });
+
+// WCAG contrast between two #rrggbb colours.
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
+const LIGHT = ['#ffffff', '#f1f0ee'];
+const DARK = ['#262421', '#312e2b', '#3c3a37'];
+
+describe('coloured text reads in both themes', () => {
+  it('writes skill tier names in inks that reach 4.5:1', async () => {
+    const { TIERS, tierInk } = await import('../lib/rewards/skills');
+    for (const t of TIERS) {
+      for (const bg of LIGHT) expect(contrast(t.ink, bg), `${t.name} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      for (const bg of DARK) expect(contrast(t.inkDark, bg), `${t.name} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(tierInk(1).style).toEqual({ '--ti': '#8f5523', '--td': '#e0a066' });
+  });
+  it('gives the streak number a deep ink on light surfaces', async () => {
+    const { flameInk } = await import('../components/path/PathUI');
+    for (const n of [1, 5, 10]) for (const bg of LIGHT) expect(contrast(flameInk(n), bg)).toBeGreaterThanOrEqual(4.5);
+  });
+  it('keeps brand-700 and danger-700 at 4.5:1 on the page and on pale pills', () => {
+    const css = readFileSync(join(SRC, 'index.css'), 'utf8');
+    const v = (name: string) => css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6})`))![1];
+    for (const bg of [...LIGHT, v('brand-100')]) expect(contrast(v('brand-700'), bg), `brand-700 on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    for (const bg of LIGHT) expect(contrast(v('danger-700'), bg), `danger-700 on ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('has text-ok and text-bad switch ink in dark mode and back inside light surfaces', () => {
+    const css = readFileSync(join(SRC, 'index.css'), 'utf8');
+    expect(css).toMatch(/\.dark \{\s*--ink-ok: var\(--color-brand-500\);\s*--ink-bad: var\(--color-danger-300\);/);
+    expect(css).toMatch(/\.dark \.surface-light \{\s*--ink-ok: var\(--color-brand-700\);/);
+    // No green or red ink left without a dark-mode partner.
+    const bare = SOURCES.filter(({ f }) => f.endsWith('.tsx')).flatMap(({ f, s }) => s.split('\n').filter((l) => /(?<![\w:-])text-(brand|danger)-700(?![\w/-])/.test(l) && !/dark:text-(brand|danger)|dark:text-\[/.test(l)).map((l) => `${f}: ${l.trim().slice(0, 80)}`));
+    expect(bare).toEqual([]);
+  });
+});
