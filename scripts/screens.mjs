@@ -3313,6 +3313,63 @@ async function run([W, H], scheme) {
     await home();
   }
 
+  // Round 11 · 5: Settings keeps one Play Coach row (and Human-like brain); the row opens Play Coach's sheet.
+  if (E('settings-coach-row')) {
+    await push({ name: 'settings' });
+    await p.waitForTimeout(1200);
+    const sec = p.locator('[data-testid="settings-coaching"]');
+    await sec.scrollIntoViewIfNeeded().catch(() => {});
+    const st = await sec.evaluate((c) => ({ text: c.innerText, toggles: c.querySelectorAll('[role="switch"]').length, row: c.querySelector('[data-testid="settings-coach-row"]')?.innerText.replace(/\s+/g, ' ').trim() ?? null })).catch(() => null);
+    if (!st) errors.push('settings-coach-row: no coaching section');
+    else {
+      if (st.row !== 'Play Coach How Sam helps you') errors.push(`settings-coach-row: the row reads ${JSON.stringify(st.row)}`);
+      if (st.toggles) errors.push(`settings-coach-row: ${st.toggles} coaching toggles are still in Settings`);
+      if (!/Human-like brain/.test(st.text)) errors.push('settings-coach-row: Human-like brain is missing');
+      if (/Sam talks|How chatty/.test(st.text)) errors.push('settings-coach-row: Sam’s settings are still in Settings');
+    }
+    await shot('settings-coach-row');
+    await p.locator('[data-testid="settings-coach-row"]').click();
+    await p.waitForSelector('[data-testid="options-sheet"][data-mode="coach"]', { timeout: 4000 }).catch(() => errors.push('settings-coach-row: the row did not open the Play Coach sheet'));
+    await p.waitForTimeout(1400);
+    await shot('settings-coach-sheet');
+    await p.locator('[data-testid="options-sheet"] button:has-text("Done")').click().catch(() => {});
+    await p.waitForTimeout(600);
+    await home();
+  }
+  // Round 11 · 5: Home's Play Coach Options sheet holds Sam talks and the six coaching settings, and they work.
+  if (E('coach-options')) {
+    await home();
+    await p.waitForTimeout(1000);
+    await p.locator('[data-testid="play-coach-card"] button:has-text("Options")').click();
+    await p.waitForSelector('[data-testid="options-sheet"][data-mode="coach"]', { timeout: 4000 }).catch(() => errors.push('coach-options: no Play Coach sheet'));
+    await p.waitForTimeout(700);
+    const sh = await p.evaluate(() => {
+      const el = document.querySelector('[data-testid="options-sheet"]');
+      return { titles: [...el.querySelectorAll('.section-title')].map((t) => t.textContent), labels: [...el.querySelectorAll('label')].map((l) => l.innerText.trim()), text: el.innerText };
+    });
+    if (sh.titles.join(',') !== 'You play,Sam talks') errors.push(`coach-options: the sections are ${sh.titles}`);
+    const want = ['Ask “are you sure?” before a risky move', 'Pause and explain mistakes', 'Point out threats from the bot’s moves', 'Safety overlay: hanging pieces and threats', 'Show evaluation bar'];
+    if (sh.labels.join('|') !== want.join('|')) errors.push(`coach-options: the toggles read ${JSON.stringify(sh.labels)}`);
+    if (!/How chatty is Coach Sam\?/.test(sh.text)) errors.push('coach-options: How chatty is missing');
+    await shot('coach-options');
+    // A toggle works from here: the eval bar on, then back off.
+    const before = await p.evaluate(() => window.__settings.getState().showEvalBar);
+    await p.locator('[data-testid="options-sheet"] label:has-text("Show evaluation bar") [role="switch"]').click();
+    await p.waitForTimeout(300);
+    const after = await p.evaluate(() => window.__settings.getState().showEvalBar);
+    if (after === before) errors.push('coach-options: Show evaluation bar did not change the setting');
+    await p.locator('[data-testid="options-sheet"] label:has-text("Show evaluation bar") [role="switch"]').click();
+    await p.waitForTimeout(300);
+    // The bottom of a long sheet is reachable: Done scrolls into view and closes it.
+    const done = p.locator('[data-testid="options-sheet"] button:has-text("Done")');
+    await done.scrollIntoViewIfNeeded().catch(() => {});
+    await p.waitForTimeout(300);
+    await shot('coach-options-bottom');
+    await done.click().catch(() => errors.push('coach-options: Done is out of reach'));
+    await p.waitForTimeout(600);
+    if (await p.locator('[data-testid="options-sheet"]').count()) errors.push('coach-options: Done did not close the sheet');
+  }
+
   if (want('collection')) {
     await push({ name: 'collection' });
     await p.waitForTimeout(1500);

@@ -12,6 +12,7 @@ import { ResetRecordsCard } from '../components/ResetRecordsCard';
 import { useRunFlag } from '../cups/flag';
 import { UpdateCard } from '../components/UpdatePanel';
 import { FeedbackCard } from '../components/FeedbackCard';
+import { PlayCoachSheet } from '../components/PlayCoachOptions';
 import { applyReminder, remindersSupported } from '../lib/reminders';
 import { playSound, previewPack, SOUND_PACKS } from '../lib/sound';
 import { useEffect, useState } from 'react';
@@ -22,6 +23,7 @@ export function SettingsScreen() {
   const push = useNav((n) => n.push);
   const look = useLookLabel();
   const runMode = useRunFlag();
+  const [coachSheet, setCoachSheet] = useState(false);
   const [unlockedSounds, setUnlockedSounds] = useState<string[]>(['standard', 'wood', 'felt', 'deep', 'clack', 'marble', 'minimal']);
   const [soundsReady, setSoundsReady] = useState(false);
   useEffect(
@@ -121,8 +123,16 @@ export function SettingsScreen() {
             <p className="mt-1.5 text-meta text-stone-500">Long-press a square (or right-click) and drag to draw an arrow; release on the same square for a circle. Tap the board to clear.</p>
           </div>
         </div>
-        <div className="card divide-y divide-stone-100 dark:divide-stone-800">
-          <div className="section-title">Coaching</div>
+        <div className="card divide-y divide-stone-100 dark:divide-stone-800" data-testid="settings-coaching">
+          <div className="section-title">Bots and coaching</div>
+          {/* Play Coach's own settings live in its Options sheet (round 11); this row opens the same sheet. */}
+          <button className="press -mx-4 flex w-[calc(100%+2rem)] items-center gap-3 px-4 py-3 text-left" onClick={() => setCoachSheet(true)} data-testid="settings-coach-row">
+            <span className="min-w-0 flex-1">
+              <span className="block text-body font-semibold">Play Coach</span>
+              <span className="block text-meta text-stone-500">How Sam helps you</span>
+            </span>
+            <ChevronRight size={16} className="shrink-0 text-stone-400" />
+          </button>
           <div className="py-2">
               <div className="mb-1.5 text-body">Human-like brain</div>
               <Segmented
@@ -134,46 +144,11 @@ export function SettingsScreen() {
                 ]}
               />
               <p className="mt-1.5 text-meta text-stone-500">
-                {s.maiaVersion === 'maia3' ? 'One model for every rating that also knows your strength: its mistakes are the ones real players at that level make.' : 'The original networks, one per rating band. Use this if Maia-3 is slow on your device.'}
+                {s.maiaVersion === 'maia3' ? 'One model for every rating that also knows your strength: its mistakes are the ones real players at that level make.' : 'The original networks, one per rating band. Use this if Maia-3 is slow on your device.'} Every bot plays with it.
               </p>
           </div>
-          <div className="py-2">
-            <div className="mb-1.5 text-body">Sam talks (Play Coach)</div>
-            <Segmented
-              value={s.coachLevel === 'full' ? 'full' : 'warnings'}
-              onChange={(v) => s.set({ coachLevel: v, coachLevelSince: Date.now() })}
-              options={[
-                { value: 'full', label: 'All' },
-                { value: 'warnings', label: 'Only when it matters' },
-              ]}
-            />
-            <p className="mt-1.5 text-meta text-stone-500">Games against the characters and Quick match are real games, with no help. Sam helps in Play Coach.</p>
-          </div>
-          <div className="py-2">
-            <div className="mb-1.5 text-body">How chatty is Coach Sam?</div>
-            <Segmented
-              value={s.coachStyle}
-              onChange={(v) => s.set({ coachStyle: v })}
-              options={[
-                { value: 'gentle', label: 'Gentle' },
-                { value: 'detailed', label: 'Every move' },
-                { value: 'off', label: 'Off' },
-              ]}
-            />
-            <p className="mt-1.5 text-meta text-stone-500">
-              {s.coachStyle === 'gentle'
-                ? 'Sam only speaks up when a move really costs you, and cheers you on now and then. Full details are in the game report.'
-                : s.coachStyle === 'detailed'
-                  ? 'Sam comments on every move, including small slips and missed chances.'
-                  : 'Sam stays quiet while you play and you see the move list instead. Tap a move to look back. Hints still work, and the game report has all the feedback.'}
-            </p>
-          </div>
-          <Toggle checked={s.checkBeforeMove} onChange={(v) => s.set({ checkBeforeMove: v })} label='Ask “are you sure?” before a risky move' />
-          <Toggle checked={s.pauseOnMistakes} onChange={(v) => s.set({ pauseOnMistakes: v })} label="Pause and explain mistakes" />
-          <Toggle checked={s.botNotes} onChange={(v) => s.set({ botNotes: v })} label="Point out threats from the bot’s moves" />
-          <Toggle checked={s.safetyOverlay} onChange={(v) => s.set({ safetyOverlay: v })} label="Safety overlay (hanging pieces & threats)" />
-          <Toggle checked={s.showEvalBar} onChange={(v) => s.set({ showEvalBar: v })} label="Show evaluation bar" />
         </div>
+        <PlayCoachSheet open={coachSheet} onClose={() => setCoachSheet(false)} />
         <div className="card divide-y divide-stone-100 dark:divide-stone-800" data-testid="settings-puzzles">
           <div className="section-title">Puzzles</div>
           <div className="py-2">

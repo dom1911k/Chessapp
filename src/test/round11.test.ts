@@ -237,3 +237,32 @@ describe('round 11 · 4 touch and feedback', async () => {
     for (const [f, re] of tiles) expect(readFileSync(join(SRC, f), 'utf8'), f).toMatch(re);
   });
 });
+
+describe('round 11 · 5 Play Coach’s settings in one place', () => {
+  it('the Play Coach sheet has Sam talks, then the six coaching settings, in the brief’s order', async () => {
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { CoachHelp } = await import('../components/PlayCoachOptions');
+    const html = renderToStaticMarkup(createElement(CoachHelp)).replace(/<!-- -->/g, '');
+    const order = ['Sam talks', 'How chatty is Coach Sam?', 'Ask “are you sure?” before a risky move', 'Pause and explain mistakes', 'Point out threats from the bot’s moves', 'Safety overlay', 'Show evaluation bar'];
+    const at = order.map((t) => html.indexOf(t));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+  it('Settings keeps one Play Coach row (it opens the same sheet) and Human-like brain', () => {
+    const src = readFileSync(join(SRC, 'screens/SettingsScreen.tsx'), 'utf8');
+    for (const key of ['coachLevel', 'coachStyle', 'checkBeforeMove', 'pauseOnMistakes', 'botNotes', 'safetyOverlay', 'showEvalBar']) expect(src).not.toContain(key);
+    expect(src).toContain('data-testid="settings-coach-row"');
+    expect(src).toMatch(/<span className="block text-body font-semibold">Play Coach<\/span>\s*<span className="block text-meta text-stone-500">How Sam helps you<\/span>/);
+    expect(src).toContain('<PlayCoachSheet open={coachSheet}');
+    expect(src).toContain('Human-like brain');
+    expect(readFileSync(join(SRC, 'screens/play/SetupView.tsx'), 'utf8')).toContain("<PlayCoachSheet open={sheet === 'coach'}");
+  });
+  it('no setting changed its default', async () => {
+    const { useSettings } = await import('../lib/settings');
+    const s = useSettings.getState();
+    expect({ coachLevel: s.coachLevel, coachStyle: s.coachStyle, checkBeforeMove: s.checkBeforeMove, pauseOnMistakes: s.pauseOnMistakes, botNotes: s.botNotes, safetyOverlay: s.safetyOverlay, showEvalBar: s.showEvalBar, maiaVersion: s.maiaVersion }).toEqual({
+      coachLevel: 'full', coachStyle: 'gentle', checkBeforeMove: true, pauseOnMistakes: true, botNotes: true, safetyOverlay: false, showEvalBar: false, maiaVersion: 'maia3',
+    });
+  });
+});

@@ -5,8 +5,9 @@ import { BadgeLine } from '../../components/Rivalry';
 import { PlaysLine } from '../../components/PlaysLine';
 import { StrangerAvatar } from '../../components/StrangerAvatar';
 import { TurningPrompt } from '../../components/TurningCards';
+import { ColourDot, PlayCoachSheet, YouPlay } from '../../components/PlayCoachOptions';
 import { useEffect, useState } from 'react';
-import { ChevronRight, Timer, Bot, Check, Lock, Settings, Share, Shuffle, SlidersHorizontal, Dumbbell, Sparkles, Star, Trophy } from 'lucide-react';
+import { ChevronRight, Timer, Bot, Check, Lock, Settings, Share, SlidersHorizontal, Dumbbell, Sparkles, Star, Trophy } from 'lucide-react';
 import { eloLabel, MAX_ELO, MIN_ELO } from '../../lib/bot';
 import { getSparring, sparringStep, type SparringState } from '../../lib/sparring';
 import { getPlayerRating } from '../../lib/playerRating';
@@ -243,52 +244,18 @@ export function SetupView() {
           <button className="btn-primary flex-1" onClick={() => setSheet(null)}>Done</button>
         </div>
       </Dialog>
-      <Dialog open={sheet === 'options' || sheet === 'coach'} onClose={() => setSheet(null)} title={sheet === 'coach' ? 'Play Coach options' : 'Game options'}>
-        <div className="space-y-4" data-testid="options-sheet" data-mode={sheet === 'coach' ? 'coach' : 'characters'}>
+      <Dialog open={sheet === 'options'} onClose={() => setSheet(null)} title="Game options">
+        <div className="space-y-4" data-testid="options-sheet" data-mode="characters">
+          <YouPlay />
           <div>
-            <div className="section-title">You play</div>
-            {/* Four choices: on a small phone the dots go so the words fit. */}
-            <Segmented
-              dense
-              value={settings.colorPref}
-              onChange={(v) => settings.set({ colorPref: v })}
-              options={[
-                { value: 'w', label: <><span className="max-[380px]:hidden"><ColourDot kind="w" size={13} /></span> White</> },
-                { value: 'b', label: <><span className="max-[380px]:hidden"><ColourDot kind="b" size={13} /></span> Black</> },
-                { value: 'alternate', label: <><span className="max-[380px]:hidden"><ColourDot kind="half" size={13} /></span> Alternate</> },
-                { value: 'random', label: <><span className="max-[380px]:hidden"><ColourDot kind="random" size={13} /></span> Random</> },
-              ]}
-            />
-            {settings.colorPref === 'alternate' && (
-              <p className="mt-1.5 px-1 text-meta text-stone-500" data-testid="colour-hint">
-                Like chess.com: you switch colours every game, and Rematch swaps too. <b className="font-semibold text-stone-700 dark:text-stone-300">Next game: {chip.label}.</b>
-              </p>
-            )}
+            <div className="section-title">Clock</div>
+            <TimeControlPicker value={settings.charTimeControl || 'off'} options={['off', ...offeredTimeControls(ccTc)]} onChange={(v) => settings.set({ charTimeControl: v === 'off' ? '' : v })} mine={ccTc} />
           </div>
-          {sheet === 'coach' ? (
-            <div>
-              <div className="section-title">Sam talks</div>
-              <Segmented
-                value={settings.coachLevel === 'full' ? 'full' : 'warnings'}
-                onChange={(v) => settings.set({ coachLevel: v, coachLevelSince: Date.now() })}
-                options={[
-                  { value: 'full', label: 'All' },
-                  { value: 'warnings', label: 'Only when it matters' },
-                ]}
-              />
-              <p className="mt-1.5 px-1 text-meta text-stone-500">
-                {settings.coachLevel === 'full' ? 'Sam comments on your moves, warns you, shows threats and explains his own moves.' : 'Sam only speaks up before a real mistake, and when you ask.'} No clock in Play Coach.
-              </p>
-            </div>
-          ) : (
-            <div>
-              <div className="section-title">Clock</div>
-              <TimeControlPicker value={settings.charTimeControl || 'off'} options={['off', ...offeredTimeControls(ccTc)]} onChange={(v) => settings.set({ charTimeControl: v === 'off' ? '' : v })} mine={ccTc} />
-            </div>
-          )}
           <button className="btn-primary w-full" onClick={() => setSheet(null)}>Done</button>
         </div>
       </Dialog>
+      {/* Play Coach's options, the same sheet Settings opens (round 11). */}
+      <PlayCoachSheet open={sheet === 'coach'} onClose={() => setSheet(null)} />
     </div>
   );
 }
@@ -374,12 +341,6 @@ function PlayCoachCard({ running, onPlay, onOptions }: { running: boolean; onPla
   );
 }
 
-/** The colour dot: white, black, half and half (Alternate), or the shuffle icon (Random). */
-function ColourDot({ kind, size }: { kind: 'w' | 'b' | 'half' | 'random'; size: number }) {
-  if (kind === 'random') return <Shuffle size={size} className="shrink-0" />;
-  const bg = kind === 'w' ? '#ffffff' : kind === 'b' ? '#1c1917' : 'linear-gradient(90deg, #ffffff 50%, #1c1917 50%)';
-  return <span className="block shrink-0 rounded-full ring-1 ring-stone-400 dark:ring-stone-500" style={{ width: size, height: size, background: bg }} />;
-}
 
 /** Quiet links under the Play card, chess.com style: training due, past games. */
 /** On the menu while a game is running: jump back in. */
