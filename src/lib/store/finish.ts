@@ -3,7 +3,7 @@ import { recordRematch } from '../rematch';
 import { START_FEN, type GameResult } from '../chess/game';
 import { bumpActivity, db, kvGet, kvSet } from '../db';
 import { detectOpening } from '../openings';
-import { hasAccuracy, recurringPattern, summarize, accuracyAverage } from '../report';
+import { hasAccuracy, recurringPattern, accuracyAverage } from '../report';
 import { recordOpponentGame } from '../people/record';
 import { progress } from '../progress';
 import { newCardDue, type Card } from '../srs';
@@ -13,7 +13,7 @@ import { getGameRating, rateGame, MILESTONES, type Milestone } from '../rewards/
 import { skillStates, SKILLS, type Tier } from '../rewards/skills';
 import { freshUnlocks, type Cosmetic } from '../rewards/cosmetics';
 import { ACHIEVEMENTS, checkAchievements, unlockedAchievements, type Achievement } from '../progress/achievements';
-import { reviewGame } from '../review';
+import { finalSummary, reviewGame } from '../review';
 import { cpLosses, gameRating } from '../reviewText';
 import { OPPONENTS } from '../people';
 import { TACTIC_KEYS } from '../rewards/career';
@@ -95,7 +95,7 @@ export async function finishGame(g: SavedGame, result: GameResult, reason: strin
   }
   const userResult =
     result === '1/2-1/2' ? 'draw' : (result === '1-0') === (g.userColor === 'w') ? 'win' : 'loss';
-  const summary = summarize(g.plies);
+  const summary = finalSummary({ ...g, userResult, reason });
   // Real games count too: the latest analysed chess.com games join the app's own.
   const recentApp = await db.games.orderBy('endedAt').reverse().limit(4).toArray();
   const recentCc = (await db.imported.orderBy('endedAt').reverse().limit(12).toArray()).filter((x) => x.analyzed).slice(0, 4);

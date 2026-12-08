@@ -302,10 +302,10 @@ describe('round 6 · 3.3 Game history filters and weeks', async () => {
   it('sections: This week, Last week, then months (with the year when it isn’t this one)', () => {
     expect(groupGames(games, now).map((x) => `${x.label} · ${x.games.length}`)).toEqual(['This week · 3', 'Last week · 2', 'November · 1', 'October · 1', 'December 2025 · 1']);
   });
-  it('an empty filter says so', () => {
-    expect(emptyText({ result: 'loss', source: null }, true)).toBe('No losses yet.');
-    expect(emptyText({ result: null, source: 'chess.com' }, false)).toBe('No chess.com games yet. Bring them in from More › chess.com import.');
-    expect(emptyText({ result: 'win', source: 'chess.com' }, true)).toBe('No wins on chess.com yet.');
+  it('an empty filter says what will show up there', () => {
+    expect(emptyText({ result: 'loss', source: null }, true)).toBe('Your losses show up here.');
+    expect(emptyText({ result: null, source: 'chess.com' }, false)).toBe('Your chess.com games show up here once you import them from More › chess.com import.');
+    expect(emptyText({ result: 'win', source: 'chess.com' }, true)).toBe('Your wins on chess.com show up here.');
   });
 });
 

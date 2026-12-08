@@ -146,6 +146,17 @@ export function PuzzlePathScreen() {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A height change moves the view's middle without a scroll event (the bottom bar arrives after the
+  // first scroll, round 11 made it a little taller): re-place the clouds then too, or they jump on
+  // the next scroll.
+  useEffect(() => {
+    const h = box.current;
+    if (!h || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => h.dispatchEvent(new Event('scroll')));
+    ro.observe(h);
+    return () => ro.disconnect();
+  }, []);
+
   const pos = st ? levelAt(st.points) : null;
   return (
     <div className="flex h-full flex-col">

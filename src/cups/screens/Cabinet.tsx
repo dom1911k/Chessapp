@@ -1,6 +1,7 @@
 // The trophy cabinet (round 10): a shelf of all seven trophies on dark wood, your record per cup,
 // the styles you've beaten, and your nemesis.
-import { Header, useBackHandler, SectionHead } from '../../components/ui';
+import { Trophy } from 'lucide-react';
+import { EmptyState, Header, useBackHandler, SectionHead } from '../../components/ui';
 import { CupTrophy } from '../../components/CupTrophy';
 import { TypeIcon } from '../../components/TypeIcon';
 import { QUIRKS } from '../../lib/playerTypes';
@@ -49,7 +50,7 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
               ))}
             </div>
           ) : (
-            <p className="card !p-3.5 text-body text-stone-600 dark:text-stone-300">Your cups will be listed here once you’ve played one.</p>
+            <div className="card !p-0"><EmptyState inCard icon={<Trophy size={20} />} text="Cups you play show up here." testId="cups-empty" /></div>
           )}
         </section>
 

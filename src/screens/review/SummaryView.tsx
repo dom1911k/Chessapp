@@ -345,9 +345,9 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                 <div key={ph} className="card flex flex-col items-center gap-1 !px-2 !py-2.5">
                   <span className="text-meta font-semibold text-stone-500 capitalize dark:text-stone-400">{ph}</span>
                   <span className="flex items-center gap-2">
-                    {r.me.phases[ph] ? <ReviewIcon cls={r.me.phases[ph]!.cls} size={22} /> : <span className="w-[22px] text-center text-stone-300">–</span>}
+                    {r.me.phases[ph] ? <ReviewIcon cls={r.me.phases[ph]!.cls} size={22} /> : <span className="w-[22px] text-center text-stone-500 dark:text-stone-400" aria-label="Not reached">–</span>}
                     <span className="text-meta text-stone-500">vs</span>
-                    {r.them.phases[ph] ? <ReviewIcon cls={r.them.phases[ph]!.cls} size={18} className="opacity-70" /> : <span className="w-[18px] text-center text-stone-300">–</span>}
+                    {r.them.phases[ph] ? <ReviewIcon cls={r.them.phases[ph]!.cls} size={18} className="opacity-70" /> : <span className="w-[18px] text-center text-stone-500 dark:text-stone-400" aria-label="Not reached">–</span>}
                   </span>
                 </div>
               ))}

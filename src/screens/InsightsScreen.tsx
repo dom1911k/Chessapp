@@ -39,9 +39,8 @@ export function InsightsScreen({ focus }: { /** 'skills': open at the Skills sec
         <Arrive ready={!!r} skeleton={<Skeleton rows={4} kind="charts" />} className="space-y-4">
         {r && r.games === 0 && (
           <EmptyState
-            icon={<Lightbulb size={26} />}
-            title="No games here yet"
-            text="Insights show up once you’ve played a few games, here or on chess.com."
+            icon={<Lightbulb size={22} />}
+            text="Where you win and lose shows up here once you’ve played a few games."
             action={<button className="btn-secondary" onClick={() => push({ name: 'settings' })}>Import from chess.com</button>}
           />
         )}
@@ -103,21 +102,26 @@ function Section({ title, note, children }: { title: string; note?: string; chil
   );
 }
 
-function ResultRow({ label, row }: { label: string; row: Row }) {
+/** Under this many games a row shows its record only: no score % and no bar (round 11). */
+export const ROW_SHARE_MIN = 3;
+
+export function ResultRow({ label, row }: { label: string; row: Row }) {
   const n = count(row.score);
+  const share = n >= ROW_SHARE_MIN;
   return (
     <div>
       <div className="flex items-baseline justify-between text-body">
         <span className="min-w-0 truncate font-semibold">{label}</span>
         <span className="shrink-0 pl-2 text-meta text-stone-500 dark:text-stone-400">
-          {row.score.w}W {row.score.d}D {row.score.l}L · <b className={row.pct >= 55 ? 'text-ok' : row.pct < 45 ? 'text-bad' : 'text-stone-700 dark:text-stone-200'}>{row.pct}%</b>
+          {row.score.w}W {row.score.d}D {row.score.l}L
+          {share && <> · <b className={row.pct >= 55 ? 'text-ok' : row.pct < 45 ? 'text-bad' : 'text-stone-700 dark:text-stone-200'}>{row.pct}%</b></>}
         </span>
       </div>
-      <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+      {share && <div className="mt-1 flex h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
         <div className="bg-brand-500" style={{ width: `${(row.score.w / n) * 100}%` }} />
         <div className="bg-stone-400" style={{ width: `${(row.score.d / n) * 100}%` }} />
         <div className="bg-danger-500" style={{ width: `${(row.score.l / n) * 100}%` }} />
-      </div>
+      </div>}
     </div>
   );
 }

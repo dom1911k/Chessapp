@@ -102,6 +102,10 @@ export interface CourseState {
   start: number;
 }
 
+/** Learn's placement card shows until the placement is done, 3 lessons are complete, or it's dismissed (round 11); then a quiet row. */
+export const PLACEMENT_DISMISSED_KEY = 'placementDismissed';
+export const placementCardShown = (o: { placed: boolean; lessonsDone: number; dismissed: boolean }) => !o.placed && o.lessonsDone < 3 && !o.dismissed;
+
 /** Works out which steps are done from what you've already played. */
 export async function courseState(): Promise<CourseState> {
   const lessons = await kvGet<string[]>('lessonsDone', []);

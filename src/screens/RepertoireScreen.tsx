@@ -1,12 +1,12 @@
 // The opening repertoire: choose a system for each slot, train the lines from memory, and
 // record lines of your own.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronRight, Lightbulb, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Lightbulb, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react';
 import { Dock, DockButton, DockMain } from '../components/Dock';
 import { Board } from '../components/Board';
 import { CoachBubble } from '../components/Coach';
 import { Medallion } from '../components/Glyph';
-import { Header, Segmented, SectionHead } from '../components/ui';
+import { EmptyState, Header, Segmented, SectionHead } from '../components/ui';
 import { tryMove, type MoveInput } from '../lib/chess/game';
 import { useNav } from '../lib/nav';
 import { progress } from '../lib/progress';
@@ -108,7 +108,7 @@ export function RepertoireScreen() {
               {rep.custom.map((l) => <LineRow key={l.id} line={l} stats={stats} onOpen={() => push({ name: 'repertoireTrain', lineId: l.id })} onDelete={() => remove(l.id)} />)}
             </div>
           ) : (
-            <p className="px-1 text-body text-stone-500">Play the moves on a board and save them: a line from a book, a video, or the improvement you found in a Game Review.</p>
+            <div className="card !p-0"><EmptyState inCard icon={<BookOpen size={20} />} text="Lines you record from a book, a video or a Game Review show up here." testId="lines-empty" /></div>
           )}
         </section>
       </div>

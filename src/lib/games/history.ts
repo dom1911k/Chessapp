@@ -29,10 +29,10 @@ export function groupGames<T extends Pick<AnyGame, 'endedAt'>>(games: T[], now =
   return out;
 }
 
-/** What an empty filter says. */
+/** What an empty filter says: what will appear here (round 11), not what's missing. */
 export function emptyText(f: HistoryFilter, hasImports: boolean): string {
-  if (f.source === 'chess.com' && !hasImports) return 'No chess.com games yet. Bring them in from More › chess.com import.';
+  if (f.source === 'chess.com' && !hasImports) return 'Your chess.com games show up here once you import them from More › chess.com import.';
   const where = f.source === 'chess.com' ? ' on chess.com' : f.source === 'app' ? ' in the app' : '';
-  if (f.result) return `No ${f.result === 'win' ? 'wins' : 'losses'}${where} yet.`;
-  return f.source === 'app' ? 'No games in the app yet.' : 'No chess.com games yet.';
+  if (f.result) return `Your ${f.result === 'win' ? 'wins' : 'losses'}${where} show up here.`;
+  return f.source === 'app' ? 'Games you play in the app show up here.' : 'Your chess.com games show up here.';
 }

@@ -400,13 +400,15 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               )}
             </div>
             <div className="relative flex w-[84px] shrink-0 flex-col items-center gap-1">
-              <span className={`relative rounded-md ${ring(theyWon)}`}>
+              {/* The "Beaten" stamp sits outside the dimmed portrait, so it keeps its full red (round 11). */}
+              <span className="relative">
+              {r.firstWin && o && (
+                <span ref={ref('beaten')} data-tf="rotate(-12deg)" className="pp-hide absolute -top-2 -right-3 z-10 rounded-md border-2 border-danger-700 bg-white/90 px-1.5 text-label font-extrabold text-bad uppercase dark:border-danger-300 opacity-0 shadow dark:bg-stone-900/90" style={{ transform: 'rotate(-12deg)' }}>
+                  Beaten
+                </span>
+              )}
+              <span className={`relative block rounded-md ${ring(theyWon)}`}>
                 {theyWon && crown}
-                {r.firstWin && o && (
-                  <span ref={ref('beaten')} data-tf="rotate(-12deg)" className="pp-hide absolute -top-2 -right-3 z-10 rounded-md border-2 border-danger-700 bg-white/90 px-1.5 text-label font-extrabold text-bad uppercase dark:border-danger-300 opacity-0 shadow dark:bg-stone-900/90" style={{ transform: 'rotate(-12deg)' }}>
-                    Beaten
-                  </span>
-                )}
                 {o ? (
                   <Portrait id={o.id} mood={r.userResult === 'win' ? 'worried' : r.userResult === 'loss' ? 'happy' : 'neutral'} size={56} />
                 ) : r.stranger ? (
@@ -416,6 +418,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                     <Users size={24} />
                   </span>
                 )}
+              </span>
               </span>
               <span className="w-full text-center text-meta leading-tight font-semibold text-stone-600 [overflow-wrap:anywhere] dark:text-stone-300" data-testid="results-opponent">{o ? o.name : r.stranger ? r.stranger.name : 'Bot'}</span>
             </div>

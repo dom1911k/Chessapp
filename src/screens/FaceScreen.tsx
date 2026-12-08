@@ -30,16 +30,15 @@ export function FaceScreen() {
           <div className="flex justify-center p-8"><Spinner /></div>
         ) : list.length === 0 ? (
           <EmptyState
-            icon={<Eye size={26} />}
-            title={user ? 'Not enough games yet' : 'Link your chess.com account'}
-            text={user ? 'This needs at least two of your chess.com games in the same opening. Sync in Settings and they will be analysed.' : 'Add your chess.com username to see what people play against you, and where you go wrong.'}
+            icon={<Eye size={22} />}
+            text={user ? 'Openings you’ve met twice or more on chess.com show up here.' : 'Link your chess.com account to see the openings people play against you.'}
             action={<button className="btn-secondary" onClick={() => push({ name: 'settings' })}>Open Settings</button>}
           />
         ) : (
           <>
             <Segmented value={color} onChange={setColor} options={[{ value: 'w', label: 'As White' }, { value: 'b', label: 'As Black' }]} />
             <ImportProgress />
-            {shown.length === 0 && <p className="text-center text-body text-stone-500">No opening with 2+ games as {color === 'w' ? 'White' : 'Black'} yet.</p>}
+            {shown.length === 0 && <div className="card !p-0"><EmptyState inCard icon={<Eye size={20} />} text={`Openings you’ve met twice or more as ${color === 'w' ? 'White' : 'Black'} show up here.`} /></div>}
             {shown.map((o) => (
               <OpeningCard key={o.name} o={o} />
             ))}

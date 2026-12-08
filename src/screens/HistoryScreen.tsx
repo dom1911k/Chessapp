@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { accuracyText, hasAccuracy } from '../lib/report';
 import { TurningList } from '../components/TurningCards';
-import { History } from 'lucide-react';
+import { History, ListFilter } from 'lucide-react';
 import { Arrive, EmptyState, Header, Skeleton } from '../components/ui';
 import { Portrait } from '../components/Coach';
 import { StrangerAvatar } from '../components/StrangerAvatar';
@@ -58,11 +58,11 @@ export function HistoryScreen() {
         )}
         {hasImports && <ImportProgress />}
         <Arrive ready={!!shown} skeleton={<Skeleton rows={6} />}>
-        {games?.length === 0 && <EmptyState icon={<History size={26} />} title="No finished games yet" text="Every game you finish here or import from chess.com shows up with its review." />}
+        {games?.length === 0 && <EmptyState icon={<History size={22} />} text="Every game you finish shows up here, with its review." />}
         {games && games.length > 0 && shown?.length === 0 && (
-          <p className="rounded-[10px] bg-white px-3 py-4 text-center text-body text-stone-600 dark:bg-white/[0.05] dark:text-stone-300" data-testid="history-empty">
-            {emptyText(f, hasImports)}
-          </p>
+          <div className="card !p-0">
+            <EmptyState inCard icon={<ListFilter size={20} />} text={emptyText(f, hasImports)} testId="history-empty" />
+          </div>
         )}
         {groups.map((grp) => (
         <section key={grp.label} className="space-y-1.5 pt-1" data-testid="history-group">

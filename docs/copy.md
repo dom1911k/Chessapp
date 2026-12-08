@@ -39,7 +39,7 @@ Spelling is British: centre, colour, practise (verb), analysed. Names keep their
 | A meta line | Facts joined by "·" | Rating 800 · Best 800 |
 | A locked item | What unlocks it, the number bold | **500** on the journey |
 | A tile under a title | One small line: a date, a rating or progress | 7 Dec · Rated 200 · 1/25 |
-| An empty state | One small line, at most one action | Your cups will be listed here once you’ve played one. |
+| An empty state | An icon in a soft circle, one small line saying what will show up, at most one action (`EmptyState`) | Cups you play show up here. |
 | Sam, early data | Says it's early, no shares | From your first games, the mistake that shows up is **spotting threats**. A few more games and this gets sharper. |
 | A lesson prompt | An instruction with a full stop | Find the knight fork. |
 | A lesson success | May celebrate, once | Checkmate! The ladder works on any edge of the board. |

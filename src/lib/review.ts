@@ -8,7 +8,8 @@ import { hangingPieces, parseFen, sqName, type Color } from './chess/pos';
 import { ECO } from './openings';
 import { phaseOf, PHASES, type Phase } from './games/mistakes';
 import { THEMES } from './themes';
-import type { AnyGame, PlyRecord } from './store/types';
+import type { AnyGame, GameSummary, PlyRecord } from './store/types';
+import { hasAccuracy, summarize } from './report';
 
 export type ReviewClass = 'brilliant' | 'great' | 'best' | 'excellent' | 'good' | 'book' | 'inaccuracy' | 'mistake' | 'miss' | 'blunder';
 export const REVIEW_ORDER: ReviewClass[] = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
@@ -114,6 +115,16 @@ function terminal(fen: string): Score | undefined {
   if (c.isCheckmate()) return { type: 'mate', value: c.turn() === 'w' ? -1 : 1 } as Score;
   if (c.isGameOver()) return { type: 'cp', value: 0 };
   return undefined;
+}
+
+/**
+ * A finished game's summary with the review's accuracy (round 11): the result sheet, the history
+ * and Game Review all show this one number, so what you see first never changes later.
+ */
+export function finalSummary(g: Pick<AnyGame, 'plies' | 'userColor' | 'startFen' | 'userResult' | 'reason'>): GameSummary {
+  const summary = summarize(g.plies);
+  if (hasAccuracy(summary)) summary.accuracy = reviewGame({ ...g, summary }).me.accuracy;
+  return summary;
 }
 
 export function reviewGame(g: Pick<AnyGame, 'plies' | 'userColor' | 'startFen' | 'summary' | 'userResult' | 'reason'>): Review {

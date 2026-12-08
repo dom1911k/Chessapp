@@ -191,7 +191,9 @@ export function Segmented<T extends string>({ value, options, onChange, dense = 
     return () => ro.disconnect();
   }, [options.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div ref={wrap} className="relative flex rounded-[8px] bg-stone-200 p-1 dark:bg-stone-900" data-segmented>
+    // The track is a shade darker than whatever it sits on, so it shows on the page and on a card alike
+    // (round 11: on a dark card the old stone-900 track vanished and the pill floated).
+    <div ref={wrap} className="relative flex rounded-[8px] bg-stone-200 p-1 dark:bg-black/30" data-segmented>
       <span ref={pill} className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-[6px] bg-white opacity-0 shadow-[0_1px_2px_rgba(0,0,0,0.12)] dark:bg-stone-800 dark:shadow-none" data-testid="seg-pill" />
       {options.map((o) => (
         <button
@@ -326,13 +328,16 @@ export function EvalBar({ whitePct, orientation, score, width = 14 }: { whitePct
 }
 
 /** A friendly empty state: an icon, a line or two, and an optional action. */
-export function EmptyState({ icon, title, text, action }: { icon: ReactNode; title: string; text?: string; action?: ReactNode }) {
+/**
+ * The one empty pattern (round 11): an icon in a soft circle, one small line saying what will
+ * appear, and at most one action. `inCard`: tighter, for a card or a list that has nothing yet.
+ */
+export function EmptyState({ icon, text, action, inCard = false, testId = 'empty-state' }: { icon: ReactNode; text: ReactNode; action?: ReactNode; inCard?: boolean; testId?: string }) {
   return (
-    <div className="animate-fade-in flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-[10px] bg-stone-200/70 text-stone-500 dark:bg-white/[0.06] dark:text-stone-400">{icon}</span>
-      <p className="mt-1 font-semibold">{title}</p>
-      {text && <p className="max-w-xs text-body leading-snug text-stone-500">{text}</p>}
-      {action && <div className="mt-2">{action}</div>}
+    <div className={`flex flex-col items-center gap-2 text-center ${inCard ? 'px-4 py-4' : 'px-6 py-10'}`} data-testid={testId}>
+      <span className={`flex items-center justify-center rounded-full bg-stone-200/70 text-stone-500 dark:bg-white/[0.06] dark:text-stone-400 ${inCard ? 'h-10 w-10' : 'h-12 w-12'}`}>{icon}</span>
+      <p className="max-w-xs text-small leading-snug text-stone-600 dark:text-stone-300">{text}</p>
+      {action && <div className="mt-1">{action}</div>}
     </div>
   );
 }

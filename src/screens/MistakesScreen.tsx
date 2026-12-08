@@ -50,7 +50,7 @@ export function MistakesScreen() {
         <Segmented value={period} onChange={setPeriod} options={[{ value: 'all', label: 'All time' }, { value: '90', label: '90 days' }, { value: '30', label: '30 days' }]} />
         <ImportProgress />
         {r.games === 0 ? (
-          <EmptyState icon={<Target size={26} />} title="No analysed games yet" text="Play a game against a bot, or import your chess.com games. Your repeat mistakes show up here." action={<button className="btn-secondary" onClick={() => push({ name: 'settings' })}>Import from chess.com</button>} />
+          <EmptyState icon={<Target size={22} />} text="Your repeat mistakes show up here after your first analysed game." action={<button className="btn-secondary" onClick={() => push({ name: 'settings' })}>Import from chess.com</button>} />
         ) : r.themes.length === 0 ? (
           <CoachBubble mood="happy"><p>No mistakes or blunders in these games.</p></CoachBubble>
         ) : (

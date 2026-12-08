@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Arrive, Header, SkelText, SectionHead } from '../components/ui';
-import { kvGet } from '../lib/db';
+import { kvGet, kvSet } from '../lib/db';
 import { DRILLS } from '../lib/endgames';
 import { TRAPS } from '../lib/traps';
 import { useNav } from '../lib/nav';
@@ -8,14 +8,14 @@ import { DRILL_KEY, type DrillProgress } from './EndgameScreen';
 import { SettingsButton } from './PlayScreen';
 import { lessonById } from '../lib/lessons/data';
 import { dueLessonIds } from '../lib/lessons/review';
-import { RANKS, STAGES, checkChapters, courseLevel, courseState, stageProgress, type CourseState } from '../lib/course';
+import { PLACEMENT_DISMISSED_KEY, RANKS, STAGES, checkChapters, courseLevel, courseState, placementCardShown, stageProgress, type CourseState } from '../lib/course';
 import { LevelBadge } from '../components/PuzzleProgress';
 import { Segmented, usePaneSlide } from '../components/ui';
 import { MODEL_GAMES } from '../lib/lessons/games';
 import { ALL_LESSONS } from '../lib/lessons/data';
 import { CoursePath } from '../components/CoursePath';
 import { Medallion } from '../components/Glyph';
-import { Check, ChevronDown, ChevronRight } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Map as MapIcon, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /** A row inside a grouped card: icon, title, one line, optional badge. */
@@ -55,7 +55,8 @@ export function LearnScreen() {
   const [st, setSt] = useState<CourseState | null>(null);
   const [stage, setStage] = useState<number | null>(null);
   const [due, setDue] = useState<string[]>([]);
-  const [placed, setPlaced] = useState(true);
+  // The placement card, or (once it's done, after 3 lessons or dismissed) a quiet row under the course.
+  const [placement, setPlacement] = useState<'card' | 'row' | null>(null);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const strip = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -63,7 +64,9 @@ export function LearnScreen() {
     void kvGet(DRILL_KEY, {}).then(setProgress);
     void checkChapters().then(courseState).then(setSt);
     void dueLessonIds().then(setDue);
-    void kvGet<boolean>('placementDone', false).then(setPlaced);
+    void Promise.all([kvGet<boolean>('placementDone', false), kvGet<string[]>('lessonsDone', []), kvGet<boolean>(PLACEMENT_DISMISSED_KEY, false)]).then(([placed, lessons, dismissed]) =>
+      setPlacement(placementCardShown({ placed, lessonsDone: lessons.length, dismissed }) ? 'card' : 'row'),
+    );
   }, [tab, stackLen]);
   const lv = st ? courseLevel(st) : null;
   const cur = lv ? lv.chapter.stage : 0;
@@ -117,15 +120,27 @@ export function LearnScreen() {
               {nextStep && <button className="btn-primary !px-5" onClick={openNext}>{nextStep.kind === 'game' ? 'Show' : 'Continue'}</button>}
             </div>
           </div>
-          {!placed && (
-            <button className="card tile flex w-full items-center gap-3 !p-3 text-left ring-2 ring-hue-amber-300 dark:ring-hue-amber-500/40" onClick={() => push({ name: 'placement' })}>
-              <Medallion name="map" tint="gold" />
-              <span className="flex-1">
-                <span className="block font-bold text-balance">Not a beginner? Find your level</span>
-                <span className="block text-meta text-stone-500">Eight positions, about two minutes. It opens the right stage for you.</span>
-              </span>
-              <ChevronRight size={18} className="text-stone-400" />
-            </button>
+          {placement === 'card' && (
+            <div className="card tile flex w-full items-center gap-1 !p-0" data-testid="placement-card">
+              <button className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left" onClick={() => push({ name: 'placement' })}>
+                <Medallion name="map" tint="gold" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold text-balance">Not a beginner? Find your level</span>
+                  <span className="block text-meta text-stone-500">Eight positions, about two minutes.</span>
+                </span>
+              </button>
+              <button
+                className="mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-400 active:bg-black/5 dark:active:bg-white/10"
+                aria-label="Dismiss"
+                data-testid="placement-dismiss"
+                onClick={() => {
+                  setPlacement('row');
+                  void kvSet(PLACEMENT_DISMISSED_KEY, true);
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
           )}
           <section>
             <SectionHead title="The road to 1800" right={lv ? `${lv.done} of ${lv.total} levels complete` : ''} />
@@ -151,6 +166,13 @@ export function LearnScreen() {
             </div>
             <p className="mt-1 mb-3 px-1 text-body text-stone-600 dark:text-stone-400">{STAGES[shown].intro}</p>
             <CoursePath stage={shown} state={st} />
+            {placement === 'row' && (
+              <button className="mt-3 flex w-full items-center gap-3 rounded-[10px] px-3 py-3 text-left text-body text-stone-600 active:bg-black/5 dark:text-stone-300 dark:active:bg-white/10" onClick={() => push({ name: 'placement' })} data-testid="find-level-row">
+                <MapIcon size={18} className="shrink-0 text-stone-500" />
+                <span className="flex-1 font-semibold">Find your level</span>
+                <ChevronRight size={18} className="text-stone-400" />
+              </button>
+            )}
           </section>
         </div>
       ) : (

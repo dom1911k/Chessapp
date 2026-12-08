@@ -180,7 +180,7 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
           <div className="space-y-3 p-4">
             <div className={`card flex flex-col items-center !p-6 text-center ${newBest ? 'ring-2 !ring-gold-400/70' : ''}`}>
               <span className="text-label font-bold text-stone-500 uppercase">{misses >= STRIKES ? 'Three strikes' : "Time's up"}</span>
-              <CountUp from={0} to={score} ms={Math.min(1400, 300 + score * 60)} delay={200} className={`font-display mt-1 text-num-xl leading-none font-semibold ${newBest ? 'text-gold-500' : ''}`} />
+              <CountUp from={0} to={score} ms={Math.min(1400, 300 + score * 60)} delay={200} className={`font-display mt-1 text-num-xl leading-none font-semibold ${newBest ? 'text-[#9c7420] dark:text-gold-500' : ''}`} />
               <span className="text-body text-stone-500">puzzles solved</span>
               <div className="mt-4 w-full">
                 <div className="mb-1 flex justify-between text-meta text-stone-500">

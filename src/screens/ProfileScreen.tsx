@@ -5,9 +5,9 @@ import { RematchRecords, TurningStat } from '../components/TurningCards';
 import { AvatarPicker, UserAvatar, useMyTitle } from '../components/UserAvatar';
 import { Pencil } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronRight, Trophy } from 'lucide-react';
+import { ChevronRight, Puzzle, Trophy } from 'lucide-react';
 import { BarChart, LineChart } from '../components/Charts';
-import { Header, PaneSwap, Segmented, Skeleton, SectionHead } from '../components/ui';
+import { EmptyState, Header, PaneSwap, Segmented, Skeleton, SectionHead } from '../components/ui';
 import { db, kvGet } from '../lib/db';
 import { useNav, type RushMode } from '../lib/nav';
 import { allGames } from '../lib/games';
@@ -151,12 +151,12 @@ export function ProfileScreen() {
               <CcRatingStart variant="card" onDone={() => setReload((n) => n + 1)} />
               <div className="card divide-y divide-stone-100 !p-0 dark:divide-stone-800">
                 <RatingRow label="Bots" sub={d.bots.line} value={d.bots.rating} best={d.bots.peak} onClick={() => push({ name: 'journey' })} seenKey="stats.rating" />
-                {/* No number until there is one: "—" before the first rated puzzle, "Try it" before a Rush. */}
-                <RatingRow label="Puzzles" sub={d.puzzles.total ? `${d.puzzles.solved} of ${d.puzzles.total} solved` : 'No puzzles yet'} value={d.ratings.length > 1 ? d.rating : null} empty="—" best={Math.max(d.rating, ...d.ratings)} />
+                {/* No number until there is one: the space stays empty before the first rated puzzle and before a Rush. */}
+                <RatingRow label="Puzzles" sub={d.puzzles.total ? `${d.puzzles.solved} of ${d.puzzles.total} solved` : 'Rated after your first puzzles'} value={d.ratings.length > 1 ? d.rating : null} best={Math.max(d.rating, ...d.ratings)} />
                 {d.rush || d.survival ? (
                   <RatingRow label="Puzzle Rush" sub={`Survival best ${d.survival}`} value={d.rush} />
                 ) : (
-                  <RatingRow label="Puzzle Rush" sub="3 or 5 minutes, or survival" value={null} empty="Try it" onClick={() => push({ name: 'rush' })} />
+                  <RatingRow label="Puzzle Rush" sub="3 or 5 minutes, or survival" value={null} onClick={() => push({ name: 'rush' })} />
                 )}
                 {d.cc.map((c) => (
                   <RatingRow key={c.cls} label={`chess.com ${c.cls}`} sub="Latest imported game" value={c.rating} />
@@ -180,7 +180,7 @@ export function ProfileScreen() {
                 </div>
               </div>
               <div className="card !p-3">
-                <SectionHead className="!px-0" title="Accuracy by week" right={p.accuracy !== null ? `average ${fmtAcc(p.accuracy)}` : undefined} />
+                <SectionHead className="!px-0" title="Accuracy by week" right={p.accuracy !== null && p.accuracyByWeek.length > 1 ? `average ${fmtAcc(p.accuracy)}` : undefined} />
                 {p.accuracyByWeek.length > 1 ? (
                   <LineChart values={p.accuracyByWeek.map((w) => w.accuracy)} labels={[`${p.accuracyByWeek[0].week} wk ago`, 'this week']} color="#3b82f6" height={90} suffix="%" />
                 ) : (
@@ -191,7 +191,7 @@ export function ProfileScreen() {
                 <div className="flex items-center gap-1.5 px-3 pt-3 pb-1 section-title !mb-0">
                   <Trophy size={15} className="text-gold-500" /> Best wins
                 </div>
-                {p.bestWins.length === 0 && <p className="px-3 pb-3 text-meta text-stone-500 dark:text-stone-400">Your wins against the strongest opponents show up here.</p>}
+                {p.bestWins.length === 0 && <EmptyState inCard icon={<Trophy size={20} />} text="Your wins against the strongest opponents show up here." testId="best-wins-empty" />}
                 {p.bestWins.map((b) => (
                   <button key={String(b.gameId)} className="flex w-full items-center gap-3 px-3 py-2 text-left press" onClick={() => push({ name: 'report', gameId: b.gameId })}>
                     <span className="w-12 text-title font-extrabold tabular-nums">{b.rating}</span>
@@ -269,7 +269,7 @@ export function ProfileScreen() {
   );
 }
 
-function RatingRow({ label, sub, value, empty, best, onClick, seenKey }: { label: string; sub: string; /** null: nothing yet, `empty` shows in muted text instead. */ value: number | null; empty?: string; best?: number; onClick?: () => void; /** Roll from the value last seen here. */ seenKey?: string }) {
+function RatingRow({ label, sub, value, best, onClick, seenKey }: { label: string; sub: string; /** null: nothing yet, and the space stays empty. */ value: number | null; best?: number; onClick?: () => void; /** Roll from the value last seen here. */ seenKey?: string }) {
   const inner = (
     <>
       <span className="min-w-0 flex-1">
@@ -277,11 +277,7 @@ function RatingRow({ label, sub, value, empty, best, onClick, seenKey }: { label
         <span className="block truncate text-meta text-stone-500 dark:text-stone-400">{sub}</span>
       </span>
       <span className="text-right">
-        {value === null ? (
-          <span className="block text-item font-semibold text-stone-500 dark:text-stone-400" data-testid={`rating-empty-${label}`}>{empty}</span>
-        ) : (
-          <span className="font-display block text-h2 font-semibold tabular-nums">{seenKey ? <SeenNumber k={seenKey} value={value} chipClass="text-body" /> : value}</span>
-        )}
+        {value !== null && <span className="font-display block text-h2 font-semibold tabular-nums">{seenKey ? <SeenNumber k={seenKey} value={value} chipClass="text-body" /> : value}</span>}
         {value !== null && best !== undefined && best > value && <span className="block text-meta text-stone-500 dark:text-stone-400">best {best}</span>}
       </span>
       {onClick && <ChevronRight size={16} className="text-stone-400" />}
@@ -309,7 +305,7 @@ function ThemeList({ title, list }: { title: string; list: ThemeStat[] }) {
     <div className="card !p-3">
       <div className="mb-1.5 text-body font-semibold">{title}</div>
       {list.length === 0 ? (
-        <div className="text-meta text-stone-500 dark:text-stone-400">Solve a few more themed puzzles to see this.</div>
+        <EmptyState inCard icon={<Puzzle size={18} />} text="Your themes show up here after a few more puzzles." testId="themes-empty" />
       ) : (
         list.map((t) => (
           <div key={t.id} className="flex justify-between text-body">

@@ -130,3 +130,55 @@ describe('achievement tiles carry one small line', () => {
     expect(tileLine(ACHIEVEMENTS.find((a) => a.id === 'checkmate')!, undefined, null, now)).toBe('');
   });
 });
+
+describe('one accuracy for a game', () => {
+  it('the result sheet and the review show the same accuracy for the same game', async () => {
+    const { tryMove, START_FEN } = await import('../lib/chess/game');
+    const { finalSummary, reviewGame } = await import('../lib/review');
+    const { summarize } = await import('../lib/report');
+    const { fmtAcc } = await import('../lib/numbers');
+    // Legal's mate with you as Black: a mistake on move 4 and a blunder on move 5, and per-move
+    // accuracies from the game that differ from the review's own (the round 11 bug: 57.0 vs 58.0).
+    const LEGAL = ['e2e4', 'e7e5', 'g1f3', 'd7d6', 'f1c4', 'c8g4', 'b1c3', 'g7g6', 'f3e5', 'g4d1', 'c4f7', 'e8e7', 'c3d5'];
+    const CP = [30, 30, 30, 40, 40, 80, 80, 300, 300, 900, 900, 900, null];
+    const CLS: Record<number, 'mistake' | 'blunder'> = { 7: 'mistake', 9: 'blunder' };
+    let fen = START_FEN;
+    const plies = LEGAL.map((u, i) => {
+      const r = tryMove(fen, u)!;
+      const ply = { san: r.move.san, uci: u, fenBefore: fen, fenAfter: r.fen, color: (i % 2 ? 'b' : 'w') as 'w' | 'b', isUser: i % 2 === 1, evalAfter: CP[i] === null ? undefined : ({ type: 'cp', value: CP[i] } as const), classification: i % 2 === 1 ? (CLS[i] ?? 'best') : undefined, accuracy: i % 2 === 1 ? (CLS[i] ? 20 : 97) : undefined };
+      fen = r.fen;
+      return ply;
+    });
+    const game = { plies: plies as never, userColor: 'b' as const, startFen: START_FEN, userResult: 'loss' as const, reason: 'checkmate' };
+    const sheet = finalSummary(game).accuracy;
+    const review = reviewGame({ ...game, summary: finalSummary(game) }).me.accuracy;
+    expect(fmtAcc(sheet)).toBe(fmtAcc(review));
+    // The old quick number (from the moves' own accuracies) would have disagreed.
+    expect(fmtAcc(summarize(game.plies).accuracy)).not.toBe(fmtAcc(review));
+  });
+});
+
+describe('the placement card knows when to go', () => {
+  it('shows until the placement is done, 3 lessons are complete, or it is dismissed', async () => {
+    const { placementCardShown } = await import('../lib/course');
+    expect(placementCardShown({ placed: false, lessonsDone: 0, dismissed: false })).toBe(true);
+    expect(placementCardShown({ placed: false, lessonsDone: 2, dismissed: false })).toBe(true);
+    expect(placementCardShown({ placed: true, lessonsDone: 0, dismissed: false })).toBe(false);
+    expect(placementCardShown({ placed: false, lessonsDone: 3, dismissed: false })).toBe(false);
+    expect(placementCardShown({ placed: false, lessonsDone: 0, dismissed: true })).toBe(false);
+  });
+});
+
+describe('no shares from one game', () => {
+  it('Insights rows under 3 games show the record without a % or a bar', async () => {
+    const { createElement } = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { ResultRow } = await import('../screens/InsightsScreen');
+    const one = renderToStaticMarkup(createElement(ResultRow, { label: 'With White', row: { key: 'w', score: { w: 0, d: 0, l: 1 }, pct: 0 } as never }));
+    expect(one.replace(/<!-- -->/g, '')).toContain('0W 0D 1L');
+    expect(one).not.toMatch(/%<|rounded-full bg-stone-200/);
+    const three = renderToStaticMarkup(createElement(ResultRow, { label: 'With White', row: { key: 'w', score: { w: 2, d: 0, l: 1 }, pct: 67 } as never }));
+    expect(three).toContain('67%');
+    expect(three).toContain('bg-danger-500');
+  });
+});

@@ -1654,7 +1654,7 @@ async function run([W, H], scheme) {
     // Round 6: the accuracy has its context, your average over the previous games.
     const avg = await p.locator('[data-testid="results-accuracy-avg"]').textContent().catch(() => null);
     // Round 7: "avg 59%" on its own line under "Accuracy", no dot.
-    if (!/^Accuracyavg \d+%$/.test(avg ?? '')) errors.push(`over-win-long: the accuracy label reads ${avg}`);
+    if (!/^Accuracyavg \d+\.\d$/.test(avg ?? '')) errors.push(`over-win-long: the accuracy label reads ${avg}`);
     await shot('r4-over-win-long');
     await p.evaluate(() => (window.__play.getState().closeRewards?.(), window.__play.getState().leaveGame?.()));
     await home();
@@ -1990,7 +1990,7 @@ async function run([W, H], scheme) {
       if (!/284/.test(rating ?? '') || !/326/.test(rating ?? '') || !/\+42/.test(rating ?? '') || !/rapid 512 → 530/.test(rating ?? '') || !/\+18/.test(rating ?? '')) errors.push(`week-sheet: the rating reads ${rating}`);
     }
     const tiles = await p.evaluate(() => [...document.querySelectorAll('[data-testid="week-sheet"] [data-testid="week-tile"]')].map((t) => t.textContent).join(' | '));
-    if (!/^6Games4W · 0D · 2L · 2 on chess\.com \| 61%Accuracywas 54% \| 1\.3Blunders a gamewas 2\.2 \| 5\/7Training daysgoal met$/.test(tiles)) errors.push(`week-sheet: the tiles read ${tiles}`);
+    if (!/^6Games4W · 0D · 2L · 2 on chess\.com \| 61\.0Accuracywas 54\.0 \| 1\.3Blunders a gamewas 2\.2 \| 5\/7Training daysgoal met$/.test(tiles)) errors.push(`week-sheet: the tiles read ${tiles}`);
     const extra = await read('[data-testid="week-extra"]');
     if (extra !== 'Moments fixed: 7 of 9 · Puzzles solved: 12') errors.push(`week-sheet: the line under the tiles reads ${extra}`);
     const focus = await read('[data-testid="week-focus"]');
@@ -2067,7 +2067,7 @@ async function run([W, H], scheme) {
     if ((await card.getAttribute('data-state').catch(() => null)) !== 'last') errors.push('week-reduced: no last-week card to open');
     await card.click();
     const anim = await p.evaluate(() => new Promise((res) => requestAnimationFrame(() => {
-      const panel = document.querySelector('[data-testid="week-sheet"]')?.closest('.safe-bottom');
+      const panel = document.querySelector('[data-testid="week-sheet"]')?.closest('.safe-bottom, [class*="safe-pb-"]');
       const list = panel ? panel.getAnimations() : [];
       res({ panel: !!panel, slide: list.filter((a) => a.effect?.getKeyframes().some((k) => k.transform && k.transform !== 'none' && k.transform !== 'translateY(0px)')).length, fade: list.filter((a) => a.effect?.getKeyframes().some((k) => k.opacity !== undefined)).length });
     })));
@@ -2202,7 +2202,7 @@ async function run([W, H], scheme) {
     await p.locator('[data-testid="history-chips"] button:has-text("chess.com")').click();
     await p.waitForTimeout(400);
     const empty = await p.locator('[data-testid="history-empty"]').textContent().catch(() => null);
-    if (empty !== 'No chess.com games yet. Import them in More → chess.com import.') errors.push(`history-filters: the empty filter reads ${empty}`);
+    if (empty !== 'Your chess.com games show up here once you import them from More › chess.com import.') errors.push(`history-filters: the empty filter reads ${empty}`);
     await shot('r6-history-empty');
     await p.locator('[data-testid="history-chips"] button:has-text("All")').click();
     await p.evaluate(() => window.__settings.getState().set({ ccUsername: '' }));
@@ -3206,6 +3206,110 @@ async function run([W, H], scheme) {
     if (!/^\d+ of \d+ days this week$/.test(d.goal ?? '')) errors.push(`daily-plan: the goal line reads ${JSON.stringify(d.goal)}`);
     if (d.para !== 'Mistakes from your games and puzzles come back after 1, 3, 7, 14 and 30 days. Get one wrong and it starts over.') errors.push(`daily-plan: the paragraph reads ${JSON.stringify(d.para)}`);
     await shot('daily-plan');
+    await home();
+  }
+
+  // Round 11 · 3.1: one accuracy. The result sheet, the stored game and Game Review show the same number.
+  if (E('result-review-accuracy')) {
+    await p.evaluate(() => window.__play.getState().leaveGame?.());
+    await inPage(async () => {
+      const find = (x) => performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x) && !y.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x));
+      const { db } = await import(find('/src/lib/db.ts'));
+      const { tryMove } = await import(find('/src/lib/chess/game.ts'));
+      const start = '6k1/1R6/8/8/8/8/8/R3K3 w - - 0 1';
+      const route = ['e1d1', 'd1c1', 'c1c2', 'c2d2', 'd2e2', 'e2f2', 'f2f3', 'f3e3'];
+      const loss = [10, 160, 25, 80, 15, 240, 120, 35];
+      let fen = start;
+      let ev = 900;
+      const plies = [];
+      route.forEach((u, i) => {
+        const w = tryMove(fen, u);
+        ev -= loss[i];
+        plies.push({ san: w.move.san, uci: u, fenBefore: fen, fenAfter: w.fen, color: 'w', isUser: true, evalAfter: { type: 'cp', value: ev }, classification: loss[i] >= 200 ? 'mistake' : loss[i] >= 90 ? 'inaccuracy' : 'good' });
+        fen = w.fen;
+        const mv = ['g8h8', 'h8g8'].map((m) => tryMove(fen, m)).find(Boolean);
+        ev += 40;
+        plies.push({ san: mv.move.san, uci: mv.move.lan, fenBefore: fen, fenAfter: mv.fen, color: 'b', isUser: false, evalAfter: { type: 'cp', value: ev } });
+        fen = mv.fen;
+      });
+      await db.current.put({ id: 'play', userColor: 'w', elo: 400, opponentId: 'tom', startFen: start, startedAt: Date.now() - 300000, plies, takebacks: 0, hintsUsed: 0, told: [] });
+    });
+    await p.evaluate(() => window.__play.getState().load());
+    await waitTurn();
+    await p.waitForTimeout(700);
+    await p.evaluate(() => window.__play.getState().userMove({ from: 'a1', to: 'a8' }));
+    await p.waitForSelector('[data-testid="results-sheet"]', { timeout: 15000 }).catch(() => errors.push('result-review-accuracy: no results sheet'));
+    await p.waitForTimeout(4000);
+    const sheet = (await p.locator('[data-testid="results-accuracy"]').textContent().catch(() => null))?.trim() ?? null;
+    await shot('result-review-accuracy-sheet');
+    const stored = await inPage(async () => {
+      const find = (x) => performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x) && !y.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x));
+      const { db } = await import(find('/src/lib/db.ts'));
+      const g = await db.games.orderBy('endedAt').last();
+      return { id: g.id, acc: g.summary?.accuracy ?? null };
+    });
+    await p.evaluate(() => (window.__play.getState().closeRewards?.(), window.__play.getState().leaveGame?.()));
+    await push({ name: 'report', gameId: stored.id });
+    await p.waitForSelector('[data-testid="review-acc-me"]', { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(3500);
+    const review = (await p.locator('[data-testid="review-acc-me"]').textContent().catch(() => null))?.trim() ?? null;
+    if (!sheet || !/^\d+\.\d$/.test(sheet)) errors.push(`result-review-accuracy: the sheet reads ${JSON.stringify(sheet)}`);
+    if (sheet !== review) errors.push(`result-review-accuracy: the sheet says ${sheet}, Game Review says ${review}`);
+    if (stored.acc === null || stored.acc.toFixed(1) !== review) errors.push(`result-review-accuracy: the stored game has ${stored.acc}, Game Review says ${review}`);
+    await shot('result-review-accuracy');
+    await home();
+    await p.waitForTimeout(800);
+  }
+  // Round 11 · 3.2: the Play Coach strength control is the standard segmented control, its track
+  // visible on the card in both themes.
+  if (E('home-coach-strength')) {
+    await home();
+    await p.waitForTimeout(1200);
+    const card = p.locator('[data-testid="play-coach-card"]');
+    await card.scrollIntoViewIfNeeded().catch(() => {});
+    const seg = await card.evaluate((c) => {
+      const rgba = (s) => (s.match(/[\d.]+/g) ?? []).map(Number);
+      const over = (top, under) => { const [r, g, b, a = 1] = rgba(top); const [R, G, B] = rgba(under); return [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a)]; };
+      const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const ratio = (x, y) => { const [a, b] = [lum(x), lum(y)].sort((m, n) => n - m); return (a + 0.05) / (b + 0.05); };
+      const t = c.querySelector('[data-segmented]');
+      const pill = t?.querySelector('[data-testid="seg-pill"]');
+      const on = t?.querySelector('[aria-pressed="true"]');
+      const cardBg = getComputedStyle(c).backgroundColor;
+      const track = over(getComputedStyle(t).backgroundColor, cardBg);
+      const pillBg = over(getComputedStyle(pill).backgroundColor, `rgb(${track.join(',')})`);
+      return { track: ratio(track, rgba(cardBg)), pill: ratio(pillBg, track), shown: getComputedStyle(pill).opacity === '1', fits: on ? Math.abs(pill.getBoundingClientRect().width - on.getBoundingClientRect().width) < 1.5 : false, labels: [...t.querySelectorAll('button')].map((b) => b.innerText) };
+    }).catch((e) => ({ err: String(e) }));
+    if (seg.err) errors.push(`home-coach-strength: ${seg.err}`);
+    else {
+      if (seg.labels.join(',') !== 'Easier,Your level,Harder') errors.push(`home-coach-strength: the options read ${seg.labels}`);
+      if (!seg.shown || !seg.fits) errors.push(`home-coach-strength: the pill is not under the selected option (${JSON.stringify(seg)})`);
+      if (seg.track < 1.1) errors.push(`home-coach-strength: the track doesn't show on the card (${seg.track.toFixed(2)}:1)`);
+      if (seg.pill < 1.1) errors.push(`home-coach-strength: the pill doesn't show on the track (${seg.pill.toFixed(2)}:1)`);
+    }
+    await shot('home-coach-strength');
+  }
+  // Round 11 · 3.3: the placement card can be dismissed; a quiet "Find your level" row stays under the course.
+  if (E('learn-placement-dismissed')) {
+    await kv('placementDismissed', false);
+    await p.evaluate(() => window.__nav.getState().setTab('learn'));
+    await p.waitForTimeout(1500);
+    const before = await p.evaluate(() => ({ card: !!document.querySelector('[data-testid="placement-card"]'), row: !!document.querySelector('[data-testid="find-level-row"]') }));
+    if (!before.card || before.row) errors.push(`learn-placement-dismissed: before dismissing, ${JSON.stringify(before)}`);
+    await shot('learn-placement-card');
+    const x = await p.locator('[data-testid="placement-dismiss"]').boundingBox().catch(() => null);
+    if (!x || x.width < 44 || x.height < 44) errors.push(`learn-placement-dismissed: the × is ${x ? `${Math.round(x.width)}×${Math.round(x.height)}` : 'missing'}`);
+    await p.locator('[data-testid="placement-dismiss"]').click().catch(() => {});
+    await p.waitForTimeout(500);
+    await p.evaluate(() => window.__nav.getState().setTab('more'));
+    await p.waitForTimeout(400);
+    await p.evaluate(() => window.__nav.getState().setTab('learn'));
+    await p.waitForTimeout(1500);
+    const after = await p.evaluate(() => ({ card: !!document.querySelector('[data-testid="placement-card"]'), row: document.querySelector('[data-testid="find-level-row"]')?.innerText.trim() ?? null }));
+    if (after.card || after.row !== 'Find your level') errors.push(`learn-placement-dismissed: after dismissing, ${JSON.stringify(after)}`);
+    await p.locator('[data-testid="find-level-row"]').scrollIntoViewIfNeeded().catch(() => {});
+    await shot('learn-placement-dismissed');
+    await kv('placementDismissed', false);
     await home();
   }
 

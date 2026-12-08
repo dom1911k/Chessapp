@@ -4,7 +4,7 @@ import { accuracyOf, povScore, winPct, type Score } from '../chess/evaluation';
 import { gameOverInfo } from '../chess/game';
 import { explainMove } from '../coach';
 import type { AnalysisResult } from '../engine';
-import { summarize } from '../report';
+import { finalSummary } from '../review';
 import { specialMove, tacticsOfMove, type TacticCounts } from '../rewards/career';
 import { newCardDue, type Card } from '../srs';
 import type { AnyGame, ImportedGame, PlyRecord } from '../store/types';
@@ -58,7 +58,7 @@ export function withAnalysis(g: ImportedGame, res: (AnalysisResult | null)[]): I
   const plies = classifyPlies(g, res);
   const tactics: TacticCounts = {};
   for (const p of plies) if (p.isUser && p.tactics) for (const [k, v] of Object.entries(p.tactics)) tactics[k as keyof TacticCounts] = (tactics[k as keyof TacticCounts] ?? 0) + (v ?? 0);
-  return { ...g, plies, summary: summarize(plies), tactics, analyzed: true };
+  return { ...g, plies, summary: finalSummary({ ...g, plies }), tactics, analyzed: true };
 }
 
 const fmtDay = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });

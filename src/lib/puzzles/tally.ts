@@ -320,6 +320,8 @@ export async function flyTo(fromEl: Element | { x: number; y: number; w: number 
   const orb = document.createElement('div');
   orb.className = 'pp-orb';
   orb.style.setProperty('--c', color);
+  // Gold takes dark text, as the gold chip does (white on gold is under 2:1).
+  if (color === CHIP_COLOR.gold) orb.classList.add('gold');
   orb.textContent = text;
   orb.style.left = `${r.x}px`;
   orb.style.top = `${r.y}px`;
