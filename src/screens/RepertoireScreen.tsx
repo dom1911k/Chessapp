@@ -67,7 +67,7 @@ export function RepertoireScreen() {
           <Medallion name="library" tint="blue" size={46} />
           <span className="min-w-0 flex-1">
             <span className="block font-display text-title font-semibold">{lines.length ? `${known} of ${lines.length} lines known` : 'Build your repertoire'}</span>
-            <span className="block text-meta text-stone-500">{lines.length ? 'The trainer plays the other side; you answer from memory.' : 'Pick one system for each slot below — three choices and you are set.'}</span>
+            <span className="block text-meta text-stone-500">{lines.length ? 'The trainer plays the other side; you answer from memory.' : 'Pick one system for each slot below. Three choices and you’re set.'}</span>
           </span>
           {next && <button className="btn-primary !px-5" onClick={() => push({ name: 'repertoireTrain', lineId: next.id })}>Train</button>}
         </div>
@@ -108,7 +108,7 @@ export function RepertoireScreen() {
               {rep.custom.map((l) => <LineRow key={l.id} line={l} stats={stats} onOpen={() => push({ name: 'repertoireTrain', lineId: l.id })} onDelete={() => remove(l.id)} />)}
             </div>
           ) : (
-            <p className="px-1 text-body text-stone-500">Play the moves on a board and save them — a line from a book, a video, or the improvement you found in a Game Review.</p>
+            <p className="px-1 text-body text-stone-500">Play the moves on a board and save them: a line from a book, a video, or the improvement you found in a Game Review.</p>
           )}
         </section>
       </div>
@@ -201,7 +201,7 @@ export function RepertoireTrainScreen({ lineId }: { lineId: string }) {
             <CoachBubble
               label={slips === 0 ? 'Perfect run' : 'Line complete'}
             >
-              <p>{slips === 0 ? 'Every move from memory.' : `${slips} slip${slips === 1 ? '' : 's'} — run it again until it is clean.`}</p>
+              <p>{slips === 0 ? 'Every move from memory.' : `${slips} slip${slips === 1 ? '' : 's'}. Run it again until it’s clean.`}</p>
               {line.idea && <p className="mt-1 text-stone-600 dark:text-stone-300"><b>The idea:</b> {line.idea}</p>}
               <p className="mt-1 text-meta text-stone-500">{line.moves}</p>
             </CoachBubble>
@@ -214,7 +214,7 @@ export function RepertoireTrainScreen({ lineId }: { lineId: string }) {
                     ? `Move ${Math.floor(n / 2) + 1}: what do you play?`
                     : tries === 1
                       ? 'Not the repertoire move. The piece that moves is marked.'
-                      : 'Follow the arrow — and say the move to yourself.'}
+                      : 'Follow the arrow and say the move to yourself.'}
               </p>
               {n === 0 && line.idea && <p className="mt-1 text-body text-stone-500">{line.idea}</p>}
             </CoachBubble>

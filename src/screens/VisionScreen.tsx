@@ -121,7 +121,7 @@ export function VisionScreen() {
             <>
               <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-hue-sky-100 text-hue-sky-700 dark:bg-hue-sky-500/15 dark:text-hue-sky-300"><Eye size={22} /></span>
               <div className="min-w-0 flex-1 text-body leading-snug">
-                {mode === 'find' ? 'A square’s name appears — tap it on the board as fast as you can.' : 'A square lights up — pick its name.'} {ROUND_SECS} seconds.
+                {mode === 'find' ? 'A square’s name appears. Tap it on the board as fast as you can.' : 'A square lights up. Pick its name.'} {ROUND_SECS} seconds.
               </div>
               <span className="text-right text-meta text-stone-500">Best<br /><b className="text-title text-stone-800 tabular-nums dark:text-stone-100">{best}</b></span>
             </>

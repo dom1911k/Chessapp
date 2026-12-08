@@ -237,7 +237,7 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
       if (s0 && s1) {
         const cls = classify(winPct(povScore(s0, userColor)), winPct(povScore(s1, userColor)), before.bestMove === uci);
         if (cls === 'best' || cls === 'good') {
-          setNote('That works too! It is just as good as the move I had in mind.');
+          setNote('That works too. It’s just as good as the move I had in mind.');
           setMark({ id: Date.now(), sq: uci.slice(2, 4), ok: true, stay: true });
           solvedFx(uci.slice(2, 4));
           setState('solved');
@@ -351,7 +351,7 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
               : solvePrompt(spec.themes, side, spec.id),
         tone: 'neutral' as const,
       };
-    if (state === 'wrong') return { head: pathMode ? 'Incorrect' : 'Not quite', text: failOnWrong ? 'That isn’t it. Retry to learn it, or see the solution.' : 'That’s not the best move. Try again!', tone: 'bad' as const };
+    if (state === 'wrong') return { head: pathMode ? 'Incorrect' : 'Not quite', text: failOnWrong ? 'That isn’t it. Retry to learn it, or see the solution.' : 'That’s not the best move. Try again.', tone: 'bad' as const };
     if (state === 'failed') return { head: 'Solution', text: 'Watch how it goes — then it’s yours.', tone: 'bad' as const };
     if (pathMode && hints > 0 && !failed) return { head: 'Solved with a hint', text: note ?? solvedPrompt({ clean, lightning, streak: solvedStreak, seed: spec.id }), tone: 'hint' as const };
     return { head: 'Solved', text: note ?? solvedPrompt({ clean, lightning, streak: solvedStreak, seed: spec.id }), tone: 'good' as const };

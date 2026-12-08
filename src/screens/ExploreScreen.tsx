@@ -185,7 +185,7 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
           {/* Moves and variations */}
           <div className="card min-h-[64px] flex-1 overflow-y-auto !px-3 !py-2.5 text-body">
             {tokens.length === 0 ? (
-              <p className="text-stone-500">Play a move on the board. You can go back and try something else — each idea becomes its own variation.</p>
+              <p className="text-stone-500">Play a move on the board. Go back and try something else: each idea becomes its own variation.</p>
             ) : (
               <p>
                 {tokens.map((tk, i) =>

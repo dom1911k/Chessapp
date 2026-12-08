@@ -35,7 +35,7 @@ export function WeeklyGoalCard({ editable = false }: { editable?: boolean }) {
     <div className="card !p-3">
       <div className="flex items-center justify-between">
         <div>
-          <div className="font-bold">{w.met ? 'Weekly goal reached!' : 'Weekly goal'}</div>
+          <div className="font-bold">{w.met ? 'Weekly goal reached' : 'Weekly goal'}</div>
           <div className="text-meta text-stone-500 dark:text-stone-400">
             {w.days} of {w.goal} training days this week · rest days never reset anything
           </div>
@@ -261,7 +261,7 @@ export function WeekRing() {
           </span>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="font-semibold">{w.met ? 'Weekly goal reached!' : 'This week'}</div>
+          <div className="font-semibold">{w.met ? 'Weekly goal reached' : 'This week'}</div>
           <div className="mt-1.5 flex gap-1.5">
             {DAY_LETTERS.map((d, i) => {
               const dt = new Date(start);

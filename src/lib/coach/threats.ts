@@ -43,7 +43,7 @@ export function describeThreat(fen: string, analysis: AnalysisResult | null): Th
   if (info.matesIn || (s?.type === 'mate' && s.value > 0 && s.value <= 3)) {
     const n = info.matesIn ?? (s as { value: number }).value;
     return {
-      text: n === 1 ? `They want to ${want} — that would be checkmate! You have to stop it.` : `Danger! They're setting up a checkmate, starting with: they ${want}.`,
+      text: n === 1 ? `They want to ${want}. That would be checkmate, so you have to stop it.` : `Careful: they're setting up a checkmate, starting with: they ${want}.`,
       arrows,
       highlights: [],
     };
@@ -73,7 +73,7 @@ export function describeThreat(fen: string, analysis: AnalysisResult | null): Th
   if (attacked)
     return { text: `Your ${name(attacked.sq, before)} on ${sqName(attacked.sq)} is under attack.`, arrows, highlights: [{ sq: sqName(attacked.sq), tone: 'bad' }] };
   return {
-    text: `No real danger right now. Their best idea is to ${want} — but you're free to make your own plan!`,
+    text: `No real danger right now. Their best idea is to ${want}, but you're free to make your own plan.`,
     arrows: [{ ...arrows[0], tone: 'info' }],
     highlights: [],
   };
@@ -86,12 +86,12 @@ export function botMoveNote(fenBefore: string, fenAfter: string, botUci: string,
   const c = new Chess(fenAfter);
   if (c.isGameOver()) return null;
   const to = botUci.slice(2, 4);
-  if (c.inCheck()) return { text: 'Check! Your king is attacked — you have to deal with that first.', arrows: [], highlights: [], level: 'check' };
+  if (c.inCheck()) return { text: 'Check. Your king is attacked, so deal with that first.', arrows: [], highlights: [], level: 'check' };
   const bot = other(me);
   const mates = mateThreats(fenAfter, bot);
   if (mates.length)
     return {
-      text: `${Who} threatens checkmate! Find a way to defend.`,
+      text: `${Who} threatens checkmate. Find a way to defend.`,
       arrows: mates.slice(0, 1).map((u) => ({ from: u.slice(0, 2), to: u.slice(2, 4), tone: 'bad' as const })),
       highlights: [],
       level: 'mate',

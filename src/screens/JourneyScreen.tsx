@@ -133,9 +133,9 @@ export function JourneyScreen() {
             <CoachBubble>
               <p>
                 {r.games === 0
-                  ? 'Play a game against any opponent to start your journey. Your rating moves with every game — and milestones you reach stay yours forever.'
+                  ? 'Play a game against any opponent to start your journey. Your rating moves with every game, and milestones you reach stay yours forever.'
                   : next
-                    ? `Beat opponents around your level to climb. ${next.title} is waiting at ${next.rating}!`
+                    ? `Beat opponents around your level to climb. ${next.title} is waiting at ${next.rating}.`
                     : 'You have walked the whole journey. Champion!'}
               </p>
             </CoachBubble>

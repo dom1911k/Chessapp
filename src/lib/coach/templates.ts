@@ -202,10 +202,10 @@ export const TEMPLATES = {
   // ---- Take-backs ----
   takebackGood: [
     'Good call taking that back. {reason}',
-    'Smart take-back! {reason}',
+    'Smart take-back. {reason}',
   ],
   takebackFine: [
-    'That move was actually fine — but trying something else is OK too!',
+    'That move was actually fine, but trying something else is OK too.',
     'No harm in taking it back, though your move was alright.',
   ],
 } as const;

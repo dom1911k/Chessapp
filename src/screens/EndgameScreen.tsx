@@ -92,7 +92,7 @@ export function EndgameScreen({ drillId }: { drillId: string }) {
       return hold
         ? finish(true, 'Draw! You held the position.')
         : c.isStalemate()
-          ? finish(false, 'Stalemate! The king had no legal move but was not in check — that\'s a draw. Always leave the king a square until you can give mate.')
+          ? finish(false, 'Stalemate. The king had no legal move but wasn\'t in check, so it\'s a draw. Always leave the king a square until you can give mate.')
           : finish(false, 'There isn\'t enough material left to checkmate — it\'s a draw.');
     // Won the pawn: the opponent has nothing but the king (a promoted pawn doesn't count as won).
     if (drill.goal === 'capture' && !parseFen(after).board.some((p) => p && p.color !== me && p.type !== 'k'))
@@ -103,9 +103,9 @@ export function EndgameScreen({ drillId }: { drillId: string }) {
       if (my !== run.current) return;
       const s = a?.lines[0] ? povScore(a.lines[0].score, me) : null;
       if (!s || scoreToCp(s) > 300) return finish(true, `You promoted the pawn in ${plural(movesUsed, 'move')}!`);
-      return finish(false, 'You promoted, but the new queen can be captured right away. Promote only when the square is safe!');
+      return finish(false, 'You promoted, but the new queen can be captured right away. Promote only when the square is safe.');
     }
-    if (movesUsed >= drill.maxMoves && !hold) return finish(false, `That's ${drill.maxMoves} moves — the goal was ${drill.goalText.toLowerCase()}. Try again!`);
+    if (movesUsed >= drill.maxMoves && !hold) return finish(false, `That took ${drill.maxMoves} moves. The goal was ${drill.goalText.toLowerCase()}. Try again.`);
 
     setStatus('thinking');
     try {
@@ -126,10 +126,10 @@ export function EndgameScreen({ drillId }: { drillId: string }) {
       setHistory((h) => [...h, rr.fen]);
       setLast({ from: reply.slice(0, 2), to: reply.slice(2, 4) });
       const c2 = new Chess(rr.fen);
-      if (c2.isCheckmate()) return finish(false, 'Checkmate — your opponent got through. Take back a move and try again!');
+      if (c2.isCheckmate()) return finish(false, 'Checkmate — your opponent got through. Take back a move and try again.');
       if (c2.isInsufficientMaterial() || c2.isStalemate()) return hold ? finish(true, 'Draw! You held the position.') : finish(false, 'Your opponent captured your last piece that could win — it\'s a draw.');
       if (drill.goal === 'promote' && !parseFen(rr.fen).board.some((p) => p?.type === 'p' && p.color === me))
-        return finish(false, 'Your pawn was captured. Try again — keep it protected by your king!');
+        return finish(false, 'Your pawn was captured. Try again, and keep it protected by your king.');
       setStatus('playing');
       void evaluate(rr.fen).catch(() => undefined);
     } catch {
@@ -146,7 +146,7 @@ export function EndgameScreen({ drillId }: { drillId: string }) {
     const hang = hangingPieces(parseFen(after).board, me).filter((h) => parseFen(after).board[h.sq]?.type !== 'p');
     if (hang.length) {
       const p = parseFen(after).board[hang[0].sq]!;
-      return `Careful — your ${PIECE_NAME[p.type]} on ${sqName(hang[0].sq)} can be captured! Take the move back.`;
+      return `Careful — your ${PIECE_NAME[p.type]} on ${sqName(hang[0].sq)} can be captured. Take the move back.`;
     }
     // Some endings (two bishops) are misjudged by the small engine: no eval-based tips there.
     if (drill.engineTips === false) return null;
@@ -226,7 +226,7 @@ export function EndgameScreen({ drillId }: { drillId: string }) {
               {status === 'thinking' && !tip ? (
                 <p className="flex items-center gap-2"><Spinner /> Your opponent is thinking…</p>
               ) : (
-                <p>{hint?.text ?? tip ?? (history.length === 1 ? intro : 'Keep going!')}</p>
+                <p>{hint?.text ?? tip ?? (history.length === 1 ? intro : 'Keep going.')}</p>
               )}
             </CoachBubble>
           )}

@@ -32,7 +32,7 @@ export function FaceScreen() {
           <EmptyState
             icon={<Eye size={26} />}
             title={user ? 'Not enough games yet' : 'Link your chess.com account'}
-            text={user ? 'This needs at least two of your chess.com games in the same opening. Sync in Settings and they will be analysed.' : 'Add your chess.com username and this screen shows what people play against you — and where you go wrong.'}
+            text={user ? 'This needs at least two of your chess.com games in the same opening. Sync in Settings and they will be analysed.' : 'Add your chess.com username to see what people play against you, and where you go wrong.'}
             action={<button className="btn-secondary" onClick={() => push({ name: 'settings' })}>Open Settings</button>}
           />
         ) : (
@@ -70,7 +70,7 @@ function OpeningCard({ o }: { o: FacedOpening }) {
         <div className="text-body">
           <span className="text-stone-500">Usual line: </span>
           {formatLine(START_FEN, o.line)}
-          <span className="text-stone-500"> — then your games go different ways.</span>
+          <span className="text-stone-500">. Then your games go different ways.</span>
         </div>
       )}
       {o.trouble && (

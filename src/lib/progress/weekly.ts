@@ -43,6 +43,6 @@ export async function checkWeeklyGoal(): Promise<boolean> {
   await kvSet(MET_KEY, [...met, key]);
   // A toast, no confetti (confetti is for wins).
   const c = useCelebrate.getState();
-  c.toast({ icon: 'sprout', title: 'Weekly goal reached!', text: `${w.goal} training days this week. Enjoy the rest days!` });
+  c.toast({ icon: 'sprout', title: 'Weekly goal reached', text: `${w.goal} training days this week. Enjoy the rest days.` });
   return true;
 }

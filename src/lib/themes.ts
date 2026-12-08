@@ -55,7 +55,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Mate in 1',
     lessonId: 'checkmate',
     puzzleThemes: ['mateIn1'],
-    lesson: 'Every move, look at all your checks first. Sometimes one of them is checkmate!',
+    lesson: 'Every move, look at all your checks first. Sometimes one of them is checkmate.',
   },
   mateIn2: {
     label: 'Mate in 2',

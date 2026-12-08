@@ -628,7 +628,7 @@ function CoachText({ g, r, i, best, retry, cause, threat, onSeenThreat }: { g: A
   const next = g.plies[i + 1];
   const nextR = r.plies[i + 1];
   if (retry) {
-    const msg = { try: 'Your move — find something better than ' + p.san + '.', checking: 'Checking…', right: `Yes! ${c?.bestSan} is the best move.`, ok: 'That works too — a good alternative.', wrong: 'Not quite. Tap Retry to try again, or Best to see it.', shown: `${c?.bestSan} was the move.` }[retry.state];
+    const msg = { try: 'Your move. Find something better than ' + p.san + '.', checking: 'Checking…', right: `Yes! ${c?.bestSan} is the best move.`, ok: 'That works too — a good alternative.', wrong: 'Not quite. Tap Retry to try again, or Best to see it.', shown: `${c?.bestSan} was the move.` }[retry.state];
     return <p className={`font-semibold ${retry.state === 'right' || retry.state === 'ok' ? 'text-brand-700 dark:text-brand-500' : retry.state === 'wrong' ? 'text-bad' : ''}`}>{msg}</p>;
   }
   // Their threat first (you missed it), then your move.

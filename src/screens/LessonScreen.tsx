@@ -140,17 +140,17 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
             </>
           ) : (
             <>
-              <h2 className="font-display text-h1 font-semibold">{mode === 'review' ? 'Refreshed!' : 'Lesson complete'}</h2>
+              <h2 className="font-display text-h1 font-semibold">{mode === 'review' ? 'Refreshed' : 'Lesson complete'}</h2>
               {total > 0 && (
                 <p className="text-stone-600 dark:text-stone-300">
-                  <b>{right} of {total}</b> right first time{right === total ? ' — perfect.' : '.'}
+                  <b>{right} of {total}</b> right first time{right === total ? '. Perfect.' : '.'}
                 </p>
               )}
               <p className="text-body text-stone-500">
                 {mode === 'review'
                   ? missed.size === 0
                     ? 'It will come back later, with a longer gap each time.'
-                    : `A few slips — it comes back in ${INTERVALS[0]} days.`
+                    : `A few slips. It comes back in ${INTERVALS[0]} days.`
                   : `It comes back in Daily training in ${INTERVALS[0]} days for a quick refresh.`}
               </p>
             </>
@@ -237,7 +237,7 @@ export function LessonScreen({ lessonId, mode }: { lessonId: string; mode?: 'rev
               </>
             )}
           </CoachBubble>
-          {mode === 'placement' && i === 0 && state === 'todo' && <p className="px-1 text-meta text-stone-500">One try per position. It gets harder — just do your best.</p>}
+          {mode === 'placement' && i === 0 && state === 'todo' && <p className="px-1 text-meta text-stone-500">One try per position. It gets harder as you go.</p>}
         </div>
       </div>
       <Dock>

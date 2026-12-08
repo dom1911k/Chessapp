@@ -32,7 +32,7 @@ export function preMoveCheck(fen: string, uci: string, opts: { minValue?: number
     const king = parseFen(c.fen()).board.findIndex((p) => p?.type === 'k' && p.color === me);
     return {
       kind: 'mate',
-      ask: 'Wait! Are you sure? After this move, take a close look at your king.',
+      ask: 'Wait. Are you sure? After this move, take a close look at your king.',
       reveal: `If you play this, they can checkmate you right away with their ${PIECE_NAME[mate.piece]} on ${mate.to}.`,
       sq: sqName(king),
     };
@@ -53,7 +53,7 @@ export function preMoveCheck(fen: string, uci: string, opts: { minValue?: number
   const p = after[hang.sq]!;
   return {
     kind: 'hang',
-    ask: "Hold on! Before you play that — is everything still safe? Check what your opponent could take.",
+    ask: "Hold on. Before you play that, is everything still safe? Check what your opponent could take.",
     reveal: `After this move, your ${PIECE_NAME[p.type]} on ${sqName(hang.sq)} could be taken.`,
     sq: sqName(hang.sq),
   };

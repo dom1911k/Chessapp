@@ -30,8 +30,8 @@ export function solvePrompt(themes: string[], side: 'White' | 'Black', seed: str
 
 /** What Coach Sam says when you solve it. */
 export function solvedPrompt(o: { clean: boolean; lightning: boolean; streak: number; seed: string }): string {
-  if (!o.clean) return pick(['Solved — now you know the pattern.', 'Got there. Next time, no hints!'], o.seed);
+  if (!o.clean) return pick(['Solved — now you know the pattern.', 'Got there. Next time, try it without a hint.'], o.seed);
   if (o.lightning) return pick(['Lightning fast!', 'You saw that instantly. Brilliant.', 'That was quick — great eyes.'], o.seed);
   if (o.streak >= 5) return pick(['Unstoppable!', 'Five in a row and counting!', 'You’re on fire — keep it rolling.'], o.seed);
-  return pick(['Fantastic!', 'Excellent play! You solved it.', 'Clean and correct. Nice.', 'That’s the move. Well found!'], o.seed);
+  return pick(['Fantastic!', 'Excellent play. You solved it.', 'Clean and correct. Nice.', 'That’s the move. Well found!'], o.seed);
 }

@@ -99,7 +99,7 @@ export function ChessComCard() {
       )}
       {imp.added !== null && !imp.error && (
         <p className="flex items-center gap-1.5 text-body text-brand-700 dark:text-brand-500">
-          <Check size={15} /> {imp.added ? `${imp.added} new game${imp.added === 1 ? '' : 's'} imported.` : 'Up to date — no new games.'}
+          <Check size={15} /> {imp.added ? `${imp.added} new game${imp.added === 1 ? '' : 's'} imported.` : 'Up to date. No new games.'}
         </p>
       )}
       <CcRatingStart variant="row" reloadKey={imp.total} />

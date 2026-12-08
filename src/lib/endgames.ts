@@ -97,8 +97,8 @@ export const DRILLS: Drill[] = [
     goalText: 'Promote the pawn',
     fens: ['8/8/8/P4k2/8/8/8/7K w - - 0 1', '8/8/8/8/1P6/8/6k1/K7 w - - 0 1', '8/8/8/6p1/1K6/8/8/k7 b - - 0 1'],
     tips: [
-      'Imagine a square from the pawn to its promotion square. If the enemy king can\'t step into it, just run!',
-      'Every king move toward the pawn matters — but here the pawn is faster. Push it!',
+      'Imagine a square from the pawn to its promotion square. If the enemy king can\'t step into it, just run.',
+      'Every king move toward the pawn matters — but here the pawn is faster. Push it.',
     ],
   },
 ];
@@ -268,7 +268,7 @@ DRILLS.push(
     tips: [
       'Run to the corner where the pawn wants to queen.',
       'The bishop is on the other colour: it can never chase you out of that corner.',
-      'Once there, just step back and forth. Do not leave!',
+      'Once there, just step back and forth. Don’t leave.',
     ],
   },
 );

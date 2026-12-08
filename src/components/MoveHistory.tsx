@@ -83,7 +83,7 @@ export function MoveHistory({ plies, startFen, view, onView, arrows = true }: { 
         </div>}
       </div>
       <div ref={ref} className="min-h-0 flex-1 overflow-y-auto px-2 py-1.5">
-        {rows.length === 0 && <p className="px-1 py-2 text-body text-stone-500">No moves yet — your turn to start.</p>}
+        {rows.length === 0 && <p className="px-1 py-2 text-body text-stone-500">No moves yet. Your move.</p>}
         <div className="grid grid-cols-[2.25rem_1fr_1fr] items-center gap-x-1 gap-y-0.5 text-item">
           {rows.map(([w, b], r) => (
             <div key={r} className="contents">

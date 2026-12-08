@@ -61,9 +61,9 @@ export function HomeHero({ right }: { right?: ReactNode }) {
   const name = useMyName();
   const line =
     streak >= 2
-      ? `${streak} days in a row — keep the flame going!`
+      ? `${streak} days in a row`
       : streak === 1
-        ? 'You trained today. Come back tomorrow for a streak!'
+        ? 'You trained today. Come back tomorrow to start a streak.'
         : 'Play a game or a puzzle to light your streak.';
 
   return (

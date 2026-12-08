@@ -10,7 +10,7 @@ export interface OpeningEntry {
 export const ECO: OpeningEntry[] = [
   // ---- 1.e4 e5 ----
   { eco: 'B00', name: "King's Pawn Opening", moves: 'e4', idea: 'White puts a pawn in the middle. That opens the way for the queen and a bishop.' },
-  { eco: 'C20', name: "King's Pawn Game", moves: 'e4 e5', idea: 'Both sides put a pawn in the middle. Now bring out your knights and bishops!' },
+  { eco: 'C20', name: "King's Pawn Game", moves: 'e4 e5', idea: 'Both sides put a pawn in the middle. Now bring out your knights and bishops.' },
   { eco: 'C20', name: 'Wayward Queen Attack', moves: 'e4 e5 Qh5', idea: 'White\'s queen comes out early and eyes f7. Protect f7, then chase the queen while bringing out pieces.' },
   { eco: 'C23', name: "Bishop's Opening", moves: 'e4 e5 Bc4', idea: 'The bishop aims at f7 — the weakest square next to Black\'s king.' },
   { eco: 'C25', name: 'Vienna Game', moves: 'e4 e5 Nc3', idea: 'White brings out a knight first and may push the f-pawn later to attack.' },
@@ -28,7 +28,7 @@ export const ECO: OpeningEntry[] = [
   { eco: 'C50', name: 'Giuoco Piano', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5', idea: '"The quiet game": both bishops aim at the other king\'s side. Calm and classic.' },
   { eco: 'C51', name: 'Evans Gambit', moves: 'e4 e5 Nf3 Nc6 Bc4 Bc5 b4', idea: 'White gives away a pawn to win time and attack fast.' },
   { eco: 'C55', name: 'Two Knights Defense', moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6', idea: 'Black brings out the other knight and attacks White\'s e4 pawn.' },
-  { eco: 'C57', name: 'Fried Liver / Knight Attack', moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5', idea: 'White attacks f7 twice! Black has to be careful here.' },
+  { eco: 'C57', name: 'Fried Liver / Knight Attack', moves: 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5', idea: 'White attacks f7 twice, so Black has to be careful here.' },
   { eco: 'C60', name: 'Ruy Lopez', moves: 'e4 e5 Nf3 Nc6 Bb5', idea: 'The bishop bothers the knight that protects e5. A classic, slow squeeze.' },
   { eco: 'C65', name: 'Ruy Lopez: Berlin Defense', moves: 'e4 e5 Nf3 Nc6 Bb5 Nf6', idea: 'Black attacks the e4 pawn and aims for a very solid game.' },
   { eco: 'C68', name: 'Ruy Lopez: Exchange Variation', moves: 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6', idea: 'White swaps the bishop for the knight to mess up Black\'s pawns.' },

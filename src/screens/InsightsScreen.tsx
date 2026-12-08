@@ -41,13 +41,13 @@ export function InsightsScreen({ focus }: { /** 'skills': open at the Skills sec
           <EmptyState
             icon={<Lightbulb size={26} />}
             title="No games here yet"
-            text="Insights show up once you've played a few games — here, or imported from chess.com."
+            text="Insights show up once you’ve played a few games, here or on chess.com."
             action={<button className="btn-secondary" onClick={() => push({ name: 'settings' })}>Import from chess.com</button>}
           />
         )}
         {r && r.games > 0 && (
           <>
-            <Section title="Accuracy by phase" note={r.weakestPhase ? `Your ${r.weakestPhase} is the weak spot — that's where training pays off most.` : undefined}>
+            <Section title="Accuracy by phase" note={r.weakestPhase ? `Your ${r.weakestPhase} is the weak spot. That’s where training pays off most.` : undefined}>
               <div className="grid grid-cols-3 gap-2">
                 {r.phases.map((p) => (
                   <div key={p.phase} className={`rounded-[10px] p-2.5 text-center ${p.phase === r.weakestPhase ? 'bg-danger-50 ring-1 ring-danger-300 dark:bg-danger-900/40 dark:ring-danger-800' : 'bg-stone-100 dark:bg-stone-800'}`}>

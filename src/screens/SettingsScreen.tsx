@@ -165,7 +165,7 @@ export function SettingsScreen() {
                 ? 'Sam only speaks up when a move really costs you, and cheers you on now and then. Full details are in the game report.'
                 : s.coachStyle === 'detailed'
                   ? 'Sam comments on every move, including small slips and missed chances.'
-                  : 'Sam stays quiet while you play and you see the list of moves instead — tap a move to look back. Hints still work, and the game report has all the feedback.'}
+                  : 'Sam stays quiet while you play and you see the move list instead. Tap a move to look back. Hints still work, and the game report has all the feedback.'}
             </p>
           </div>
           <Toggle checked={s.checkBeforeMove} onChange={(v) => s.set({ checkBeforeMove: v })} label='Ask "are you sure?" before a risky move' />

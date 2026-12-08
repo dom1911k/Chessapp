@@ -150,7 +150,7 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
             <div className="card flex flex-col items-center gap-1 !p-6 text-center">
               <span className={`flex h-14 w-14 items-center justify-center rounded-[10px] ${mode === 'survival' ? 'bg-hue-sky-500/15 text-hue-sky-500' : 'bg-hue-amber-500/15 text-hue-amber-500'}`}>{mode === 'survival' ? <Shield size={30} strokeWidth={2.2} /> : <Zap size={30} strokeWidth={2.2} className="fill-current" />}</span>
               <span className="font-display text-h1 font-semibold">Puzzle Rush · {RUSH_LABEL[mode]}</span>
-              <span className="text-body text-stone-500">{mode === 'survival' ? 'No clock. Puzzles get harder and harder — three mistakes and you are out.' : `Solve as many as you can in ${mode} minutes. They start easy and get harder. Three mistakes end the run.`}</span>
+              <span className="text-body text-stone-500">{mode === 'survival' ? 'No clock. Puzzles get harder as you go. Three mistakes and you’re out.' : `Solve as many as you can in ${mode} minutes. They start easy and get harder. Three mistakes end the run.`}</span>
               <span className="mt-2 text-body">Your best: <b className="text-title">{best}</b></span>
               <button className="btn-primary mt-3 w-full !py-3.5 text-cta" onClick={() => void start()}>Start</button>
             </div>
@@ -200,7 +200,7 @@ export function RushScreen({ mode: initial = '3' }: { mode?: RushMode }) {
             )}
             <CoachBubble actions={<button className="btn-primary" onClick={() => void start()}>Try again</button>}>
               <p className="text-body text-stone-600 dark:text-stone-300">
-                {newBest ? `A new personal best in ${RUSH_LABEL[mode]} — ${score - prevBest} more than before.` : prevBest - score <= 2 ? `So close — ${prevBest - score === 0 ? 'you tied' : `${prevBest - score} short of`} your best.` : `Your best in ${RUSH_LABEL[mode]} is ${best}.`} Speed comes from recognising patterns — the more you solve, the faster you get.
+                {newBest ? `A new personal best in ${RUSH_LABEL[mode]}, ${score - prevBest} more than before.` : prevBest - score <= 2 ? `So close. ${prevBest - score === 0 ? 'you tied' : `${prevBest - score} short of`} your best.` : `Your best in ${RUSH_LABEL[mode]} is ${best}.`} Speed comes from recognising patterns — the more you solve, the faster you get.
               </p>
             </CoachBubble>
           </div>

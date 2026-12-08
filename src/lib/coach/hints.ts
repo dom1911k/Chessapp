@@ -47,7 +47,7 @@ function ideaHint(fen: string, uci: string, line: string[]): string {
   const motifs = moveMotifs(fen, uci);
   const has = (k: string) => motifs.some((m) => m.kind === k);
   const pos = parseFen(fen);
-  if (info.matesIn === 1) return 'There is a checkmate in one move. Look at every check!';
+  if (info.matesIn === 1) return 'There is a checkmate in one move. Look at every check.';
   if (info.matesIn) return `You can force checkmate in ${info.matesIn}. Start with a forcing move.`;
   if (has('escape') || has('defend')) return 'One of your pieces is in danger. Can you keep it safe?';
   if (has('freeCapture')) return "Look for a piece that's undefended.";
@@ -56,7 +56,7 @@ function ideaHint(fen: string, uci: string, line: string[]): string {
   if (has('discovered')) return 'Moving one piece could uncover an attack by another.';
   if (has('winningCapture') || info.materialGain >= 2) return 'You can win material here. Count attackers and defenders.';
   if (has('castle')) return 'Think about the safety of your king.';
-  if (has('promotion')) return 'Your pawn is close to becoming a queen!';
+  if (has('promotion')) return 'Your pawn is close to becoming a queen.';
   if (has('check')) return 'Checks are worth a look.';
   const hang = hangingPieces(pos.board, pos.turn);
   if (hang.length) return 'Watch out — something of yours is under attack.';

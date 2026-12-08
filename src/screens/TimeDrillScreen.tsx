@@ -130,7 +130,7 @@ function ConvertDrill() {
         <div className="px-3">
           {phase === 'ready' && (
             <CoachBubble>
-              <p>You're winning — now prove it on the clock. Push the king to the edge with the {start.title.split(' ')[0].toLowerCase()}, bring your king, then mate. Don't stalemate!</p>
+              <p>You're winning — now prove it on the clock. Push the king to the edge with the {start.title.split(' ')[0].toLowerCase()}, bring your king, then mate. Don’t stalemate.</p>
               {best.convert && <p className="text-body text-stone-500">Your best: mate in {best.convert}s.</p>}
             </CoachBubble>
           )}
@@ -141,7 +141,7 @@ function ConvertDrill() {
           )}
           {phase === 'lost' && (
             <CoachBubble mood="concerned">
-              <p>{ms <= 0 ? 'Flag! Out of time.' : new Chess(fen).isStalemate() ? "Stalemate — that's only a draw." : 'That one got away.'} Make the box smaller with every move, and don't check without a plan.</p>
+              <p>{ms <= 0 ? 'Out of time.' : new Chess(fen).isStalemate() ? "Stalemate — that's only a draw." : 'That one got away.'} Make the box smaller with every move, and don't check without a plan.</p>
             </CoachBubble>
           )}
         </div>
@@ -271,7 +271,7 @@ function QuickDrill() {
                   <p>{shown.why}</p>
                 </CoachBubble>
               ) : (
-                <CoachBubble><p>One move is obvious here. Play it — don't overthink.</p></CoachBubble>
+                <CoachBubble><p>One move is obvious here. Play it. Don’t overthink.</p></CoachBubble>
               )}
             </div>
           </>

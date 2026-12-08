@@ -58,7 +58,7 @@ export function HistoryScreen() {
         )}
         {hasImports && <ImportProgress />}
         <Arrive ready={!!shown} skeleton={<Skeleton rows={6} />}>
-        {games?.length === 0 && <EmptyState icon={<History size={26} />} title="No finished games yet" text="Every game you finish — here or imported from chess.com — shows up with its Game Review." />}
+        {games?.length === 0 && <EmptyState icon={<History size={26} />} title="No finished games yet" text="Every game you finish here or import from chess.com shows up with its review." />}
         {games && games.length > 0 && shown?.length === 0 && (
           <p className="rounded-[10px] bg-white px-3 py-4 text-center text-body text-stone-600 dark:bg-white/[0.05] dark:text-stone-300" data-testid="history-empty">
             {emptyText(f, hasImports)}

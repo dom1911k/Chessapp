@@ -154,7 +154,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
       if (k === drill.count) {
         const done = await kvGet<string[]>(DRILLS_KEY, []);
         await kvSet(DRILLS_KEY, [...done.filter((d) => d !== drill.doneKey), drill.doneKey].slice(-30));
-        useCelebrate.getState().toast({ icon: 'target', title: 'Practice done!', text: `${drill.count} ${drill.label.toLowerCase()} puzzles solved.` });
+        useCelebrate.getState().toast({ icon: 'target', title: 'Practice done', text: `${drill.count} ${drill.label.toLowerCase()} puzzles solved.` });
       }
     }
     setOutcome(o);
@@ -193,7 +193,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
             <span className="flex h-14 w-14 items-center justify-center rounded-[12px] bg-hue-rose-100 text-hue-rose-700 dark:bg-hue-rose-900/40 dark:text-hue-rose-300">
               <Swords size={28} />
             </span>
-            <p className="mt-4 max-w-xs text-item text-stone-600 dark:text-stone-300">No positions from your games yet — they appear once your games are analysed and your opponents slip.</p>
+            <p className="mt-4 max-w-xs text-item text-stone-600 dark:text-stone-300">No positions from your games yet. They appear once your games are analysed.</p>
             <button
               className="btn-primary mt-5 w-full max-w-xs !py-3"
               onClick={() => {
@@ -208,7 +208,7 @@ export function PuzzleScreen({ mode }: { mode: PuzzleMode }) {
             </button>
           </div>
         ) : (
-          empty && <p className="p-6 text-center text-stone-500">You've done every puzzle in this set. Amazing!</p>
+          empty && <p className="p-6 text-center text-stone-500">You’ve done every puzzle in this set.</p>
         )}
         {!spec && !empty && (
           // Loading the next puzzle: the dock stays, its buttons waiting (round 9).

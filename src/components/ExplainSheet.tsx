@@ -257,7 +257,7 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                         <p>{cause.text}</p>
                         {cause.secs !== undefined && (
                           <p className={`mt-1 text-small ${cause.fast || cause.timeTrouble ? 'font-semibold text-warn-700 dark:text-warn-500' : 'text-stone-500'}`}>
-                            {cause.secs < 10 ? cause.secs.toFixed(1) : Math.round(cause.secs)} seconds on the clock{cause.timeTrouble ? ' — with very little time left.' : cause.fast ? ' — a quick safety check would likely have caught it.' : '.'}
+                            {cause.secs < 10 ? cause.secs.toFixed(1) : Math.round(cause.secs)} seconds on the clock{cause.timeTrouble ? ', with very little time left.' : cause.fast ? '. A quick safety check would likely have caught it.' : '.'}
                           </p>
                         )}
                         <p className="mt-1.5 text-small text-stone-500">{CAUSE_INFO[cause.cause].tip}</p>
@@ -313,7 +313,7 @@ function ExplainBody({ p, cls, isUser, orientation, onClose, history, rating, ca
                     {punish && <Block title={punish.title}><Points list={punish.points} /></Block>}
                     {better && <Block title={better.title}><Points list={better.points} /></Block>}
                     {others && <Block title="Other good moves"><Points list={others.points} /></Block>}
-                    {!punish && !better && !others && <Block title="Better moves"><p className="text-stone-500">This was already the best move — nothing better here.</p></Block>}
+                    {!punish && !better && !others && <Block title="Better moves"><p className="text-stone-500">This was already the best move.</p></Block>}
                     <div className="grid gap-2 p-3.5 sm:grid-cols-2">
                       <button className="btn-secondary w-full" onClick={() => (onClose(), push({ name: 'explore', fen: p.fenBefore, orientation, title: 'Try your own moves' }))}>
                         <Microscope size={17} /> Try your own moves

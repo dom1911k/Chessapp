@@ -98,7 +98,7 @@ export function BadgeSheet({ open, onClose, opponentId, rec }: { open: boolean; 
               {rec?.challengeDone ? (
                 <>
                   <div className="font-bold">{ch.title}</div>
-                  <div className="text-meta text-stone-500 dark:text-stone-400">Done!</div>
+                  <div className="text-meta text-stone-500 dark:text-stone-400">Done</div>
                 </>
               ) : chOpen ? (
                 <>

@@ -25,7 +25,7 @@ export function ResetRecordsCard() {
       <div className="section-title">Fresh start against the bots</div>
       <p className="text-body text-stone-500">Clear your records against every bot and start the ladder again from {OPPONENTS[0].name} ({START}). Your game history stays.</p>
       <button className="btn-secondary mt-3 w-full" disabled={done} onClick={() => setOpen(true)}>
-        {done ? 'Done — fresh start' : 'Start fresh against the bots…'}
+        {done ? 'Records cleared' : 'Start fresh against the bots…'}
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Fresh start against the bots?">
         <div className="space-y-3 text-body">

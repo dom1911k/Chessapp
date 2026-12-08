@@ -32,6 +32,6 @@ export function safetyInfo(fen: string, me: Color): SafetyInfo {
 
   const mates = mateThreats(fen, opp);
   for (const u of mates.slice(0, 2)) arrows.push({ from: u.slice(0, 2), to: u.slice(2, 4), tone: 'bad' });
-  if (mates.length) messages.push('Your opponent threatens checkmate!');
+  if (mates.length) messages.push('Your opponent threatens checkmate.');
   return { highlights, arrows, messages };
 }

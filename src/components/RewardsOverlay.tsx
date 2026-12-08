@@ -65,7 +65,7 @@ function ListItem({ icon, title, sub }: { icon: ReactNode; title: ReactNode; sub
   );
 }
 
-const NEW = <span className="chip shrink-0 bg-brand-700 text-white">New!</span>;
+const NEW = <span className="chip shrink-0 bg-brand-700 text-white">New</span>;
 
 /** A thin progress bar: its fill is scaled (transform only), with a white sweep for the moment it fills. */
 function Bar({ frac, fill, barRef }: { frac: number; fill: string; barRef?: (el: HTMLElement | null) => void }) {
@@ -155,7 +155,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
     ...r.achievements.map((a) => ({ key: a.id, icon: a.portrait ? <Portrait id={a.portrait} size={28} /> : <Medallion name={a.icon} tint="gold" size={28} />, title: a.title, sub: a.description })),
     ...r.skillsUp.map((sk) => {
       const k = SKILLS.find((x) => x.id === sk.id)!;
-      return { key: `skill:${sk.id}`, icon: <Medallion name={k.icon} tint="blue" size={28} />, title: k.name, sub: `Skill · ${TIERS[sk.tier].name} — see Insights → Skills` };
+      return { key: `skill:${sk.id}`, icon: <Medallion name={k.icon} tint="blue" size={28} />, title: k.name, sub: `Skill · ${TIERS[sk.tier].name}` };
     }),
     ...(nextOpp ? r.milestones.map((m) => ({ key: `ms:${m.rating}`, icon: <Medallion name="map" tint="gold" size={28} />, title: m.title, sub: `Journey · ${m.rating} · ${m.line}` })) : []),
   ];
@@ -603,7 +603,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                       const b = BADGES.find((x) => x.id === id);
                       return <ListItem key={id} icon={<BadgeIcon id={id} size={28} />} title={b?.label ?? 'Badge'} sub={b?.hint} />;
                     })}
-                    {challengeLine && ch && <ListItem icon={<Medallion name="flag" tint="gold" size={28} />} title={challengeLine} sub={r.challengeDone ? 'You did it!' : `${ch.title}: ${ch.description} Try it next game against ${o.name}.`} />}
+                    {challengeLine && ch && <ListItem icon={<Medallion name="flag" tint="gold" size={28} />} title={challengeLine} sub={r.challengeDone ? 'Challenge complete' : `${ch.title}: ${ch.description} Try it next game against ${o.name}.`} />}
                   </div>
                 </>
               )}

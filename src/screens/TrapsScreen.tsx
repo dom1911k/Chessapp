@@ -125,7 +125,7 @@ function TrapWalkthrough({ t, onDrill }: { t: Trap; onDrill: () => void }) {
         </div>
         <p className="text-center text-meta text-stone-500">
           {n === 0 ? 'Start position' : formatLine(START_FEN, t.line.slice(0, n)).split(' ').slice(-2).join(' ')}
-          {atCritical ? ' — the critical moment: red = the trap move, green = the safe move' : n > t.critical ? ' — the trap springs' : ''}
+          {atCritical ? ' · the critical moment: red is the trap move, green the safe one' : n > t.critical ? ' · the trap springs' : ''}
         </p>
         <CoachBubble mood={n > t.critical ? 'concerned' : 'thinking'} actions={<button className="btn-primary" onClick={onDrill}>Drill it vs Maia</button>}>
           {t.text.map((x, i) => (
@@ -159,7 +159,7 @@ function TrapDrill({ t }: { t: Trap }) {
   const [last, setLast] = useState(prevMove);
   const [phase, setPhase] = useState<'move' | 'thinking' | 'won' | 'failed'>('move');
   const [made, setMade] = useState(0);
-  const [msg, setMsg] = useState<string>(`${t.victim === 'w' ? 'White' : 'Black'} to move. Something here is a trap — find the safe move.`);
+  const [msg, setMsg] = useState<string>(`${t.victim === 'w' ? 'White' : 'Black'} to move. Something here is a trap. Find the safe move.`);
   const [better, setBetter] = useState<string | null>(null);
   const fen = fens[fens.length - 1];
   const me = t.victim;
@@ -173,7 +173,7 @@ function TrapDrill({ t }: { t: Trap }) {
     setPhase('move');
     setMade(0);
     setBetter(null);
-    setMsg(`${me === 'w' ? 'White' : 'Black'} to move. Something here is a trap — find the safe move.`);
+    setMsg(`${me === 'w' ? 'White' : 'Black'} to move. Something here is a trap. Find the safe move.`);
   };
 
   const onMove = (m: MoveInput) => {
@@ -201,7 +201,7 @@ function TrapDrill({ t }: { t: Trap }) {
           setBetter(before.bestMove);
           setMsg(
             first && r.move.san === t.line[t.critical]
-              ? `That's exactly the trap! ${t.text[1]}`
+              ? `That’s exactly the trap. ${t.text[1]}`
               : `Not safe: ${before.bestMove ? `${uciToSan(fen, before.bestMove)} was the move here` : 'there was something better'}. ${first ? t.text[t.text.length - 1] : ''}`,
           );
           return;

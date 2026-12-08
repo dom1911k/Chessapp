@@ -1078,7 +1078,7 @@ const FLASHY = new Set<TacticKey>(['royalForks', 'forks', 'skewers', 'discovered
 /** Gentle coach: a kind word before explaining a costly move. */
 const GENTLE_OPENERS = [
   'No worries — this happens to everyone.',
-  "Ah, small slip! Let's look at it together.",
+  "Ah, a small slip. Let's look at it together.",
   'Easy to miss, this one.',
   "Don't worry, that's how we learn.",
   'Ooh, tricky spot. Here is what happened:',

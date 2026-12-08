@@ -53,7 +53,7 @@ export function PracticeScreen({ theme }: { theme: Theme }) {
             n={1}
             icon={lesson.icon}
             title={`Mini-lesson: ${lesson.title}`}
-            sub={lessonDone ? 'Done — tap to go through it again' : lesson.summary}
+            sub={lessonDone ? 'Done' : lesson.summary}
             done={lessonDone}
             onClick={() => push({ name: 'lesson', lessonId: lesson.id })}
           />
@@ -63,7 +63,7 @@ export function PracticeScreen({ theme }: { theme: Theme }) {
             n={lesson ? 2 : 1}
             icon={THEME_SETS.find((t) => t.id === set)!.icon}
             title={`${DRILL_COUNT} ${label.toLowerCase()} puzzles`}
-            sub={drillDone ? 'Done — tap for more' : 'A little easier than usual. Earns path points.'}
+            sub={drillDone ? 'Done' : 'A little easier than usual. Earns path points.'}
             done={drillDone}
             onClick={() => push({ name: 'puzzle', mode: { kind: 'drill', theme: set, count: DRILL_COUNT, label, doneKey } })}
           />

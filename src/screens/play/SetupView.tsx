@@ -446,7 +446,7 @@ function HomeScreenHint() {
   };
   return (
     <CoachBubble label="Coach Sam · tip" icon={<Sparkles size={12} />} actions={<button className="btn-secondary" onClick={dismiss}>Got it</button>}>
-      <p className="font-semibold">Put me on your home screen!</p>
+      <p className="font-semibold">Put me on your home screen</p>
       <p>
         Tap the <Share size={15} className="mx-0.5 inline -translate-y-0.5" /> <b>Share</b> button in Safari, then <b>Add to Home Screen</b>. I'll open like a real app, work
         offline, and your progress stays safe.
@@ -478,7 +478,7 @@ function ChallengeCard({ opponentId, badges, open, done }: { opponentId: string;
           <div className="font-semibold leading-tight">{open ? ch.title : `${Math.min(badges, CHALLENGE_BADGES)} of ${CHALLENGE_BADGES} badges`}</div>
           <div className="text-meta text-stone-500">
             {done
-              ? `Done! You won: ${rewards.map((c) => c.name).join(' + ')}.`
+              ? `Challenge complete. You won ${rewards.map((c) => c.name).join(' and ')}.`
               : open
                 ? `${ch.description} Reward: ${rewards.map((c) => c.name).join(' + ')}.`
                 : `Earn ${CHALLENGE_BADGES} of the 8 badges against them and a special challenge opens.`}

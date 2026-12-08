@@ -112,7 +112,7 @@ export function LearnScreen() {
             <div className="flex items-center gap-3 p-3">
               <span className="min-w-0 flex-1">
                 <span className="block text-label font-bold text-stone-500 uppercase">Up next</span>
-                <span className="block leading-snug font-semibold text-balance"><Arrive inline className="max-w-full align-bottom" ready={!!st} skeleton={<SkelText w="11em" />}>{nextStep ? nextStep.label : 'Everything is ticked off — well done!'}</Arrive></span>
+                <span className="block leading-snug font-semibold text-balance"><Arrive inline className="max-w-full align-bottom" ready={!!st} skeleton={<SkelText w="11em" />}>{nextStep ? nextStep.label : 'Everything is ticked off. Well done.'}</Arrive></span>
               </span>
               {nextStep && <button className="btn-primary !px-5" onClick={openNext}>{nextStep.kind === 'game' ? 'Show' : 'Continue'}</button>}
             </div>
@@ -168,7 +168,7 @@ export function LearnScreen() {
           <Group title="Openings">
             <Row icon="library" tint="green" title="My repertoire" sub="Choose your openings and train the lines from memory" onClick={() => push({ name: 'repertoire' })} />
             <Row icon="eye" tint="blue" title="What you face" sub="Your chess.com openings: results and where you go wrong" onClick={() => push({ name: 'face' })} />
-            <Row icon="swords" tint="rose" title="Traps & tricks" sub={`${TRAPS.length} traps people try — learn them, then refute them`} onClick={() => push({ name: 'traps' })} />
+            <Row icon="swords" tint="rose" title="Traps & tricks" sub={`${TRAPS.length} traps to spot and refute`} onClick={() => push({ name: 'traps' })} />
             <Row icon="book" tint="stone" title="Opening names & ideas" sub="The main idea behind the common openings" onClick={() => push({ name: 'openings' })} />
           </Group>
           <section>
@@ -220,7 +220,7 @@ export function LearnScreen() {
           </Group>
           <Group title="Library">
             <Row icon="cap" tint="green" title="All lessons" sub={`${ALL_LESSONS.length} lessons, grouped by stage`} onClick={() => push({ name: 'library' })} />
-            <Row icon="scroll" tint="gold" title="Model games" sub={`${MODEL_GAMES.length} famous games — guess the key moves`} onClick={() => push({ name: 'library' })} />
+            <Row icon="scroll" tint="gold" title="Model games" sub={`Guess the moves of ${MODEL_GAMES.length} famous games`} onClick={() => push({ name: 'library' })} />
           </Group>
         </div>
       )}

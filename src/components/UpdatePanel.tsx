@@ -100,7 +100,7 @@ export function UpdateCard() {
         </button>
       </div>
       {state === 'none' && <p className="text-body text-stone-500">You have the newest version.</p>}
-      {state === 'error' && <p className="text-body text-stone-500">Couldn't reach GitHub — are you online?</p>}
+      {state === 'error' && <p className="text-body text-stone-500">Couldn’t reach GitHub. Are you online?</p>}
       {update && <UpdateBody u={update} onClose={() => setUpdate(null)} />}
     </div>
   );

@@ -86,7 +86,7 @@ export function DailyScreen() {
                     <Medallion name={l.icon} size={36} tint="blue" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{l.title}</span>
-                      <span className="block text-meta text-stone-500">Just the questions — about two minutes</span>
+                      <span className="block text-meta text-stone-500">Just the questions · about two minutes</span>
                     </span>
                     <span className="text-body font-semibold text-brand-700 dark:text-brand-500">Refresh</span>
                   </button>
@@ -95,7 +95,7 @@ export function DailyScreen() {
             </div>
           </div>
         )}
-        {info?.doneToday && <div className="px-1 text-body font-semibold text-brand-700 dark:text-brand-500">Today's session is done — anything more is a bonus.</div>}
+        {info?.doneToday && <div className="px-1 text-body font-semibold text-brand-700 dark:text-brand-500">Today’s session is done. Anything more is a bonus.</div>}
         <CoachBubble
           actions={
             <button className="btn-primary !px-6 !py-3 text-cta" onClick={start} disabled={d.building}>

@@ -72,7 +72,7 @@ const SPECIAL: Record<string, Unlock> = {
   'fx-snow': { kind: 'rating', n: 1050, was: 12 },
   // Achievements
   'hl-rose': { kind: 'achievement', id: 'tac-fork-1', label: 'First fork' },
-  'board-ice': { kind: 'achievement', id: 'brill-1', label: 'Brilliant!' },
+  'board-ice': { kind: 'achievement', id: 'brill-1', label: 'Brilliant' },
   'pieces-neon': { kind: 'achievement', id: 'great-10', label: 'Sharp eye' },
   'fx-pieces': { kind: 'achievement', id: 'mate-10', label: 'Mate collector' },
   // Skills (Insights → Skills)

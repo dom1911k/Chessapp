@@ -127,7 +127,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
                 </button>
               ))}
             </div>
-            <p className="mt-4 text-center text-body text-stone-500">{goal <= 3 ? 'A steady pace. Small and regular beats big and rare.' : goal <= 5 ? 'A solid habit — you will notice the difference within weeks.' : 'Every day! Even ten minutes counts.'} · {goal} days a week</p>
+            <p className="mt-4 text-center text-body text-stone-500">{goal <= 3 ? 'A steady pace. Small and regular beats big and rare.' : goal <= 5 ? 'A solid habit. You’ll notice the difference within weeks.' : 'Every day. Even ten minutes counts.'} · {goal} days a week</p>
           </>
         )}
         {step === 4 && (

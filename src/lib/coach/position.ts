@@ -108,14 +108,14 @@ export function explainPosition(fen: string, analysis: AnalysisResult | null, me
   const theirKing = kingText(board, other(me), fullmove);
   if (myKing === 'center') out.push('Your king is still in the middle — castling would make it safer.');
   else if (myKing === 'open') out.push('Your king doesn\'t have many pawns in front of it. Watch out for attacks there.');
-  if (theirKing === 'center') out.push("Their king is still in the middle. Try to open things up and go after it!");
+  if (theirKing === 'center') out.push("Their king is still in the middle. Try to open things up and go after it.");
   else if (theirKing === 'open') out.push("Their king doesn't have many pawns protecting it — a nice target.");
 
   if (fullmove <= 12) {
     const u = undeveloped(board, me);
     const t = undeveloped(board, other(me));
-    if (u >= 2) out.push(`You still have ${u} knights and bishops at home — bring them out!`);
-    else if (t >= 2 && u <= 1) out.push('You\'ve brought out more pieces than them. Use that head start!');
+    if (u >= 2) out.push(`You still have ${u} knights and bishops at home. Bring them out.`);
+    else if (t >= 2 && u <= 1) out.push('You\'ve brought out more pieces than them. Use that head start.');
   }
 
   const mineHang = hangingPieces(board, me)[0];
@@ -130,7 +130,7 @@ export function explainPosition(fen: string, analysis: AnalysisResult | null, me
 
   if (!new Chess(fen).isGameOver()) {
     const la = leastActive(board, me, fullmove);
-    if (la) out.push(`Your ${la} isn't doing much. Find it a better square!`);
+    if (la) out.push(`Your ${la} isn't doing much. Find it a better square.`);
   }
   return out.slice(0, 6);
 }
