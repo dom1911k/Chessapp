@@ -32,7 +32,7 @@ describe('verdict counts the slips that followed', () => {
   it('names the first big slip and how many followed', () => {
     const evals = [300, 320, 350, 340, 400, 380, 420, 410, 450, 430, -200, -210, -800, -800, -1600, -1600];
     const g = game(sans, evals);
-    expect(verdictLine(g, reviewGame(g))).toMatch(/^You were winning until 6\. f3 — that slip in the (opening|middlegame) let them back, and (one more mistake followed|two more mistakes followed|it went downhill from there)\.$/);
+    expect(verdictLine(g, reviewGame(g))).toMatch(/^You were winning until 6\. f3\u00a0— that slip in the (opening|middlegame) let them back, and (one more mistake followed|two more mistakes followed|it went downhill from there)\.$/);
   });
 });
 

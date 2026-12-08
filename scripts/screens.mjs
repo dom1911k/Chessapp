@@ -3163,6 +3163,12 @@ async function run([W, H], scheme) {
     await home();
   }
   if (E('mistakes-early')) {
+    // One game only: earlier scenes (cups, round 4) store games of their own.
+    await inPage(async () => {
+      const find = (x) => performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x) && !y.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((y) => y.includes(x));
+      const { db } = await import(find('/src/lib/db.ts'));
+      await Promise.all([db.games.clear(), db.imported.clear()]);
+    });
     await newLegal();
     await push({ name: 'mistakes' });
     await p.waitForTimeout(1800);

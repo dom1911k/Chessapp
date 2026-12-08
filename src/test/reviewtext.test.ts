@@ -21,15 +21,16 @@ describe('Game Review: one-line verdict', () => {
   it('a loss from a winning position names the slip and the phase', () => {
     const evals = [300, 320, 350, 340, 400, 380, 420, 410, 450, 430, -600, -650, -700, -700, -800, -800];
     const g = game(sans, evals);
-    expect(verdictLine(g, reviewGame(g))).toMatch(/^You were winning until 6\. f3 — one slip in the (opening|middlegame) cost it\.$/);
+    expect(verdictLine(g, reviewGame(g))).toMatch(/^You were winning until 6\. f3\u00a0— one slip in the (opening|middlegame) cost it\.$/);
   });
   it('a level game lost by one slip, a clean win, and a fair draw', () => {
     const lvl = [20, 10, 30, 20, 10, 0, 20, 10, 0, 10, -600, -600, -700, -700, -700, -700];
     expect(verdictLine(game(sans, lvl), reviewGame(game(sans, lvl)))).toMatch(/^It was level until 6\. f3/);
+    expect(verdictLine(game(sans, lvl), reviewGame(game(sans, lvl)))).toMatch(/\u00a0— /); // the dash never starts a line
     const win = [60, 40, 90, 80, 150, 140, 200, 200, 300, 280, 400, 380, 500, 500, 600, 600];
-    expect(verdictLine(game(sans, win, { userResult: 'win' }), reviewGame(game(sans, win, { userResult: 'win' })))).toBe('A clean win — no real slips from you.');
+    expect(verdictLine(game(sans, win, { userResult: 'win' }), reviewGame(game(sans, win, { userResult: 'win' })))).toBe('A clean win\u00a0— no real slips from you.');
     const draw = sans.map(() => 0);
-    expect(verdictLine(game(sans, draw, { userResult: 'draw' }), reviewGame(game(sans, draw, { userResult: 'draw' })))).toBe('Level most of the way — a fair draw.');
+    expect(verdictLine(game(sans, draw, { userResult: 'draw' }), reviewGame(game(sans, draw, { userResult: 'draw' })))).toBe('Level most of the way\u00a0— a fair draw.');
   });
 });
 

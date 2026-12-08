@@ -15,6 +15,7 @@ const PHASE_WORD = { opening: 'the opening', middlegame: 'the middlegame', endga
  * One headline for the whole game, e.g. "You were winning until 18. Nxe5 — one slip in the
  * endgame cost it." Built from the win% curve, the result and the biggest swing of yours.
  */
+// The headline is big type: a no-break space keeps its dash off the start of a line.
 export function verdictLine(g: Pick<AnyGame, 'plies' | 'userColor' | 'userResult' | 'reason'>, r: Review): string {
   const mine = (wpWhite: number) => (g.userColor === 'w' ? wpWhite : 100 - wpWhite);
   const curve = r.curve.map(mine);
@@ -29,25 +30,25 @@ export function verdictLine(g: Pick<AnyGame, 'plies' | 'userColor' | 'userResult
   const peak = Math.max(...curve);
   const low = Math.min(...curve);
   if (g.userResult === 'win') {
-    if (low <= 25) return 'You were in trouble but turned it around — a fighting win.';
-    if (worst < 0 || (r.plies[worst].effLoss ?? 0) < 10) return 'A clean win — no real slips from you.';
+    if (low <= 25) return 'You were in trouble but turned it around\u00a0— a fighting win.';
+    if (worst < 0 || (r.plies[worst].effLoss ?? 0) < 10) return 'A clean win\u00a0— no real slips from you.';
     return `A win, though ${at(worst)} let them back in for a while.`;
   }
   if (g.userResult === 'draw') {
-    if (peak >= 75 && worst >= 0) return `You were winning until ${at(worst)} — it slipped to a draw.`;
-    if (low <= 25) return 'You were in trouble and saved a draw — well held.';
-    return 'Level most of the way — a fair draw.';
+    if (peak >= 75 && worst >= 0) return `You were winning until ${at(worst)}\u00a0— it slipped to a draw.`;
+    if (low <= 25) return 'You were in trouble and saved a draw\u00a0— well held.';
+    return 'Level most of the way\u00a0— a fair draw.';
   }
   // A loss.
   // Your other real slips after that one (a game rarely turns on exactly one move at club level).
   // Only those made while the game was still alive count — once it is lost, everything looks bad.
   const more = worst < 0 ? 0 : r.plies.filter((p, i) => i > worst && g.plies[i].isUser && (p.cls === 'mistake' || p.cls === 'blunder') && p.wpBefore >= 25).length;
   const tail = more === 0 ? '' : more === 1 ? ', and one more mistake followed' : more === 2 ? ', and two more mistakes followed' : ', and it went downhill from there';
-  if (worst >= 0 && before >= 65) return more ? `You were winning until ${at(worst)} — that slip in ${phase} let them back${tail}.` : `You were winning until ${at(worst)} — one slip in ${phase} cost it.`;
-  if (worst >= 0 && before >= 40) return more ? `It was level until ${at(worst)} — that slip in ${phase} turned it${tail}.` : `It was level until ${at(worst)} — that slip in ${phase} decided it.`;
-  if (g.reason === 'time') return 'You ran out of time — the position was still a fight.';
-  if (peak < 40) return 'They were better from early on — no single big slip, just steady pressure.';
-  return worst >= 0 ? `It went wrong at ${at(worst)}, in ${phase}.` : 'A tough game — step through it to see where it slipped.';
+  if (worst >= 0 && before >= 65) return more ? `You were winning until ${at(worst)}\u00a0— that slip in ${phase} let them back${tail}.` : `You were winning until ${at(worst)}\u00a0— one slip in ${phase} cost it.`;
+  if (worst >= 0 && before >= 40) return more ? `It was level until ${at(worst)}\u00a0— that slip in ${phase} turned it${tail}.` : `It was level until ${at(worst)}\u00a0— that slip in ${phase} decided it.`;
+  if (g.reason === 'time') return 'You ran out of time\u00a0— the position was still a fight.';
+  if (peak < 40) return 'They were better from early on\u00a0— no single big slip, just steady pressure.';
+  return worst >= 0 ? `It went wrong at ${at(worst)}, in ${phase}.` : 'A tough game\u00a0— step through it to see where it slipped.';
 }
 
 /** Their threat you missed: the move they were threatening before your move, and what it does. */
