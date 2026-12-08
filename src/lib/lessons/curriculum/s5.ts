@@ -25,7 +25,7 @@ export const S5 = [
   ]),
   lesson('s5-files', 'Open files and the seventh rank', 'rook', 'Rooks need roads.', [
     say('r5k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 1', 'A file with no pawns on it is **open**. The side whose rook gets there first controls it — and the usual destination is the **seventh rank**, where the rook attacks pawns from the side and cages the king.', { arrows: ['d1d7'] }),
-    play('r5k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 1', 'You control the open d-file. Invade!', 'Rd7', 'Go to the seventh rank.', 'Rd7! The rook attacks b7 and ties Black’s rook to defence. A rook on the seventh is often worth a pawn.'),
+    play('r5k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 1', 'You control the open d-file. Invade.', 'Rd7', 'Go to the seventh rank.', 'Rd7! The rook attacks b7 and ties Black’s rook to defence. A rook on the seventh is often worth a pawn.'),
     ask('r5k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 1', 'Both sides want the only open file. How do you fight for it?', ['Double rooks on it (or rooks and queen)', 'Avoid it', 'Block it with a pawn'], 0, 'Double your heavy pieces. If the opponent has the file, cover the entry squares on your second rank or trade one pair of rooks.'),
     ask(pos(EXCH), 'A file with only ENEMY pawns on it is half-open. What is it good for?', ['Pressing on that pawn with rooks', 'Nothing', 'Hiding the king'], 0, 'A half-open file is an attack lane against the pawn at the end of it — especially if that pawn is backward or isolated.'),
   ]),
@@ -38,7 +38,7 @@ export const S5 = [
   ]),
   lesson('s5-passed', 'Passed pawns', 'crown', 'A pawn with no enemy pawn in its way.', [
     say('6k1/5ppp/8/3P4/8/8/5PPP/3R2K1 w - - 0 1', 'A **passed pawn** has no enemy pawn in front of it or on the neighbouring files. Nothing but pieces can stop it. The closer it gets to promotion, the more of the enemy army it ties down.', { arrows: ['d5d8'] }),
-    ask('6k1/5ppp/8/3P4/8/8/5PPP/3R2K1 w - - 0 1', 'Where does the rook belong?', ['BEHIND the passed pawn', 'In front of it', 'Far away'], 0, 'Behind the pawn the rook gains space with every push. This is true for your own passed pawns and — as the defender — for the enemy’s too.'),
+    ask('6k1/5ppp/8/3P4/8/8/5PPP/3R2K1 w - - 0 1', 'Where does the rook belong?', ['BEHIND the passed pawn', 'In front of it', 'Far away'], 0, 'Behind the pawn the rook gains space with every push. This is true for your own passed pawns and, as the defender, for the enemy’s too.'),
     ask('6k1/5ppp/8/3P4/8/8/5PPP/3R2K1 w - - 0 1', 'How do you stop an enemy passed pawn?', ['Blockade it: put a piece, ideally a knight, on the square in front of it', 'Attack it from the side', 'Ignore it'], 0, '"Passed pawns must be pushed" — so the defender blocks the square in front. A knight is the best blockader because it still attacks from there.'),
     ask('6k1/5ppp/8/3P4/8/8/5PPP/3R2K1 w - - 0 1', 'You are a pawn up in an endgame. What is the plan?', ['Create a passed pawn and escort it with king and pieces', 'Attack the king', 'Keep all pawns at home'], 0, 'An extra pawn wins by becoming a queen — or by forcing the enemy to give up a piece for it.'),
   ]),
@@ -62,7 +62,7 @@ export const S5 = [
   lesson('s5-castling', 'Opposite-side castling', 'swords', 'A race: pawns forward, no time to lose.', [
     say(pos(DRAGON), 'The kings have castled on **opposite sides**. Now each side can throw the pawns in front of the ENEMY king forward without weakening its own. The game becomes a race.', { arrows: ['?h2h4', '?h4h5', '?g2g4'] }),
     ask(pos(DRAGON), 'What is White’s standard attacking plan here?', ['h4–h5 to open the h-file, Bh6 to trade the defending bishop, then mate on h7', 'Trade queens', 'Castle again'], 0, 'Open the h-file, exchange the bishop on g7 (the king’s best defender), bring queen and rook to the h-file. Black meanwhile attacks down the c-file.'),
-    ask(pos(DRAGON), 'What decides a race like this?', ['Speed: every move must further the attack or stop theirs', 'Material', 'Pawn structure'], 0, 'Tempo is everything. Do not stop to win a pawn on the other wing. Sacrificing a pawn — or the exchange — to open a file a move sooner is normal.'),
+    ask(pos(DRAGON), 'What decides a race like this?', ['Speed: every move must further the attack or stop theirs', 'Material', 'Pawn structure'], 0, 'Tempo is everything. Do not stop to win a pawn on the other wing. Sacrificing a pawn (or the exchange) to open a file a move sooner is normal.'),
     ask(pos(DRAGON), 'With kings castled on the SAME side, should you push the pawns in front of your king?', ['Rarely — it exposes my own king', 'Always', 'Only the h-pawn, every game'], 0, 'With same-side castling you attack with pieces, and use pawns only when the centre is closed.'),
   ]),
   lesson('s5-minority', 'Plans from the pawn structure', 'scroll', 'The Carlsbad structure and the minority attack.', [
@@ -88,6 +88,6 @@ export const S5 = [
     say(pos(CARLSBAD), 'A plan is not a 20-move prophecy. It is the answer to: "What are the differences between the two positions, and how do I use mine?" Those differences are called **imbalances**.'),
     ask(pos(CARLSBAD), 'Which of these is NOT an imbalance?', ['Both sides have castled', 'A better minor piece', 'More space or an open file', 'A weak pawn or weak king'], 0, 'Imbalances are differences: material, piece quality, pawn structure, space, files, king safety, development. What is the same for both sides gives no plan.'),
     ask(pos(IQP), 'You found your advantage: better pieces on the kingside. What follows?', ['Play there: bring more pieces to that side', 'Play on the other side for variety', 'Wait'], 0, 'Play where you are stronger. And judge every candidate move by one question: does it help my plan or stop his?'),
-    ask(pos(ITALIAN), 'Your plan is being stopped. Now what?', ['Change the plan — a weakness elsewhere has probably appeared', 'Insist on it', 'Resign'], 0, 'Defending one side creates problems on the other. Switching targets — the "principle of two weaknesses" — is how most winning positions are converted.'),
+    ask(pos(ITALIAN), 'Your plan is being stopped. Now what?', ['Change the plan — a weakness elsewhere has probably appeared', 'Insist on it', 'Resign'], 0, 'Defending one side creates problems on the other. Switching targets, the “principle of two weaknesses”, is how most winning positions are converted.'),
   ]),
 ];

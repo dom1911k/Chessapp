@@ -112,7 +112,7 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
         })}
       </div>
       <Dialog open={!!confirmGame} onClose={() => setConfirmGame(null)} title="Start the course game?">
-        <p className="text-body">Your current game will end (it counts as resigned if you've made a few moves).</p>
+        <p className="text-body">Your current game will end (it counts as resigned if you’ve made a few moves).</p>
         <div className="mt-4 flex gap-2">
           <button
             className="btn-primary flex-1"

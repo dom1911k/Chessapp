@@ -90,7 +90,7 @@ export function ChessComCard() {
           {imp.syncing ? <RefreshCw size={16} className="animate-spin" /> : <CloudDownload size={16} />} Sync now
         </button>
       </div>
-      {name && !ok && <p className="text-meta text-bad">Usernames have 3–25 letters, digits, "_" or "-".</p>}
+      {name && !ok && <p className="text-meta text-bad">Usernames have 3–25 letters, digits, “_” or “-”.</p>}
       <Toggle checked={s.ccAutoSync} onChange={(v) => s.set({ ccAutoSync: v })} label="Sync automatically when you open the app (only when online)" />
       {imp.error && (
         <p className="flex items-start gap-1.5 text-body text-bad">

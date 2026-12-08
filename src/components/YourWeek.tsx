@@ -130,7 +130,7 @@ export function WeekBody({ week: w, prev, tab, onClose }: { week: WeekStats; pre
         </p>
       )}
       <div className="rounded-[10px] bg-brand-500/10 px-3 py-3 ring-1 ring-brand-500/30" data-testid="week-focus">
-        <div className="text-label font-bold text-brand-700 uppercase dark:text-brand-500">This week's focus</div>
+        <div className="text-label font-bold text-brand-700 uppercase dark:text-brand-500">This week’s focus</div>
         {w.focus ? (
           <>
             <div className="mt-0.5 text-title font-bold">{THEMES[w.focus.theme].label}</div>

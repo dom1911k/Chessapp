@@ -3,7 +3,7 @@ import { ask, lesson, play, say } from '../build';
 
 export const S6 = [
   lesson('s6-king', 'The king is a fighter', 'king', 'In the endgame the king comes out.', [
-    say('8/pp3kpp/8/8/8/8/PP3KPP/8 w - - 0 1', 'With the queens gone there is no mating attack to fear. The king turns into a strong piece — worth about four points — and the first rule of the endgame is: **bring your king to the centre**.', { arrows: ['f2e3', '?e3d4'] }),
+    say('8/pp3kpp/8/8/8/8/PP3KPP/8 w - - 0 1', 'With the queens gone there is no mating attack to fear. The king turns into a strong piece, worth about four points, and the first rule of the endgame is: **bring your king to the centre**.', { arrows: ['f2e3', '?e3d4'] }),
     play('8/pp3kpp/8/8/8/8/PP3KPP/8 w - - 0 1', 'Start marching.', ['Ke3', 'Kf3'], 'Toward the middle of the board.', 'Right. A centralised king reaches either wing in time, attacks enemy pawns and shepherds its own.'),
     ask('8/pp3kpp/8/8/8/8/PP3KPP/8 w - - 0 1', 'When does the endgame "start" for your king?', ['When the queens are off, or so little is left that he cannot be mated', 'After move 40', 'Never'], 0, 'Judge by danger, not by move number. Many endings are lost simply because one king stayed at home three moves too long.'),
   ]),
@@ -15,7 +15,7 @@ export const S6 = [
     ask('8/4k3/8/3KP3/8/8/8/8 b - - 0 1', 'The defender’s rule when the pawn comes forward?', ['Step straight back, so you can take the opposition when the king advances', 'Step diagonally back', 'Attack the pawn from behind'], 0, 'Straight back, then face the king. Step back diagonally and the attacker gets the opposition and wins.', { flip: true }),
   ]),
   lesson('s6-zugzwang', 'Zugzwang', 'repeat', 'When having to move is the problem.', [
-    say('8/8/8/3p1K2/1k1P4/8/8/8 w - - 0 1', '**Zugzwang**: any move you make worsens your position — you would like to pass, but chess does not allow it. Here each king wants to attack the enemy pawn. Whoever gets there FIRST loses!', { info: ['e5', 'c4'] }),
+    say('8/8/8/3p1K2/1k1P4/8/8/8 w - - 0 1', '**Zugzwang**: any move you make worsens your position — you would like to pass, but chess does not allow it. Here each king wants to attack the enemy pawn. Whoever gets there first loses.', { info: ['e5', 'c4'] }),
     play('8/8/8/3p1K2/1k1P4/8/8/8 w - - 0 1', 'Do not attack the pawn at once. Find the move that puts Black in zugzwang.', 'Ke6', 'Approach so that you attack d5 only AFTER his king has reached c4.', 'Ke6! After …Kc4, Ke5 it is Black who must move away from his pawn. (Ke5? Kc4! and you would be the one in zugzwang.)'),
     ask('8/8/8/3p1K2/1k1P4/8/8/8 w - - 0 1', 'Where does zugzwang show up most?', ['In endgames with few pieces, especially pawn endings', 'In the opening', 'Only in puzzles'], 0, 'With few pieces there are few harmless moves. Spare pawn moves ("tempo moves") and triangulation with the king are the tools to hand the move to your opponent.'),
   ]),

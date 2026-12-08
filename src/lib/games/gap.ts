@@ -62,6 +62,6 @@ export function gapSentence(bands: GapBand[], coached: Tally, match: Tally, cc: 
   const vs = same ? ' vs the same opponents' : '';
   const ccPart = cc.n >= MIN_GAMES ? ` (and ${cc.pct}% on chess.com)` : '';
   if (c.pct - m.pct >= 15) return `You score ${c.pct}% with help but ${m.pct}% in real games${vs}${ccPart} — the safety net is doing a lot of work. Play more real games.`;
-  if (m.pct - c.pct >= 10) return `You score ${m.pct}% in real games and ${c.pct}% with help${vs}${ccPart} — you don't need the safety net against these opponents; try stronger ones.`;
-  return `You score ${c.pct}% with help and ${m.pct}% in real games${vs}${ccPart} — what you've learned holds up without help.`;
+  if (m.pct - c.pct >= 10) return `You score ${m.pct}% in real games and ${c.pct}% with help${vs}${ccPart} — you don’t need the safety net against these opponents; try stronger ones.`;
+  return `You score ${c.pct}% with help and ${m.pct}% in real games${vs}${ccPart} — what you’ve learned holds up without help.`;
 }

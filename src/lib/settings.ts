@@ -170,8 +170,8 @@ export const BOARD_THEMES: Record<BoardTheme, { label: string; light: string; da
     coordOnLight: '#a99cf0',
     coordOnDark: '#67e8f9',
   },
-  hall: { label: "Sofia's tournament hall", light: '#f4f4ef', dark: '#5d6873' },
-  oldclub: { label: "Viktor's old club", light: '#d8b88e', dark: '#4e2c1a', lightBg: `${grain('rgba(110,60,20,0.1)')}, linear-gradient(135deg, #dcbd93, #cfac80)`, darkBg: `${grain('rgba(0,0,0,0.15)')}, linear-gradient(135deg, #573221, #432616)`, coordOnLight: '#5a3420', coordOnDark: '#e0c39c' },
+  hall: { label: "Sofia’s tournament hall", light: '#f4f4ef', dark: '#5d6873' },
+  oldclub: { label: "Viktor’s old club", light: '#d8b88e', dark: '#4e2c1a', lightBg: `${grain('rgba(110,60,20,0.1)')}, linear-gradient(135deg, #dcbd93, #cfac80)`, darkBg: `${grain('rgba(0,0,0,0.15)')}, linear-gradient(135deg, #573221, #432616)`, coordOnLight: '#5a3420', coordOnDark: '#e0c39c' },
   jade: { label: "Mei's jade", light: '#eef3e6', dark: '#4f8a6b', darkBg: 'linear-gradient(135deg, rgba(255,255,255,0.18), transparent 50%), linear-gradient(#5a9576, #437a5d)' },
 };
 

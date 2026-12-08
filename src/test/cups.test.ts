@@ -546,6 +546,6 @@ describe('cups · frames are earned by winning; the type icons', () => {
       expect(GLYPH_ICON[q.glyph]).toBeTruthy();
       expect(q.tip.length).toBeGreaterThan(20);
     }
-    expect(QUIRKS.find((q) => q.id === 'turtle')!.tip).toBe("They'll offer trades and sit tight: keep pieces on and make a plan. Patience wins.");
+    expect(QUIRKS.find((q) => q.id === 'turtle')!.tip).toBe("They’ll offer trades and sit tight: keep pieces on and make a plan. Patience wins.");
   });
 });

@@ -30,8 +30,8 @@ export const DRILLS: Drill[] = [
     goalText: 'Checkmate in under 20 moves',
     fens: ['8/8/8/4k3/8/8/8/3QK3 w - - 0 1', '8/8/3k4/8/8/8/1Q6/6K1 w - - 0 1', '8/2k5/8/8/8/8/5Q2/2K5 w - - 0 1', '8/8/8/8/2k5/8/8/4K2Q w - - 0 1'],
     tips: [
-      'Use the queen to shrink the king\'s box: stay a knight\'s move away from the king.',
-      'Once the king is on the edge, bring your own king closer — the queen can\'t mate alone.',
+      'Use the queen to shrink the king’s box: stay a knight’s move away from the king.',
+      'Once the king is on the edge, bring your own king closer — the queen can’t mate alone.',
       'Watch out for stalemate: always leave the enemy king at least one square until you give mate.',
     ],
   },
@@ -82,7 +82,7 @@ export const DRILLS: Drill[] = [
     tips: [
       'Put your king in front of the pawn, not behind it.',
       'Opposition: when the kings stand face to face with one square between them, the side that does NOT have to move wins the battle.',
-      'Don\'t rush the pawn — first win the key squares with your king.',
+      'Don’t rush the pawn — first win the key squares with your king.',
       'A spare pawn move can hand the move to your opponent and win the opposition.',
     ],
   },
@@ -97,7 +97,7 @@ export const DRILLS: Drill[] = [
     goalText: 'Promote the pawn',
     fens: ['8/8/8/P4k2/8/8/8/7K w - - 0 1', '8/8/8/8/1P6/8/6k1/K7 w - - 0 1', '8/8/8/6p1/1K6/8/8/k7 b - - 0 1'],
     tips: [
-      'Imagine a square from the pawn to its promotion square. If the enemy king can\'t step into it, just run.',
+      'Imagine a square from the pawn to its promotion square. If the enemy king can’t step into it, just run.',
       'Every king move toward the pawn matters — but here the pawn is faster. Push it.',
     ],
   },
@@ -117,7 +117,7 @@ DRILLS.push(
     tips: [
       'Stay in front of the pawn with your king — block its path.',
       'Take the opposition: face the enemy king with one square between you, so it has to give way.',
-      'When the pawn reaches your back rank\'s doorstep, keep your king on the square in front of it or right next to it.',
+      'When the pawn reaches your back rank’s doorstep, keep your king on the square in front of it or right next to it.',
     ],
   },
   {
@@ -132,7 +132,7 @@ DRILLS.push(
     fens: ['1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1', '2K5/2P1k3/8/8/8/8/1r6/3R4 w - - 0 1'],
     tips: [
       'First push the enemy king away from your pawn with a rook check along the file.',
-      'Then bring your rook to the 4th rank: later it will block the checks — that\'s the "bridge".',
+      'Then bring your rook to the 4th rank: later it will block the checks — that’s the "bridge".',
       'Walk your king out toward your rook; when the checks come, put your rook in between.',
     ],
   },
@@ -147,7 +147,7 @@ DRILLS.push(
     goalText: 'Hold the draw for 15 moves',
     fens: ['4k3/7R/r7/4PK2/8/8/8/8 b - - 0 1', '3k4/R7/3r4/3PK3/8/8/8/8 b - - 0 1'],
     tips: [
-      'Keep your rook on your 6th rank (the third rank from your side) so the enemy king can\'t come forward.',
+      'Keep your rook on your 6th rank (the third rank from your side) so the enemy king can’t come forward.',
       'Once the pawn steps onto your 6th rank, swing your rook to the far side and check the king from behind.',
       'Keep your own king on the squares in front of the pawn.',
     ],

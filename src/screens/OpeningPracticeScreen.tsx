@@ -67,7 +67,7 @@ export function OpeningPracticeScreen({ index, custom }: { index: number; custom
     if (!r || !expected) return false;
     if (r.move.san !== expected.san) {
       setMiss((x) => x + 1);
-      setNote(`That's playable, but in the ${o.name} the usual move here is different.${miss >= 1 ? ` It's ${shortWordsSan(fen, expected.san).toLowerCase()} — see the arrow.` : ' Try again!'}`);
+      setNote(`That’s playable, but in the ${o.name} the usual move here is different.${miss >= 1 ? ` It's ${shortWordsSan(fen, expected.san).toLowerCase()} — see the arrow.` : ' Try again!'}`);
       sfx('fail');
       return false;
     }

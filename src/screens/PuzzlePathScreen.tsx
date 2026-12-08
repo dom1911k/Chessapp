@@ -282,7 +282,7 @@ export function HowPointsWork({ open, onClose, points }: { open: boolean; onClos
         </section>
         <section>
           <h3 className="section-title">Hints and misses</h3>
-          <p>Solved with a hint: one point per correct move. Your streak is kept but doesn't grow, and it doesn't count for the moments below.</p>
+          <p>Solved with a hint: one point per correct move. Your streak is kept but doesn’t grow, and it doesn’t count for the moments below.</p>
           <p className="mt-1">A wrong move: no points, and the streak starts again. After a few misses the next puzzles get a little easier and the clues come back.</p>
         </section>
         <section>
@@ -307,7 +307,7 @@ export function HowPointsWork({ open, onClose, points }: { open: boolean; onClos
         <section>
           <h3 className="section-title">Difficulty and clues</h3>
           <p>Puzzles get harder as you climb the path, not with your rating. Hard and Extra hard (on the Puzzles screen) pick tougher puzzles and pay ×1.3 and ×1.6. The prompt names the theme at first; the clues fade as you climb, and from Champion there are none.</p>
-          <p className="mt-1">Your puzzle rating still moves as before; it's shown small while you solve, and you can hide it in Settings.</p>
+          <p className="mt-1">Your puzzle rating still moves as before; it’s shown small while you solve, and you can hide it in Settings.</p>
         </section>
       </div>
     </Dialog>

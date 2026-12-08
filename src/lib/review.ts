@@ -235,7 +235,7 @@ export function gameSummary(g: Pick<AnyGame, 'plies' | 'userColor' | 'summary' |
   else if (g.userResult === 'win') out.push('No big mistakes — you won it steadily.');
   // 3. Missed chances and the lesson.
   const misses = rs.filter((r, i) => g.plies[i].isUser && r.cls === 'miss').length;
-  if (misses) out.push(`You missed ${misses === 1 ? 'a chance' : `${misses} chances`} to punish your opponent's mistakes — after every opponent move, ask "what did that just leave unprotected?"`);
+  if (misses) out.push(`You missed ${misses === 1 ? 'a chance' : `${misses} chances`} to punish your opponent’s mistakes — after every opponent move, ask "what did that just leave unprotected?"`);
   else if (g.summary.lessonTheme) out.push(THEMES[g.summary.lessonTheme].lesson);
   if (!out.length) out.push(g.userResult === 'loss' ? 'A tough one — step through it to see where it slipped.' : g.userResult === 'draw' ? 'A balanced game with no big swings from you — well held.' : 'A steady game — step through it for the details.');
   return out.slice(0, 3);

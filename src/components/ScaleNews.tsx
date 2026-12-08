@@ -4,7 +4,7 @@ import { Sparkles, X } from 'lucide-react';
 import { kvGet, kvSet } from '../lib/db';
 import { SCALE_NEWS_KEY } from '../lib/migrate';
 
-export const SCALE_NEWS = "What's new: bot ratings are now chess.com ratings — each bot plays like real chess.com players at its rating, and your rating and history were converted to match.";
+export const SCALE_NEWS = "What’s new: bot ratings are now chess.com ratings. Each bot plays like real chess.com players at its rating, and your rating and history were converted to match.";
 
 export function ScaleNews() {
   const [show, setShow] = useState(false);

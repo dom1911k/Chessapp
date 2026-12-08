@@ -100,7 +100,7 @@ export const REGIONS: Region[] = [
 
 export const MILESTONES: Milestone[] = [
   { rating: 500, title: 'Park Rookie', line: 'Your first milestone! Every master started exactly here.', reward: 'board-marble' },
-  { rating: 600, title: 'Park Player', line: "You'd hold your own on any park bench now.", reward: 'hl-mint' },
+  { rating: 600, title: 'Park Player', line: "You’d hold your own on any park bench now.", reward: 'hl-mint' },
   { rating: 700, title: 'Park Champion', line: 'You are starting to see two things at once. That is a big step.', reward: 'fx-stars' },
   { rating: 800, title: 'Café Regular', line: 'Welcome to the café! The games get trickier from here.', reward: 'board-ocean' },
   { rating: 900, title: 'Café Shark', line: 'Fewer pieces left hanging, more pieces won. Lovely progress.', reward: 'pieces-marble' },

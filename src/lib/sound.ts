@@ -85,7 +85,7 @@ export interface SoundPack {
 export const SOUND_PACKS: Record<string, SoundPack> = {
   standard: {
     label: 'Standard',
-    description: 'Real wooden pieces on a board — short, crisp and natural, like playing online.',
+    description: 'Real wooden pieces on a board: short, crisp and natural.',
     modes: [[462, 0.6, 0.0052], [920, 0.28, 0.0045]],
     contact: { amp: 0.12, freq: 1700 },
     warmth: 7000,
@@ -100,7 +100,7 @@ export const SOUND_PACKS: Record<string, SoundPack> = {
   },
   felt: {
     label: 'Felt',
-    description: 'Felted pieces on a soft board — the quietest, most muted option.',
+    description: 'Felted pieces on a soft board. The quietest option.',
     modes: [[118, 0.7, 0.03], [330, 0.26, 0.016], [790, 0.05, 0.008]],
     contact: { amp: 0.05, freq: 900 },
     warmth: 1500,
@@ -128,7 +128,7 @@ export const SOUND_PACKS: Record<string, SoundPack> = {
   },
   bamboo: {
     label: 'Bamboo',
-    description: 'Hollow, woody knocks — like bamboo pieces on a mat.',
+    description: 'Hollow, woody knocks, like bamboo pieces on a mat.',
     modes: [[210, 0.4, 0.03], [620, 0.36, 0.028], [1480, 0.12, 0.012]],
     contact: { amp: 0.1, freq: 1800 },
     warmth: 3000,
@@ -142,7 +142,7 @@ export const SOUND_PACKS: Record<string, SoundPack> = {
   },
   minimal: {
     label: 'Minimal',
-    description: 'A tiny, soft tick — barely there.',
+    description: 'A tiny, soft tick, barely there.',
     modes: [[880, 0.34, 0.012], [1760, 0.06, 0.006]],
     contact: { amp: 0, freq: 2000 },
     warmth: 4000,

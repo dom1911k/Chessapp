@@ -19,13 +19,13 @@ export class ImportError extends Error {
 /** GET a JSON document from chess.com. */
 export async function getJson<T>(url: string): Promise<T> {
   if (!url.startsWith(API + '/')) throw new ImportError('Unexpected address.', 'server');
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new ImportError("You're offline. Connect to the internet and try again.", 'offline');
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new ImportError("You’re offline. Connect to the internet and try again.", 'offline');
   if (Capacitor.isNativePlatform()) {
     let res;
     try {
       res = await CapacitorHttp.get({ url, headers: { 'User-Agent': UA, Accept: 'application/json' }, connectTimeout: 15000, readTimeout: 30000 });
     } catch {
-      throw new ImportError("Couldn't reach chess.com. Check your connection and try again.", 'offline');
+      throw new ImportError("Couldn’t reach chess.com. Check your connection and try again.", 'offline');
     }
     if (res.status === 404) throw new ImportError('No chess.com player with that username.', 'notFound');
     if (res.status >= 400) throw new ImportError(`chess.com answered with an error (${res.status}). Try again later.`, 'server');
@@ -37,7 +37,7 @@ export async function getJson<T>(url: string): Promise<T> {
     res = await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'omit', referrerPolicy: 'no-referrer' });
   } catch {
     throw new ImportError(
-      "The browser blocked the request to chess.com (or you're offline). The import works in the Android app; on the web it depends on your browser.",
+      "The browser blocked the request to chess.com (or you’re offline). The import works in the Android app; on the web it depends on your browser.",
       'blocked',
     );
   }

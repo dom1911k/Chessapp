@@ -506,14 +506,14 @@ describe('round 7 · 4.1 Sam explains his own moves', async () => {
     expect(samLine('rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 'g1f3')?.text).toBe('Developing my knight — it eyes d4 and e5.');
     expect(samLine('r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4', 'e1g1')?.text).toBe('Castling, so my king is safe and my rook joins in.');
     // A pawn up, trading queens.
-    expect(samLine('3qr1k1/ppp2pp1/7p/8/4P3/8/PPP2PPP/3Q1RK1 w - - 0 20', 'd1d8')?.text).toBe("I'm a pawn up, so I'm happy to trade queens.");
+    expect(samLine('3qr1k1/ppp2pp1/7p/8/4P3/8/PPP2PPP/3Q1RK1 w - - 0 20', 'd1d8')?.text).toBe("I’m a pawn up, so I’m happy to trade queens.");
     // (On a back rank with no escape square the same trade threatens mate, and Sam says so.)
-    expect(samLine('3qr1k1/ppp2ppp/8/8/4P3/8/PPP2PPP/3Q1RK1 w - - 0 20', 'd1d8')?.text).toBe("Now I'm threatening Qxe8 mate. Can you stop it?");
+    expect(samLine('3qr1k1/ppp2ppp/8/8/4P3/8/PPP2PPP/3Q1RK1 w - - 0 20', 'd1d8')?.text).toBe("Now I’m threatening Qxe8 mate. Can you stop it?");
     // ...d5 hits the bishop on c4.
     const t = samLine('rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 3 3', 'd7d5');
     expect(t).toEqual({ text: 'My pawn now attacks your bishop on c4.', kind: 'threat' });
     // Qh5 threatens Qxf7 mate.
-    expect(samLine('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3', 'd1h5')?.text).toBe("Now I'm threatening Qxf7 mate. Can you stop it?");
+    expect(samLine('r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3', 'd1h5')?.text).toBe("Now I’m threatening Qxf7 mate. Can you stop it?");
     // Taking back.
     expect(samLine('rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2', 'd8d5', { lastUci: 'e4d5' })?.text).toBe('Taking back on d5.');
   });

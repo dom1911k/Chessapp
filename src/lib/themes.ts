@@ -26,7 +26,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Forks',
     lessonId: 'forks',
     puzzleThemes: ['fork'],
-    lesson: 'Watch for squares where an enemy knight or queen could attack two of your pieces at once — and look for such squares for your own pieces.',
+    lesson: 'Watch for squares where an enemy knight or queen could attack two of your pieces at once, and look for such squares for your own pieces.',
   },
   pin: {
     label: 'Pins',
@@ -38,12 +38,12 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Skewers',
     lessonId: 'pins',
     puzzleThemes: ['skewer'],
-    lesson: 'Avoid lining up your king or queen in front of another piece on an open line — a skewer wins the piece behind.',
+    lesson: 'Avoid lining up your king or queen in front of another piece on an open line. A skewer wins the piece behind.',
   },
   discoveredAttack: {
     label: 'Discovered attacks',
     puzzleThemes: ['discoveredAttack'],
-    lesson: 'When an enemy piece stands between their bishop, rook or queen and your pieces, imagine it moving away — what would be attacked?',
+    lesson: 'When an enemy piece stands between their bishop, rook or queen and your pieces, imagine it moving away: what would be attacked?',
   },
   backRankMate: {
     label: 'Back-rank mates',
@@ -61,7 +61,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Mate in 2',
     lessonId: 'mate2',
     puzzleThemes: ['mateIn2'],
-    lesson: 'Look for forcing moves — checks, captures and threats — they can lead to checkmate in a couple of moves.',
+    lesson: 'Look for forcing moves (checks, captures and threats). They can lead to mate in a couple of moves.',
   },
   mate: {
     label: 'Checkmate patterns',
@@ -79,7 +79,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Opening principles',
     lessonId: 'opening',
     puzzleThemes: ['opening'],
-    lesson: 'In the opening: control the center, develop knights and bishops, castle early, and avoid moving the same piece twice.',
+    lesson: 'In the opening: control the centre, develop knights and bishops, castle early, and avoid moving the same piece twice.',
   },
   kingSafety: {
     label: 'King safety',
@@ -91,12 +91,12 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Endgames',
     lessonId: 'pawns',
     puzzleThemes: ['endgame', 'pawnEndgame', 'rookEndgame'],
-    lesson: 'In the endgame your king becomes a fighting piece — bring it toward the center.',
+    lesson: 'In the endgame your king becomes a fighting piece. Bring it toward the centre.',
   },
   trappedPiece: {
     label: 'Trapped pieces',
     puzzleThemes: ['trappedPiece'],
-    lesson: 'Before moving a piece deep into enemy territory, check its escape squares — a piece with nowhere to go can be won.',
+    lesson: 'Before moving a piece deep into enemy territory, check its escape squares. A piece with nowhere to go can be won.',
   },
   capturingDefender: {
     label: 'Removing the defender',
@@ -120,7 +120,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'Calculation',
     lessonId: 'hanging',
     puzzleThemes: ['advantage', 'crushing'],
-    lesson: 'Before moving, take a few seconds for a "blunder check": what is my opponent\'s best reply to this move?',
+    lesson: 'Before moving, take a few seconds for a "blunder check": what is my opponent’s best reply to this move?',
   },
 };
 

@@ -73,8 +73,8 @@ export function rivalLine(m: RivalMemory, r: () => number = Math.random): string
   const rec = m.record;
   if (!rec || rec.w + rec.l + rec.d === 0) return null;
   const games = rec.w + rec.l + rec.d;
-  if (rec.w > rec.l) return pick([`You've beaten me ${rec.w} time${rec.w === 1 ? '' : 's'}. I've been studying.`, `${rec.w}–${rec.l} to you so far. Let's change that.`], r);
-  if (rec.l > rec.w) return pick([`I've won ${rec.l} of our ${games} games. Make this one interesting.`, `${rec.l}–${rec.w} to me. You know how this goes.`], r);
+  if (rec.w > rec.l) return pick([`You’ve beaten me ${rec.w} time${rec.w === 1 ? '' : 's'}. I’ve been studying.`, `${rec.w}–${rec.l} to you so far. Let’s change that.`], r);
+  if (rec.l > rec.w) return pick([`I’ve won ${rec.l} of our ${games} games. Make this one interesting.`, `${rec.l}–${rec.w} to me. You know how this goes.`], r);
   return `${rec.w}–${rec.l}${rec.d ? ` with ${rec.d} draw${rec.d === 1 ? '' : 's'}` : ''}. Time to settle it.`;
 }
 
@@ -136,7 +136,7 @@ export function gameLine(c: CupState, rec: RoundRecord): string {
     // "12.Nxe5" for White's move, "12…Qxb2" for Black's.
     const black = (d.who === 'you') === (rec.color === 'b');
     const mv = `${d.moveNo}${black ? '…' : '.'}${d.san}`;
-    line += d.who === 'them' ? `; ${who}'s ${d.kind === 'blunder' ? 'blunder' : 'slip'} ${mv} turned it` : d.kind === 'brilliant' || d.kind === 'great' ? `; your ${d.kind} move ${mv} decided it` : `; ${mv} was the turning point`;
+    line += d.who === 'them' ? `; ${who}’s ${d.kind === 'blunder' ? 'blunder' : 'slip'} ${mv} turned it` : d.kind === 'brilliant' || d.kind === 'great' ? `; your ${d.kind} move ${mv} decided it` : `; ${mv} was the turning point`;
   }
   return `${line}.`;
 }

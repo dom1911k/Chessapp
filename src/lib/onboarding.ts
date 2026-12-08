@@ -23,7 +23,7 @@ export interface StartPlan {
 export function startPlan(e: Experience): StartPlan {
   if (e === 'new') return { opponentId: 'lily', first: 'lesson', cta: 'Start my first lesson', line: 'We begin with level 1 of the course: check, checkmate and stalemate. Lily, the gentlest opponent, is waiting when you want a game.' };
   if (e === 'rules') return { opponentId: 'tom', first: 'game', cta: 'Play my first game', line: 'A coached game against Grandpa Tom is the best start: I comment on your moves and you can ask for hints. The course is in the Learn tab.' };
-  return { opponentId: 'maya', first: 'placement', cta: 'Find my level', line: 'Eight positions, about two minutes — then the course opens at the right stage for you. Maya is set as your first opponent; pick a stronger one any time.' };
+  return { opponentId: 'maya', first: 'placement', cta: 'Find my level', line: 'Eight positions, about two minutes. Then the course opens at the right stage for you. Maya is set as your first opponent; pick a stronger one any time.' };
 }
 
 export const GOAL_CHOICES = [2, 3, 4, 5, 7];

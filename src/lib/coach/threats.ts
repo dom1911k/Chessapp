@@ -27,7 +27,7 @@ export function nullMoveFen(fen: string): string | null {
 
 export function describeThreat(fen: string, analysis: AnalysisResult | null): ThreatInfo {
   const me = fen.split(' ')[1] as Color;
-  if (new Chess(fen).inCheck()) return { text: "You're in check — first get your king to safety.", arrows: [], highlights: [] };
+  if (new Chess(fen).inCheck()) return { text: "You’re in check — first get your king to safety.", arrows: [], highlights: [] };
   const nf = nullMoveFen(fen)!;
   const pv = analysis?.lines[0]?.pv ?? [];
   const uci = pv[0];
@@ -43,7 +43,7 @@ export function describeThreat(fen: string, analysis: AnalysisResult | null): Th
   if (info.matesIn || (s?.type === 'mate' && s.value > 0 && s.value <= 3)) {
     const n = info.matesIn ?? (s as { value: number }).value;
     return {
-      text: n === 1 ? `They want to ${want}. That would be checkmate, so you have to stop it.` : `Careful: they're setting up a checkmate, starting with: they ${want}.`,
+      text: n === 1 ? `They want to ${want}. That would be checkmate, so you have to stop it.` : `Careful: they’re setting up a checkmate, starting with: they ${want}.`,
       arrows,
       highlights: [],
     };
@@ -73,7 +73,7 @@ export function describeThreat(fen: string, analysis: AnalysisResult | null): Th
   if (attacked)
     return { text: `Your ${name(attacked.sq, before)} on ${sqName(attacked.sq)} is under attack.`, arrows, highlights: [{ sq: sqName(attacked.sq), tone: 'bad' }] };
   return {
-    text: `No real danger right now. Their best idea is to ${want}, but you're free to make your own plan.`,
+    text: `No real danger right now. Their best idea is to ${want}, but you’re free to make your own plan.`,
     arrows: [{ ...arrows[0], tone: 'info' }],
     highlights: [],
   };
@@ -82,7 +82,7 @@ export function describeThreat(fen: string, analysis: AnalysisResult | null): Th
 /** A short note when the bot's last move creates a threat against you (static, no engine). */
 export function botMoveNote(fenBefore: string, fenAfter: string, botUci: string, me: Color, who = 'the bot'): ThreatInfo | null {
   const Who = who[0].toUpperCase() + who.slice(1);
-  const whose = who === 'the bot' ? "the bot's" : `${who}'s`;
+  const whose = who === 'the bot' ? "the bot’s" : `${who}'s`;
   const c = new Chess(fenAfter);
   if (c.isGameOver()) return null;
   const to = botUci.slice(2, 4);

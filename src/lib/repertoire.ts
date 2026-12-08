@@ -36,7 +36,7 @@ export const SYSTEMS: RepSystem[] = [
   {
     id: 'italian', name: 'Italian Game', slot: 'white', blurb: '1.e4 with fast development and a slow build-up. The best first opening.',
     lines: [
-      L('it-main', 'Giuoco Pianissimo', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7 h3', 'c3 and d3 first, castle, Re1 — then Nbd2–f1–g3 and d4.'),
+      L('it-main', 'Giuoco Pianissimo', 'w', 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O Re1 a6 Bb3 Ba7 h3', 'c3 and d3 first, castle, Re1, then Nbd2–f1–g3 and d4.'),
       L('it-two', 'Against the Two Knights', 'w', 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O O-O Re1', 'd3 keeps e4 safe and avoids the sharp Ng5 lines.'),
       L('it-hung', 'Against …Be7', 'w', 'e4 e5 Nf3 Nc6 Bc4 Be7 d4 exd4 Nxd4', 'When Black is passive, open the centre with d4.'),
       L('it-sic', 'Against the Sicilian: Alapin', 'w', 'e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 Nc6 cxd4 d6 Bc4', 'c3 prepares d4 and keeps the game in your kind of position.'),
@@ -64,7 +64,7 @@ export const SYSTEMS: RepSystem[] = [
     id: 'e5', name: '1…e5: the open games', slot: 'e4', blurb: 'Meet 1.e4 with 1…e5. Principled, and the best school.',
     lines: [
       L('e5-it', 'Against the Italian', 'b', 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O', 'Mirror White’s development; …a6 and …Ba7 keep the bishop.'),
-      L('e5-ng5', 'Against Ng5 (Two Knights)', 'b', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6', '…d5 and …Na5! — never …Nxd5, which allows the Fried Liver.'),
+      L('e5-ng5', 'Against Ng5 (Two Knights)', 'b', 'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5 Bb5+ c6 dxc6 bxc6', '…d5 and …Na5!, never …Nxd5, which allows the Fried Liver.'),
       L('e5-ruy', 'Against the Ruy Lopez', 'b', 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O', 'The Closed Ruy: …a6, …Nf6, …Be7, …b5, …d6, castle.'),
       L('e5-sc', 'Against the Scotch', 'b', 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5 Qe7 Qe2 Nd5', '…Nf6 hits e4; after e5 the queen pins the pawn.'),
     ],

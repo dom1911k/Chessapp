@@ -92,8 +92,8 @@ export function EndgameScreen({ drillId }: { drillId: string }) {
       return hold
         ? finish(true, 'Draw! You held the position.')
         : c.isStalemate()
-          ? finish(false, 'Stalemate. The king had no legal move but wasn\'t in check, so it\'s a draw. Always leave the king a square until you can give mate.')
-          : finish(false, 'There isn\'t enough material left to checkmate — it\'s a draw.');
+          ? finish(false, 'Stalemate. The king had no legal move but wasn’t in check, so it’s a draw. Always leave the king a square until you can give mate.')
+          : finish(false, 'There isn’t enough material left to checkmate — it’s a draw.');
     // Won the pawn: the opponent has nothing but the king (a promoted pawn doesn't count as won).
     if (drill.goal === 'capture' && !parseFen(after).board.some((p) => p && p.color !== me && p.type !== 'k'))
       return finish(true, `You won the pawn in ${plural(movesUsed, 'move')}! The rest is an easy queen mate.`);
@@ -127,7 +127,7 @@ export function EndgameScreen({ drillId }: { drillId: string }) {
       setLast({ from: reply.slice(0, 2), to: reply.slice(2, 4) });
       const c2 = new Chess(rr.fen);
       if (c2.isCheckmate()) return finish(false, 'Checkmate — your opponent got through. Take back a move and try again.');
-      if (c2.isInsufficientMaterial() || c2.isStalemate()) return hold ? finish(true, 'Draw! You held the position.') : finish(false, 'Your opponent captured your last piece that could win — it\'s a draw.');
+      if (c2.isInsufficientMaterial() || c2.isStalemate()) return hold ? finish(true, 'Draw! You held the position.') : finish(false, 'Your opponent captured your last piece that could win — it’s a draw.');
       if (drill.goal === 'promote' && !parseFen(rr.fen).board.some((p) => p?.type === 'p' && p.color === me))
         return finish(false, 'Your pawn was captured. Try again, and keep it protected by your king.');
       setStatus('playing');

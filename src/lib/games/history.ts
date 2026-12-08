@@ -31,7 +31,7 @@ export function groupGames<T extends Pick<AnyGame, 'endedAt'>>(games: T[], now =
 
 /** What an empty filter says. */
 export function emptyText(f: HistoryFilter, hasImports: boolean): string {
-  if (f.source === 'chess.com' && !hasImports) return 'No chess.com games yet. Import them in More → chess.com import.';
+  if (f.source === 'chess.com' && !hasImports) return 'No chess.com games yet. Bring them in from More › chess.com import.';
   const where = f.source === 'chess.com' ? ' on chess.com' : f.source === 'app' ? ' in the app' : '';
   if (f.result) return `No ${f.result === 'win' ? 'wins' : 'losses'}${where} yet.`;
   return f.source === 'app' ? 'No games in the app yet.' : 'No chess.com games yet.';

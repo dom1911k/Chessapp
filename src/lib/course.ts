@@ -51,11 +51,11 @@ const M = (gameId: string): CourseStep => ({ id: `m-${gameId}`, kind: 'model', g
 
 export const CHAPTERS: Chapter[] = [
   // ---- Stage 1: First steps ----
-  { id: 'c1', stage: 0, title: 'How games are won', icon: 'king', intro: 'Checkmate is the goal. Learn what it is — and how to avoid stalemate.', steps: [L('checkmate'), P('c1-p', 'mateIn1', 5, 'mate-in-one puzzles'), D('kqk', 'Queen mate'), L('s1-draws')] },
+  { id: 'c1', stage: 0, title: 'How games are won', icon: 'king', intro: 'Checkmate is the goal. Learn what it is and how to avoid stalemate.', steps: [L('checkmate'), P('c1-p', 'mateIn1', 5, 'mate-in-one puzzles'), D('kqk', 'Queen mate'), L('s1-draws')] },
   { id: 'n1', stage: 0, title: 'The pieces', icon: 'gem', intro: 'What each piece is worth, and the special moves.', steps: [L('s1-values'), L('s1-castling'), L('s1-special')] },
-  { id: 'c2', stage: 0, title: 'Keep your pieces safe', icon: 'gift', intro: 'Most beginner games are decided by pieces left hanging. Spot them — yours and theirs.', steps: [L('hanging'), L('s1-counting'), L('s1-threats'), P('c2-p', 'hangingPiece', 8, 'free-piece puzzles'), game('c2-g', 'lily')] },
+  { id: 'c2', stage: 0, title: 'Keep your pieces safe', icon: 'gift', intro: 'Most beginner games are decided by pieces left hanging. Spot them, yours and theirs.', steps: [L('hanging'), L('s1-counting'), L('s1-threats'), P('c2-p', 'hangingPiece', 8, 'free-piece puzzles'), game('c2-g', 'lily')] },
   { id: 'n2', stage: 0, title: 'Basic checkmates', icon: 'rook', intro: 'Mate with two rooks, then with one.', steps: [L('s1-ladder'), D('rr-ladder', 'Two rooks'), L('mate-kingrook'), D('krk', 'Rook mate')] },
-  { id: 'c6', stage: 0, title: 'Start well', icon: 'book', intro: 'Centre, development, castling — and the four-move mate.', steps: [L('opening'), L('s1-scholar'), M('opera'), game('c6-g', 'tom')] },
+  { id: 'c6', stage: 0, title: 'Start well', icon: 'book', intro: 'Centre, development, castling and the four-move mate.', steps: [L('opening'), L('s1-scholar'), M('opera'), game('c6-g', 'tom')] },
   // ---- Stage 2: Tactics ----
   { id: 'n3', stage: 1, title: 'How to find tactics', icon: 'brain', intro: 'A routine that works in every position.', steps: [L('s2-cct'), L('s2-loose')] },
   { id: 'c3', stage: 1, title: 'Double attacks', icon: 'fork', intro: 'One move, two threats: the fork.', steps: [L('forks'), P('c3-p', 'fork', 8, 'fork puzzles')] },
@@ -65,7 +65,7 @@ export const CHAPTERS: Chapter[] = [
   { id: 'n5', stage: 1, title: 'Tricks and defence', icon: 'trap', intro: 'Trapped pieces, in-between moves, and how to answer a threat.', steps: [L('s2-trapped'), L('s2-intermezzo'), L('s2-defence'), P('n5-p', 'trappedPiece', 5, 'trapped-piece puzzles'), game('n5-g', 'maya')] },
   // ---- Stage 3: Checkmates & attack ----
   { id: 'c5', stage: 2, title: 'The back rank', icon: 'castle', intro: 'A king behind its own pawns can be mated on the back rank.', steps: [L('backrank'), L('mate-backrank'), P('c5-p', 'backRankMate', 6, 'back-rank puzzles')] },
-  { id: 'c9', stage: 2, title: 'Mate in two', icon: 'queen', intro: 'Forcing moves — checks, captures, threats — lead to mate.', steps: [L('mate2'), P('c9-p', 'mateIn2', 6, 'mate-in-two puzzles')] },
+  { id: 'c9', stage: 2, title: 'Mate in two', icon: 'queen', intro: 'Forcing moves (checks, captures, threats) lead to mate.', steps: [L('mate2'), P('c9-p', 'mateIn2', 6, 'mate-in-two puzzles')] },
   { id: 'n6', stage: 2, title: 'Mating patterns I', icon: 'crown', intro: 'The pictures to recognise at a glance.', steps: [L('mate-kiss'), L('mate-helper'), L('mate-smothered'), L('mate-arabian'), L('mate-corner')] },
   { id: 'n7', stage: 2, title: 'Mating patterns II', icon: 'crosshair', intro: 'Opera, Anastasia, Boden, Greco, epaulette.', steps: [L('mate-opera'), L('mate-scholar'), L('s3-mates2'), P('n7-p', 'mateIn3', 5, 'mate-in-three puzzles')] },
   { id: 'n8', stage: 2, title: 'Attacking the king', icon: 'swords', intro: 'When to attack, the Greek gift, and the king caught in the centre.', steps: [L('s3-castled'), L('s3-greekgift'), L('s3-centreking'), P('n8-p', 'kingsideAttack', 6, 'kingside-attack puzzles'), M('greco'), M('lasker'), game('n8-g', 'jonas')] },
@@ -77,7 +77,7 @@ export const CHAPTERS: Chapter[] = [
   // ---- Stage 5: Strategy ----
   { id: 'n13', stage: 4, title: 'Good pieces', icon: 'sparkles', intro: 'Activity, outposts, open files and bishops.', steps: [L('s5-activity'), L('s5-outposts'), L('s5-files'), L('s5-bishops')] },
   { id: 'n14', stage: 4, title: 'Pawn structure', icon: 'pawn', intro: 'Weak pawns, passed pawns, space and pawn breaks.', steps: [L('s5-pawns'), L('s5-passed'), L('s5-space'), L('s5-breaks')] },
-  { id: 'n15', stage: 4, title: 'Plans', icon: 'scroll', intro: 'Races, trades, prevention — and how to choose a plan.', steps: [L('s5-castling'), L('s5-minority'), L('s5-trades'), L('s5-prophylaxis'), L('s5-plan'), M('rubinstein'), game('n15-g', 'marcus')] },
+  { id: 'n15', stage: 4, title: 'Plans', icon: 'scroll', intro: 'Races, trades, prevention and how to choose a plan.', steps: [L('s5-castling'), L('s5-minority'), L('s5-trades'), L('s5-prophylaxis'), L('s5-plan'), M('rubinstein'), game('n15-g', 'marcus')] },
   // ---- Stage 6: Endgames ----
   { id: 'c8', stage: 5, title: 'Pawn endings', icon: 'pawn', intro: 'Few pieces, big ideas: opposition, key squares, zugzwang.', steps: [L('s6-king'), L('pawns'), L('s6-keysquares'), D('kpk-front', 'King in front'), D('kpk-defend', 'Defend with the king'), D('kpk-square', 'The square rule'), L('s6-zugzwang'), D('zugzwang', 'Mutual zugzwang'), L('s6-breakthrough'), D('breakthrough', 'The breakthrough'), L('s6-outside'), D('outside', 'Outside passed pawn'), P('c8-p', 'pawnEndgame', 5, 'pawn-ending puzzles')] },
   { id: 'c10', stage: 5, title: 'Rook endings', icon: 'rook', intro: 'The most common endgame of all.', steps: [L('s6-rooks'), L('s6-lucena'), D('lucena', 'Lucena'), L('s6-philidor'), D('philidor', 'Philidor'), P('c10-p', 'rookEndgame', 5, 'rook-ending puzzles'), game('c10-g', 'sofia')] },
@@ -85,7 +85,7 @@ export const CHAPTERS: Chapter[] = [
   // ---- Stage 7: Mastery ----
   { id: 'n17', stage: 6, title: 'Calculation', icon: 'brain', intro: 'Candidate moves, forcing lines, the blunder check.', steps: [L('s7-candidates'), L('s7-forcing'), L('s7-blunder'), L('s7-sacs'), L('s7-quiet'), P('n17-p', 'sacrifice', 6, 'sacrifice puzzles'), P('n17-q', 'quietMove', 5, 'quiet-move puzzles')] },
   { id: 'n18', stage: 6, title: 'Practical play', icon: 'trophy', intro: 'Winning won games, saving lost ones, and how to keep improving.', steps: [L('s7-convert'), L('s7-defend'), L('s7-study'), M('century')] },
-  { id: 'c11', stage: 6, title: 'The final test', icon: 'medal', intro: 'Everything together — against the strongest players.', steps: [game('c11-g1', 'viktor'), game('c11-g2', 'mei')] },
+  { id: 'c11', stage: 6, title: 'The final test', icon: 'medal', intro: 'Everything together, against the strongest players.', steps: [game('c11-g1', 'viktor'), game('c11-g2', 'mei')] },
 ];
 
 /** The course step that teaches a lesson (for links from reviews and Daily). */

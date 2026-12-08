@@ -792,7 +792,7 @@ export const usePlay = create<PlayStore>((set, get) => {
         post({
           kind: 'info',
           ply: -1,
-          text: [`Play Coach: I'm playing at about ${elo}. Ask for a hint, take a move back or check the threats whenever you like.`, colourLine(color, opponentById(opponentId)?.name, gamesDone)],
+          text: [`Play Coach: I’m playing at about ${elo}. Ask for a hint, take a move back or check the threats whenever you like.`, colourLine(color, opponentById(opponentId)?.name, gamesDone)],
         });
       if (turnOf(startFen) !== color) void botMove();
       else {
@@ -877,10 +877,10 @@ export const usePlay = create<PlayStore>((set, get) => {
           gg.clock = { ...gg.clock, turnStart: Date.now() };
         }
       });
-      post({ kind: 'info', mood: 'thinking', text: [`Let's try that again. ${undone.comment?.classification === 'blunder' ? 'Before you move, check what each of your pieces is attacked by.' : 'Look for a safer or stronger move.'}`] });
+      post({ kind: 'info', mood: 'thinking', text: [`Let’s try that again. ${undone.comment?.classification === 'blunder' ? 'Before you move, check what each of your pieces is attacked by.' : 'Look for a safer or stronger move.'}`] });
       set({
         phase: 'userTurn',
-        message: `Let's try that again. ${undone.comment?.classification === 'blunder' ? 'Before you move, check what each of your pieces is attacked by.' : 'Look for a safer or stronger move.'}`,
+        message: `Let’s try that again. ${undone.comment?.classification === 'blunder' ? 'Before you move, check what each of your pieces is attacked by.' : 'Look for a safer or stronger move.'}`,
         comment: null,
       });
     },
@@ -1078,9 +1078,9 @@ const FLASHY = new Set<TacticKey>(['royalForks', 'forks', 'skewers', 'discovered
 /** Gentle coach: a kind word before explaining a costly move. */
 const GENTLE_OPENERS = [
   'No worries — this happens to everyone.',
-  "Ah, a small slip. Let's look at it together.",
+  "Ah, a small slip. Let’s look at it together.",
   'Easy to miss, this one.',
-  "Don't worry, that's how we learn.",
+  "Don’t worry, that’s how we learn.",
   'Ooh, tricky spot. Here is what happened:',
 ];
 const pick = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];

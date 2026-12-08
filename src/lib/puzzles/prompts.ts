@@ -62,4 +62,4 @@ export function promptFor(themes: string[], level: PromptLevel, userMoves: numbe
 }
 
 /** After three misses in a row the next puzzles are eased; the coach says so gently. */
-export const WARM_UP_LINE = "Let's warm up with a few that suit you right now.";
+export const WARM_UP_LINE = "Let’s warm up with a few that suit you right now.";

@@ -170,7 +170,7 @@ export function SettingsScreen() {
           </div>
           <Toggle checked={s.checkBeforeMove} onChange={(v) => s.set({ checkBeforeMove: v })} label='Ask "are you sure?" before a risky move' />
           <Toggle checked={s.pauseOnMistakes} onChange={(v) => s.set({ pauseOnMistakes: v })} label="Pause and explain mistakes" />
-          <Toggle checked={s.botNotes} onChange={(v) => s.set({ botNotes: v })} label="Point out threats from the bot's moves" />
+          <Toggle checked={s.botNotes} onChange={(v) => s.set({ botNotes: v })} label="Point out threats from the bot’s moves" />
           <Toggle checked={s.safetyOverlay} onChange={(v) => s.set({ safetyOverlay: v })} label="Safety overlay (hanging pieces & threats)" />
           <Toggle checked={s.showEvalBar} onChange={(v) => s.set({ showEvalBar: v })} label="Show evaluation bar" />
         </div>
@@ -202,7 +202,7 @@ export function SettingsScreen() {
                 { value: 'off', label: 'Off' },
               ]}
             />
-            <p className="mt-1.5 text-meta text-stone-500">On: no flights, particles or path panel after a solve, just a quick "Level 5" banner. "Like my phone" follows Android's "Remove animations".</p>
+            <p className="mt-1.5 text-meta text-stone-500">On: no flights, particles or path panel after a solve, just a quick “Level 5” banner. “Like my phone” follows Android’s “Remove animations”.</p>
           </div>
         </div>
         <ChessComCard />

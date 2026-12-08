@@ -304,7 +304,7 @@ describe('round 6 · 3.3 Game history filters and weeks', async () => {
   });
   it('an empty filter says so', () => {
     expect(emptyText({ result: 'loss', source: null }, true)).toBe('No losses yet.');
-    expect(emptyText({ result: null, source: 'chess.com' }, false)).toBe('No chess.com games yet. Import them in More → chess.com import.');
+    expect(emptyText({ result: null, source: 'chess.com' }, false)).toBe('No chess.com games yet. Bring them in from More › chess.com import.');
     expect(emptyText({ result: 'win', source: 'chess.com' }, true)).toBe('No wins on chess.com yet.');
   });
 });

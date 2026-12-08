@@ -50,7 +50,7 @@ function ideaHint(fen: string, uci: string, line: string[]): string {
   if (info.matesIn === 1) return 'There is a checkmate in one move. Look at every check.';
   if (info.matesIn) return `You can force checkmate in ${info.matesIn}. Start with a forcing move.`;
   if (has('escape') || has('defend')) return 'One of your pieces is in danger. Can you keep it safe?';
-  if (has('freeCapture')) return "Look for a piece that's undefended.";
+  if (has('freeCapture')) return "Look for a piece that’s undefended.";
   if (has('fork')) return 'One of your pieces can attack two things at once.';
   if (has('skewer') || has('pin')) return 'Look along the lines: is a piece standing in front of a more valuable one?';
   if (has('discovered')) return 'Moving one piece could uncover an attack by another.';
@@ -61,7 +61,7 @@ function ideaHint(fen: string, uci: string, line: string[]): string {
   const hang = hangingPieces(pos.board, pos.turn);
   if (hang.length) return 'Watch out — something of yours is under attack.';
   const fullmove = Number(fen.split(' ')[5] ?? 1);
-  if (fullmove <= 10) return 'Bring a new piece into the game, or fight for the center.';
+  if (fullmove <= 10) return 'Bring a new piece into the game, or fight for the centre.';
   void sqIndex;
   return 'Look for a move that improves your least active piece.';
 }

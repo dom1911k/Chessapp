@@ -94,7 +94,7 @@ export function looseWhy(p: Pick<PlyRecord, 'fenAfter' | 'color'>, square: strin
   if (!def.length) return `${who} had no defender, and they attack it with the ${NAME[board[att[0]]!.type]}.`;
   if (att.length > def.length) return `${who} was defended ${times(def.length)} but attacked ${times(att.length)}.`;
   const cheapest = att.reduce((a, b) => (VALUE[board[a]!.type] <= VALUE[board[b]!.type] ? a : b));
-  return `${who} is worth more than the ${NAME[board[cheapest]!.type]} attacking it — being defended doesn't save it.`;
+  return `${who} is worth more than the ${NAME[board[cheapest]!.type]} attacking it — being defended doesn’t save it.`;
 }
 
 /** Why a good move worked, from its motifs (null when there is nothing special to say). */

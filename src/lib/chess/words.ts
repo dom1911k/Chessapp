@@ -57,7 +57,7 @@ export function lineWords(fen: string, pv: string[], plies = 3, first: Who = 'yo
       break;
     }
     let s = `${who} ${describeMove(m, who, 'inf', { prev, suffix: false })}`;
-    if (m.san.endsWith('#')) s += " — and that's checkmate";
+    if (m.san.endsWith('#')) s += " — and that’s checkmate";
     else if (m.san.endsWith('+')) s += ' (check)';
     parts.push(s);
     prev = m;

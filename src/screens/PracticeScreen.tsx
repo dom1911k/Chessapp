@@ -42,7 +42,7 @@ export function PracticeScreen({ theme }: { theme: Theme }) {
             </p>
           ) : (
             <>
-              <p className="font-semibold">Let's turn that mistake into a lesson.</p>
+              <p className="font-semibold">Let’s turn that mistake into a lesson.</p>
               <p>{info.lesson}</p>
               <p className="text-body text-stone-500">Takes about 2 minutes.</p>
             </>

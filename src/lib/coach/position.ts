@@ -22,7 +22,7 @@ function materialText(b: Board, me: Color): string {
   const count = (c: Color, t: PieceType) => b.filter((p) => p?.color === c && p.type === t).length;
   const d = (t: PieceType) => count(me, t) - count(other(me), t);
   if (diff === 0) {
-    if (d('r') === 1 && d('n') + d('b') === -1) return "Points are even, but you have a rook against a smaller piece and a pawn — that's usually good for you.";
+    if (d('r') === 1 && d('n') + d('b') === -1) return "Points are even, but you have a rook against a smaller piece and a pawn — that’s usually good for you.";
     return "You both have the same amount of pieces.";
   }
   const up = diff > 0;
@@ -107,21 +107,21 @@ export function explainPosition(fen: string, analysis: AnalysisResult | null, me
   const myKing = kingText(board, me, fullmove);
   const theirKing = kingText(board, other(me), fullmove);
   if (myKing === 'center') out.push('Your king is still in the middle — castling would make it safer.');
-  else if (myKing === 'open') out.push('Your king doesn\'t have many pawns in front of it. Watch out for attacks there.');
+  else if (myKing === 'open') out.push('Your king doesn’t have many pawns in front of it. Watch out for attacks there.');
   if (theirKing === 'center') out.push("Their king is still in the middle. Try to open things up and go after it.");
-  else if (theirKing === 'open') out.push("Their king doesn't have many pawns protecting it — a nice target.");
+  else if (theirKing === 'open') out.push("Their king doesn’t have many pawns protecting it — a nice target.");
 
   if (fullmove <= 12) {
     const u = undeveloped(board, me);
     const t = undeveloped(board, other(me));
     if (u >= 2) out.push(`You still have ${u} knights and bishops at home. Bring them out.`);
-    else if (t >= 2 && u <= 1) out.push('You\'ve brought out more pieces than them. Use that head start.');
+    else if (t >= 2 && u <= 1) out.push('You’ve brought out more pieces than them. Use that head start.');
   }
 
   const mineHang = hangingPieces(board, me)[0];
   const theirsHang = hangingPieces(board, other(me))[0];
   if (mineHang) out.push(`Watch your ${PIECE_NAME[board[mineHang.sq]!.type]} on ${sqName(mineHang.sq)} — they can take it.`);
-  if (theirsHang && fen.split(' ')[1] === me) out.push('One of their pieces isn\'t protected. Can you grab it?');
+  if (theirsHang && fen.split(' ')[1] === me) out.push('One of their pieces isn’t protected. Can you grab it?');
 
   const mp = pawnIssues(board, me);
   const tp = pawnIssues(board, other(me));
@@ -130,7 +130,7 @@ export function explainPosition(fen: string, analysis: AnalysisResult | null, me
 
   if (!new Chess(fen).isGameOver()) {
     const la = leastActive(board, me, fullmove);
-    if (la) out.push(`Your ${la} isn't doing much. Find it a better square.`);
+    if (la) out.push(`Your ${la} isn’t doing much. Find it a better square.`);
   }
   return out.slice(0, 6);
 }

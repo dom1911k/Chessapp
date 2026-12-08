@@ -68,7 +68,7 @@ describe('gap tracker', () => {
   it('plain sentences for the other cases', () => {
     expect(gapSentence([], { n: 5, pct: 60 }, { n: 0, pct: 0 }, { n: 0, pct: 0 })).toMatch(/^Play a few real games/);
     expect(gapSentence([], { n: 5, pct: 60 }, { n: 1, pct: 100 }, { n: 0, pct: 0 })).toMatch(/^1 real game so far/);
-    expect(gapSentence([], { n: 5, pct: 50 }, { n: 5, pct: 70 }, { n: 0, pct: 0 })).toMatch(/don't need the safety net/);
+    expect(gapSentence([], { n: 5, pct: 50 }, { n: 5, pct: 70 }, { n: 0, pct: 0 })).toMatch(/don’t need the safety net/);
     expect(gapSentence([], { n: 5, pct: 55 }, { n: 5, pct: 50 }, { n: 0, pct: 0 })).toMatch(/holds up without help/);
   });
 });

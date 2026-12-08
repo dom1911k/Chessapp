@@ -75,7 +75,7 @@ const SPECIAL: Record<string, Unlock> = {
   'board-ice': { kind: 'achievement', id: 'brill-1', label: 'Brilliant' },
   'pieces-neon': { kind: 'achievement', id: 'great-10', label: 'Sharp eye' },
   'fx-pieces': { kind: 'achievement', id: 'mate-10', label: 'Mate collector' },
-  // Skills (Insights → Skills)
+  // Skills (Insights › Skills)
   'pieces-bronze': { kind: 'gold', n: 1 },
   'fx-leaves': { kind: 'gold', n: 3 },
 };
@@ -133,7 +133,7 @@ export function unlockText(u: Unlock): string {
       return `Complete ${o?.name}'s challenge`;
     }
     case 'gold':
-      return `Master ${u.n} skill${u.n === 1 ? '' : 's'} (Insights → Skills)`;
+      return `Master ${u.n} skill${u.n === 1 ? '' : 's'} (Insights › Skills)`;
     case 'cup':
       return `Win the ${u.tier[0].toUpperCase()}${u.tier.slice(1)} Cup`;
     case 'cupStars':

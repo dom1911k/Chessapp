@@ -3,7 +3,7 @@ import { ask, lesson, mate, play, pos, say } from '../build';
 
 export const S4 = [
   lesson('s4-italian', 'The Italian Game', 'book', 'The best first opening: fast development, a clear plan.', [
-    say(pos('e4 e5 Nf3 Nc6 Bc4'), 'The **Italian Game**. Every move does something: e4 takes the centre, Nf3 attacks e5, Bc4 eyes f7 — the weakest square in Black’s camp — and you are ready to castle.', { arrows: ['?c4f7'] }),
+    say(pos('e4 e5 Nf3 Nc6 Bc4'), 'The **Italian Game**. Every move does something: e4 takes the centre, Nf3 attacks e5, Bc4 eyes f7 (the weakest square in Black’s camp) and you are ready to castle.', { arrows: ['?c4f7'] }),
     play(pos('e4 e5 Nf3 Nc6 Bc4 Bc5'), 'Black copies you. Prepare to build a big centre with d4.', ['c3', 'd3', 'O-O'], 'A small pawn move supports d4.', 'c3 prepares d4 (the main line). d3 and castling are the calm "Giuoco Pianissimo" — also excellent.'),
     say(pos('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O'), 'A typical quiet Italian. Your plans: Re1, Nbd2–f1–g3 to bring the knight to the kingside, h3 to stop …Bg4, and one day d4. Nothing is hanging; you simply improve pieces.', { arrows: ['?b1d2', '?f1e1'] }),
     ask(pos('e4 e5 Nf3 Nc6 Bc4 Nf6'), 'Black plays the Two Knights (…Nf6). What is White’s sharpest try?', ['Ng5, attacking f7 twice', 'a3', 'Qe2'], 0, 'Ng5 hits f7 with knight and bishop. Black must know …d5 and then …Na5! (not …Nxd5, which allows the Fried Liver attack). The quiet d3 is a good alternative.'),
@@ -52,7 +52,7 @@ export const S4 = [
   ]),
   lesson('s4-traps', 'Opening traps you must know', 'trap', 'Légal, the Fried Liver, Blackburne’s shilling.', [
     say(pos('e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6'), '**Légal’s mate**. Black pinned the knight on f3 against the queen and thinks it cannot move. But a pin against the queen can be broken — if what you get is bigger than a queen.', { arrows: ['!g4d1'] }),
-    play(pos('e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6'), 'Break the pin!', 'Nxe5', 'The knight takes a pawn and "leaves the queen hanging".', 'Nxe5! If …dxe5, Qxg4 wins a pawn. And if Black grabs the queen…'),
+    play(pos('e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6'), 'Break the pin.', 'Nxe5', 'The knight takes a pawn and “leaves the queen hanging”.', 'Nxe5! If …dxe5, Qxg4 wins a pawn. And if Black grabs the queen…'),
     play(pos('e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1'), '…he took the queen. Punish him.', 'Bxf7+', 'Check on f7.', 'Bxf7+! The king has only one square: e7.'),
     mate(pos('e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7'), 'Finish Légal’s mate.', 'The other knight gives the final check.', 'Nd5#. Three minor pieces mate while the queen lies captured.'),
     say(pos('e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5'), 'The **Fried Liver**. Black recaptured on d5 with the knight — natural, but risky. White can sacrifice on f7 and drag the king into the centre.', { arrows: ['g5f7'] }),

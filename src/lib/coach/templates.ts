@@ -24,7 +24,7 @@ export const TEMPLATES = {
   ],
   hangsMovedDefended: [
     'Their {attacker} can take your {piece} on {sq}. You can take back, but your {piece} is worth more, so you still lose out.',
-    'A {attacker} can grab your {piece} on {sq}, and taking back doesn\'t make up for it.',
+    'A {attacker} can grab your {piece} on {sq}, and taking back doesn’t make up for it.',
   ],
   ignoredThreat: [
     'Your {piece} on {sq} was already attacked, and this does nothing about it. Check their threats first.',
@@ -54,18 +54,18 @@ export const TEMPLATES = {
   ],
   badTrade: [
     'You took a {captured} with your {piece}, but they can take back. Your {piece} is worth more, so that swap costs you.',
-    'Taking the {captured} costs your {piece} — they take back, and it\'s worth more.',
+    'Taking the {captured} costs your {piece} — they take back, and it’s worth more.',
   ],
   weakensKing: [
     'This opens up the pawns around your king. Now they can {oppMove} and start an attack.',
     'This loosens the cover around your king — they can {oppMove}.',
   ],
   losesMaterialLong: [
-    "Here's the problem: {line} — and a few moves later that costs you {victim}.",
+    "Here’s the problem: {line} — and a few moves later that costs you {victim}.",
     'After this, {line}, and the line ends with you losing {victim}.',
   ],
   losesMaterial: [
-    'Here\'s the problem: {line}. That costs you {victim}.',
+    'Here’s the problem: {line}. That costs you {victim}.',
     'After this, {line} — and you lose {victim}.',
   ],
   strongReply: [
@@ -102,14 +102,14 @@ export const TEMPLATES = {
     'Their {piece} on {sq} had no defender — it was yours to take.',
   ],
   missedWinningCapture: [
-    'You could have won their {piece} on {sq} by {move}. It wasn\'t protected well enough.',
+    'You could have won their {piece} on {sq} by {move}. It wasn’t protected well enough.',
     'Their {piece} on {sq} was up for grabs — try {move}.',
   ],
   missedFork: [
     'You could {doMove}, forking their {t1} and {t2}.',
     'Look for double attacks: {move} would hit their {t1} and {t2} together.',
   ],
-  missedPin: ['You could {doMove} to pin their {pinned} — it can\'t move without exposing the {behind}.'],
+  missedPin: ['You could {doMove} to pin their {pinned} — it can’t move without exposing the {behind}.'],
   missedSkewer: ['You could {doMove}: their {front} has to step aside, and then you win the {behind}.'],
   missedDiscovered: ['You could {doMove}. That opens a hidden attack from your {slider} on their {target}.'],
   missedTrap: [
@@ -119,7 +119,7 @@ export const TEMPLATES = {
     'You could {doMove} — that {captured} was the only guard of their {guarded}.',
   ],
   missedOverload: [
-    'Their {piece} on {sq} has two jobs: guarding the {a} and the {b}. You could {doMove} and it can\'t do both.',
+    'Their {piece} on {sq} has two jobs: guarding the {a} and the {b}. You could {doMove} and it can’t do both.',
   ],
   missedPromotion: [
     'If you {doMove}, nothing can stop that pawn from queening.',
@@ -170,20 +170,20 @@ export const TEMPLATES = {
     'Think about castling — a king in the middle can get into trouble fast.',
   ],
   flankPawn: [
-    'Pawn moves on the edge don\'t help much at the start. Pawns in the middle (like e4 or d4) give your pieces room.',
+    'Pawn moves on the edge don’t help much at the start. Pawns in the middle (like e4 or d4) give your pieces room.',
     'Early on, fight for the middle of the board — edge pawns do very little there.',
   ],
   knightRim: [
-    'Knights don\'t like the edge — from {sq} it can only reach a few squares.',
-    'Knights are happiest near the middle; on {sq} it can\'t do much.',
+    'Knights don’t like the edge — from {sq} it can only reach a few squares.',
+    'Knights are happiest near the middle; on {sq} it can’t do much.',
   ],
   kingWalk: [
-    'Moving your king now means you can\'t castle anymore.',
+    'Moving your king now means you can’t castle anymore.',
     'Try to keep your king at home until you can castle.',
   ],
 
   // ---- Praise ----
-  praiseMate: ['Checkmate — well played.', 'And that\'s mate.'],
+  praiseMate: ['Checkmate — well played.', 'And that’s mate.'],
   praiseFree: ['A free {piece} — well spotted.', 'That {piece} had no defender, and you took it.'],
   praiseWin: ['Good capture — you won something there.', 'Well spotted — that wins material.'],
   praiseFork: ['A fork: your {attacker} hits two pieces at once.', 'A clean fork.'],
@@ -194,9 +194,9 @@ export const TEMPLATES = {
   praiseEscape: ['Good — you got your {piece} out of danger.', 'You saw the threat to your {piece} and dealt with it.'],
   praiseDefend: ['Good — you protected your {piece} on {sq}.'],
   praiseTradeAhead: [
-    'Good trade — when you\'re ahead, swapping pieces makes your lead count even more.',
+    'Good trade — when you’re ahead, swapping pieces makes your lead count even more.',
   ],
-  praiseBest: ['The best move.', 'Exactly right.', 'The engine\'s choice too.'],
+  praiseBest: ['The best move.', 'Exactly right.', 'The engine’s choice too.'],
   praiseGood: ['Good move.', 'That works.', 'Solid choice.'],
 
   // ---- Take-backs ----

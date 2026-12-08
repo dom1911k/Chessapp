@@ -11,7 +11,7 @@ export const S1 = [
   ]),
   lesson('s1-castling', 'Castling', 'castle', 'Tuck the king away and wake up a rook — in one move.', [
     say(pos('e4 e5 Nf3 Nc6 Bc4 Bc5'), '**Castling** is the only move where two pieces move at once: the king jumps two squares toward a rook, and the rook hops over him. It makes the king safe and brings the rook into play.', { arrows: ['e1g1', '?h1f1'] }),
-    play(pos('e4 e5 Nf3 Nc6 Bc4 Bc5'), 'The squares between king and rook are empty. Castle!', 'O-O', 'Move the king two squares to the right.', 'Castled. Your king sits behind three pawns and the rook is ready for the centre.'),
+    play(pos('e4 e5 Nf3 Nc6 Bc4 Bc5'), 'The squares between king and rook are empty. Castle.', 'O-O', 'Move the king two squares to the right.', 'Castled. Your king sits behind three pawns and the rook is ready for the centre.'),
     ask(pos('e4 e5 Nf3 Nc6 Bc4 Bc5'), 'When are you NOT allowed to castle?', ['When the king has already moved', 'When the king is in check or would pass through an attacked square', 'Both of these'], 2, 'You cannot castle if the king or that rook has moved, if you are in check, or if the king would cross or land on an attacked square. (The rook may be attacked — that is fine.)'),
     ask(pos('e4 e5 Nf3 Nc6 Bc4 Bc5 O-O Nf6 d3 d6'), 'How soon should you usually castle?', ['Only when the king is attacked', 'In the first ten moves or so', 'Never — the king is a fighter'], 1, 'Castle early. A king stuck in the middle gets hit when the centre opens. A good target: both knights and a bishop out, then castle.'),
   ]),

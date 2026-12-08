@@ -6,12 +6,12 @@ import { ECO } from '../lib/openings';
 import { useNav } from '../lib/nav';
 
 const PRINCIPLES = [
-  ['Control the center', 'Pawns and pieces on e4, d4, e5 and d5 give you space and options.'],
+  ['Control the centre', 'Pawns and pieces on e4, d4, e5 and d5 give you space and options.'],
   ['Develop your pieces', 'Bring out knights and bishops before moving the same piece twice.'],
   ['Castle early', 'Get your king to safety and connect your rooks.'],
-  ["Don't bring the queen out too early", 'She can be chased around while your opponent develops.'],
+  ["Don’t bring the queen out too early", 'She can be chased around while your opponent develops.'],
   ['Connect your rooks', 'Once the pieces between them are out, rooks protect each other.'],
-  ['Every move, check for threats', 'Ask what your opponent\'s last move wants to do.'],
+  ['Every move, check for threats', 'Ask what your opponent’s last move wants to do.'],
 ];
 
 // The golden rules stay open for the rest of the session once opened.

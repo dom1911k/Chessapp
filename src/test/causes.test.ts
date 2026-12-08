@@ -63,7 +63,7 @@ describe('how hard a move was to find', () => {
     expect(shareText(0.34)).toBe('about 35%');
     expect(shareText(0.004)).toBe('fewer than 1 in 50');
     const s = difficultySentence({ bestSan: 'Nxe5', bestShare: 0.12, playedSan: 'Qd2', playedShare: 0.3, rating: 1200, isUser: true, same: false });
-    expect(s[0]).toBe('Nxe5: about 10% of players around 1200 find it — hard to find.');
+    expect(s[0]).toBe('Nxe5: about 10% of players around 1200 find it. Hard to find.');
     expect(s[1]).toBe('Qd2 (your move): about 30% of players around 1200 would play it.');
     expect(s[2]).toMatch(/most players at your level miss it too/);
   });

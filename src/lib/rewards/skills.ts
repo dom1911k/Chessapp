@@ -42,7 +42,7 @@ export const BRANCHES = [
 ] as const;
 
 export const SKILLS: Skill[] = [
-  { id: 'free', name: 'Free pieces', icon: 'gift', branch: 'safety', description: 'Spot pieces left without protection — yours and theirs.', puzzles: ['hangingPiece'], lessons: ['hanging'], train: 'hangingPiece' },
+  { id: 'free', name: 'Free pieces', icon: 'gift', branch: 'safety', description: 'Spot pieces left without protection, yours and theirs.', puzzles: ['hangingPiece'], lessons: ['hanging'], train: 'hangingPiece' },
   { id: 'defense', name: 'Spotting threats', icon: 'shield', branch: 'safety', description: 'See what your opponent wants and stop it.', puzzles: ['defensiveMove'], train: 'defensiveMove' },
   { id: 'king', name: 'King safety', icon: 'castle', branch: 'safety', description: 'Keep your king tucked away and safe.', puzzles: ['kingsideAttack', 'attackingF2F7'], lessons: ['opening'], train: 'attackingF2F7' },
   { id: 'forks', name: 'Forks', icon: 'fork', branch: 'tactics', description: 'Attack two things at once.', puzzles: ['fork'], game: [{ key: 'forks', points: 3 }, { key: 'royalForks', points: 3 }], lessons: ['forks'], train: 'fork' },

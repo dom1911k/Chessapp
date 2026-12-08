@@ -46,7 +46,7 @@ export function threatQuestion(fenBefore: string, uci: string): Question | null 
   if (mates.length) {
     const sqs = [...new Set(mates.map((u) => u.slice(2, 4)))];
     if (sqs.length > 2) return null;
-    return { kind: 'threat', prompt: "What's my threat? Tap the square I'm going for.", answers: sqs, why: `I was threatening mate on ${sqs[0]}.` };
+    return { kind: 'threat', prompt: "What’s my threat? Tap the square I’m going for.", answers: sqs, why: `I was threatening mate on ${sqs[0]}.` };
   }
   const before = parseFen(fenBefore).board;
   const after = applyUci(before, uci);
@@ -55,7 +55,7 @@ export function threatQuestion(fenBefore: string, uci: string): Question | null 
   const fresh = hangingPieces(after, you).filter((h) => !was.has(h.sq) && after[h.sq]?.type !== 'p' && attackersOf(after, h.sq, sam).includes(to));
   if (fresh.length !== 1) return null;
   const h = fresh[0];
-  return { kind: 'threat', prompt: "What's my threat? Tap the piece I'm attacking.", answers: [sqName(h.sq)], why: `My ${name(m.piece)} attacks your ${name(after[h.sq]?.type)} on ${sqName(h.sq)}, and it isn't safe there.` };
+  return { kind: 'threat', prompt: "What’s my threat? Tap the piece I’m attacking.", answers: [sqName(h.sq)], why: `My ${name(m.piece)} attacks your ${name(after[h.sq]?.type)} on ${sqName(h.sq)}, and it isn’t safe there.` };
 }
 
 /** One or two of your pieces (not pawns) hang in `fen` (you to move). */
@@ -85,7 +85,7 @@ export function forkQuestion(fen: string): Question | null {
   const squares = [...new Set(hits.map((h) => h.to))];
   if (!hits.length || squares.length > 2) return null;
   const h = hits[0];
-  return { kind: 'fork', prompt: "There's a fork for you here. Can you find it? Tap the square.", answers: squares, why: `${h.san} attacks my ${h.targets[0]} and my ${h.targets[1]} at once.` };
+  return { kind: 'fork', prompt: "There’s a fork for you here. Can you find it? Tap the square.", answers: squares, why: `${h.san} attacks my ${h.targets[0]} and my ${h.targets[1]} at once.` };
 }
 
 /**

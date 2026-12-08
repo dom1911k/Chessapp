@@ -598,12 +598,12 @@ function FixText({ g, i, retry }: { g: AnyGame; i: number; retry: Retry | null }
     const theirs = retry?.reply ? lineToSan(retry.fen, [retry.reply])[0] : undefined;
     return (
       <>
-        <p className="font-semibold text-danger-700 dark:text-danger-300">Not quite{theirs ? ` — ${theirs} answers that` : ''}.</p>
+        <p className="font-semibold text-danger-700 dark:text-danger-300">Not quite{theirs ? `: ${theirs} answers that` : ''}.</p>
         <p className="mt-1 text-small text-stone-600 dark:text-stone-300">Try again, or tap Show me.</p>
       </>
     );
   }
-  const head = st === 'right' ? <>Yes! <b>{c?.bestSan}</b> is the best move.</> : st === 'ok' ? <>That works too. <b>{c?.bestSan}</b> was the engine's choice.</> : <><b>{c?.bestSan}</b> was the move.</>;
+  const head = st === 'right' ? <>Yes! <b>{c?.bestSan}</b> is the best move.</> : st === 'ok' ? <>That works too. <b>{c?.bestSan}</b> was the engine’s choice.</> : <><b>{c?.bestSan}</b> was the move.</>;
   return (
     <>
       <p className={`font-semibold ${st === 'shown' ? '' : 'text-brand-700 dark:text-brand-500'}`} data-testid="fix-line">{head}</p>
@@ -617,7 +617,7 @@ function CoachText({ g, r, i, best, retry, cause, threat, onSeenThreat }: { g: A
   if (i < 0) {
     return (
       <>
-        <p className="font-semibold">Let's go through the game.</p>
+        <p className="font-semibold">Let’s go through the game.</p>
         <p className="mt-1 text-stone-600 dark:text-stone-300">Use the arrows, tap a move above, or jump straight to your next mistake. On a mistake, tap Retry to find the better move yourself.</p>
       </>
     );

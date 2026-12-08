@@ -141,7 +141,7 @@ function ConvertDrill() {
           )}
           {phase === 'lost' && (
             <CoachBubble mood="concerned">
-              <p>{ms <= 0 ? 'Out of time.' : new Chess(fen).isStalemate() ? "Stalemate — that's only a draw." : 'That one got away.'} Make the box smaller with every move, and don't check without a plan.</p>
+              <p>{ms <= 0 ? 'Out of time.' : new Chess(fen).isStalemate() ? "Stalemate — that’s only a draw." : 'That one got away.'} Make the box smaller with every move, and don't check without a plan.</p>
             </CoachBubble>
           )}
         </div>
@@ -239,7 +239,7 @@ function QuickDrill() {
           <div className="px-3">
             <CoachBubble mood={score >= 8 ? 'happy' : 'thinking'} actions={<button className="btn-primary" onClick={load}>Play again</button>}>
               <p className="font-semibold">{score} of {items.length} · {avg}s per move</p>
-              <p>{score >= 8 ? "That's how to play easy moves: see it, play it, save your clock for the hard ones." : 'Recaptures, free pieces and escaping a threat should take a second or two. The more of them you see at once, the more time you keep for the hard moves.'}</p>
+              <p>{score >= 8 ? "That’s how to play easy moves: see it, play it, save your clock for the hard ones." : 'Recaptures, free pieces and escaping a threat should take a second or two. The more of them you see at once, the more time you keep for the hard moves.'}</p>
               {best.quick !== undefined && <p className="text-body text-stone-500">Your best: {best.quick} of {QUICK_COUNT}.</p>}
             </CoachBubble>
           </div>

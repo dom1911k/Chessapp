@@ -254,7 +254,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
           <div className="flex gap-3 border-t border-stone-100 bg-stone-50/70 px-4 py-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
             <CoachAvatar mood={g.userResult === 'loss' ? 'concerned' : 'happy'} size={36} />
             <div ref={verdictBox} className={`min-w-0 flex-1 text-body ${rvDone ? '' : 'opacity-0'}`}>
-              {pending(g) ? <p>I haven't analysed this chess.com game yet — it's in the queue. You can already step through the moves.</p> : (
+              {pending(g) ? <p>I haven’t analysed this chess.com game yet — it’s in the queue. You can already step through the moves.</p> : (
                 <>
                   <p className="text-h2 font-bold tracking-[-0.01em]" data-testid="verdict">
                     {verdict}

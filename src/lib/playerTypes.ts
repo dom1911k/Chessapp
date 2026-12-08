@@ -167,7 +167,7 @@ const opening = (c: QuirkCtx, moves: number) => c.moveNo <= moves;
 
 export const QUIRKS: Quirk[] = [
   {
-    id: 'speedster', name: 'Speedster', glyph: 'bolt', tip: 'Don\'t match their pace: their quick moves miss threats, so check each one before you reply.', act: 'Speedster: moves almost at once',
+    id: 'speedster', name: 'Speedster', glyph: 'bolt', tip: 'Don’t match their pace: their quick moves miss threats, so check each one before you reply.', act: 'Speedster: moves almost at once',
     text: 'Moves fast and a little loose.',
     type: 'Plays everything twice as fast as most people and gets sloppy early when the clock runs down.',
     think: () => Q.speedster.think,
@@ -179,7 +179,7 @@ export const QUIRKS: Quirk[] = [
   },
   {
     id: 'timeTrouble', name: 'Time Trouble', glyph: 'hourglass', tip: 'Keep it complicated: their clock runs low by the middlegame, and they crack under a minute.', act: 'Time Trouble: thinking… and thinking',
-    text: 'Thinks for ages in the opening, so the clock often runs low — and nerves crack under a minute.',
+    text: 'Thinks for ages in the opening, so the clock often runs low and nerves crack under a minute.',
     type: 'Spends ages on the opening, then panics and plays fast and loose when the clock runs low.',
     think: (c) => (opening(c, Q.timeTrouble.openingMoves) ? Q.timeTrouble.think : 1),
     temp: (c) => (c.botLeftMs < Q.timeTrouble.lowMs ? Q.timeTrouble.lowTemp : 0),
@@ -187,7 +187,7 @@ export const QUIRKS: Quirk[] = [
     acted: (c) => c.moveNo === 2 || (c.botLeftMs < Q.timeTrouble.lowMs && !c.state.ttLow),
   },
   {
-    id: 'gambiteer', name: 'Gambiteer', glyph: 'dice', tip: 'Take the pawn if it\'s safe, then develop and castle. A pawn up, simple is good.', act: 'Gambiteer: offers a pawn',
+    id: 'gambiteer', name: 'Gambiteer', glyph: 'dice', tip: 'Take the pawn if it’s safe, then develop and castle. A pawn up, simple is good.', act: 'Gambiteer: offers a pawn',
     text: 'Opens with a gambit and gives up a pawn for quick play.',
     type: 'Opens with gambits and gives up a pawn for quick play; after that, an ordinary player.',
     // In real games the gambit is part of half the games (every game made it sloppier than people).
@@ -203,9 +203,9 @@ export const QUIRKS: Quirk[] = [
     acted: (_c, _m, fromOpening) => fromOpening,
   },
   {
-    id: 'earlyQueen', name: 'Overconfident', glyph: 'crown', tip: 'Their queen comes out early: develop by attacking it, and don\'t chase it with your own.', act: 'Overconfident: out comes the queen',
+    id: 'earlyQueen', name: 'Overconfident', glyph: 'crown', tip: 'Their queen comes out early: develop by attacking it, and don’t chase it with your own.', act: 'Overconfident: out comes the queen',
     text: 'Underrates you: brings the queen out early and goes for quick wins.',
-    type: 'Thinks you are weaker than you are, brings the queen out early, takes risks — and resigns in a huff once clearly lost.',
+    type: 'Thinks you are weaker than you are, brings the queen out early, takes risks, and resigns in a huff once clearly lost.',
     // In real games the queen sortie is part of some games, not all of them (people vary).
     opening: (c, r) => (c.fromStart && goesForPlan(c, Q.earlyQueen.realPlanChance) ? lineMove(EARLY_QUEEN[c.bot], c.sans, c.fen, r) : null),
     weight: (c, m) => (m.piece === 'q' && c.moveNo <= Q.earlyQueen.untilMove ? (c.plan === undefined ? Q.earlyQueen.weight : goesForPlan(c, Q.earlyQueen.realPlanChance) ? Q.earlyQueen.realWeight : 1) : 1),
@@ -214,9 +214,9 @@ export const QUIRKS: Quirk[] = [
     acted: (c, m) => m.piece === 'q' && c.moveNo <= Q.earlyQueen.untilMove,
   },
   {
-    id: 'turtle', name: 'Turtle', glyph: 'shield', tip: 'They\'ll offer trades and sit tight: keep pieces on and make a plan. Patience wins.', act: 'Turtle: offers a trade',
+    id: 'turtle', name: 'Turtle', glyph: 'shield', tip: 'They’ll offer trades and sit tight: keep pieces on and make a plan. Patience wins.', act: 'Turtle: offers a trade',
     text: 'Plays solid, likes even trades and is happy with a draw.',
-    type: 'Solid and careful, trades whenever it can and never resigns — it will play on hoping for stalemate.',
+    type: 'Solid and careful, trades whenever it can and never resigns. It plays on hoping for stalemate.',
     // In real games the Turtle plays at its rating's usual temperature and trades a little less
     // eagerly (both made it cleaner than people at its rating).
     temp: (c) => (real(c) ? Q.turtle.realTemp : Q.turtle.temp),
@@ -228,7 +228,7 @@ export const QUIRKS: Quirk[] = [
   {
     id: 'tilter', name: 'Tilter', glyph: 'flame', tip: 'Win material and keep it simple; after a loss they rush and give more.', act: 'Tilter: on tilt after losing material',
     text: 'After losing material, plays fast and reckless for a while.',
-    type: 'Fine until it loses material — then it plays fast and badly for a few moves, and resigns early when it is lost.',
+    type: 'Fine until it loses material. Then it plays fast and badly for a few moves, and resigns early when it is lost.',
     elo: (c) => ((c.state.tilt ?? 0) > 0 ? (real(c) ? Q.tilter.realElo : Q.tilter.elo) : 0),
     think: (c) => ((c.state.tilt ?? 0) > 0 ? Q.tilter.think : 1),
     // In real games it takes a real loss to set it off (a piece, the exchange or two pawns), not a pawn.
@@ -236,7 +236,7 @@ export const QUIRKS: Quirk[] = [
     resign: 'proud',
   },
   {
-    id: 'comebackKid', name: 'Comeback Kid', glyph: 'feather', tip: 'Don\'t relax when you\'re ahead: they defend hard, so trade down and finish cleanly.', act: 'Comeback Kid: digs in when worse',
+    id: 'comebackKid', name: 'Comeback Kid', glyph: 'feather', tip: 'Don’t relax when you’re ahead: they defend hard, so trade down and finish cleanly.', act: 'Comeback Kid: digs in when worse',
     text: 'Plays its best chess when it is losing.',
     type: 'Plays its best chess when worse and never gives up.',
     elo: (c) => (c.botEval !== undefined && c.botEval < Q.comebackKid.belowCp ? Q.comebackKid.elo : 0),
@@ -244,14 +244,14 @@ export const QUIRKS: Quirk[] = [
     acted: (c) => c.botEval !== undefined && c.botEval < Q.comebackKid.belowCp && !c.state.ckOn,
   },
   {
-    id: 'slowStarter', name: 'Slow Starter', glyph: 'moon', tip: 'They\'re weakest early: play actively in the opening and look for tactics right away.', act: 'Slow Starter: warming up',
+    id: 'slowStarter', name: 'Slow Starter', glyph: 'moon', tip: 'They’re weakest early: play actively in the opening and look for tactics right away.', act: 'Slow Starter: warming up',
     text: `Shaky in the first ${Q.slowStarter.moves} moves, then plays normally.`,
     type: 'Shaky in the opening, then settles in and plays its normal game.',
     elo: (c) => (opening(c, Q.slowStarter.moves) ? Q.slowStarter.openingElo : Q.slowStarter.laterElo),
     acted: (c) => c.moveNo === 1 || c.moveNo === Q.slowStarter.moves + 1,
   },
   {
-    id: 'fastStarter', name: 'Fast Starter', glyph: 'candle', tip: 'They\'re sharp out of the gate and fade later: play solid early and aim for a long game.', act: 'Fast Starter: sharp out of the gate',
+    id: 'fastStarter', name: 'Fast Starter', glyph: 'candle', tip: 'They’re sharp out of the gate and fade later: play solid early and aim for a long game.', act: 'Fast Starter: sharp out of the gate',
     text: `Plays the first ${Q.fastStarter.moves} moves fast and sharp, then fades.`,
     type: 'Plays the opening fast and sharp, then fades in long games.',
     elo: (c) => (opening(c, Q.fastStarter.moves) ? Q.fastStarter.openingElo : Q.fastStarter.laterElo),
@@ -291,7 +291,7 @@ export const QUIRKS: Quirk[] = [
     acted: (_c, m) => m.captured === 'p',
   },
   {
-    id: 'copycat', name: 'Copycat', glyph: 'cards', tip: 'They mirror your moves: break the symmetry with a move they can\'t copy, like a check.', act: 'Copycat: mirrors your move',
+    id: 'copycat', name: 'Copycat', glyph: 'cards', tip: 'They mirror your moves: break the symmetry with a move they can’t copy, like a check.', act: 'Copycat: mirrors your move',
     text: 'Copies your moves in the opening while it can.',
     type: 'Copies your moves in the opening while it can, then plays on its own.',
     weight: (c, m) => (c.lastUserUci && c.moveNo <= Q.copycat.untilMove && m.lan === mirror(c.lastUserUci) ? Q.copycat.weight : 1),

@@ -125,7 +125,7 @@ export function explainKeyMove(fen: string, uci: string, line: string[]): CoachC
         ? info.endsInBackRankMate
           ? `${said} is checkmate — their king is stuck behind its own pawns.`
           : `${said} is checkmate!`
-        : `It's a checkmate in ${info.matesIn}: ${ctx.line(fen, line, info.matesIn * 2 - 1)}.`,
+        : `It’s a checkmate in ${info.matesIn}: ${ctx.line(fen, line, info.matesIn * 2 - 1)}.`,
     );
   }
   for (const m of motifs) {
@@ -139,7 +139,7 @@ export function explainKeyMove(fen: string, uci: string, line: string[]): CoachC
       themes.push('hangingPiece');
       text.push(`${said} grabs their unprotected ${ctx.name(m.piece)}.`);
     } else if (m.kind === 'winningCapture' && !text.length) {
-      text.push(`${said} wins their ${ctx.name(m.piece)} — it isn't protected well enough.`);
+      text.push(`${said} wins their ${ctx.name(m.piece)} — it isn’t protected well enough.`);
     }
   }
   if (!text.length) {

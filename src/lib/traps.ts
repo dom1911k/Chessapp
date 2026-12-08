@@ -52,7 +52,7 @@ export const TRAPS: Trap[] = [
     critical: 5,
     good: ['Nf6', 'Qf6', 'Qe7'],
     text: [
-      "Same idea as Scholar's Mate, with the queen on f3 instead of h5. f7 is attacked twice and defended once.",
+      "Same idea as Scholar’s Mate, with the queen on f3 instead of h5. f7 is attacked twice and defended once.",
       'Jumping ...Nd4 to hit the queen and c2 looks active, but it ignores the threat: Qxf7 is mate.',
       'Before any attacking move, ask: "what is my opponent threatening?" Here ...Nf6 blocks the queen and develops.',
     ],
@@ -69,7 +69,7 @@ export const TRAPS: Trap[] = [
     text: [
       'White attacks f7 with the knight on g5. After 4...d5 5.exd5 it feels natural to take back with the knight.',
       'But 5...Nxd5 lets White sacrifice: 6.Nxf7! Kxf7 7.Qf3+ and your king has to walk to e6, into the middle of the board.',
-      "Play 5...Na5 instead: it hits the bishop and Black gets quick development for the pawn. That's what strong players do.",
+      "Play 5...Na5 instead: it hits the bishop and Black gets quick development for the pawn. That’s what strong players do.",
     ],
     sign: 'A white knight on g5 and a bishop on c4 both hitting f7.',
   },
@@ -82,8 +82,8 @@ export const TRAPS: Trap[] = [
     critical: 12,
     good: ['Kg1', 'Ke3'],
     text: [
-      "Black ignores the threat to f7 and plays 4...Bc5. After 5.Nxf7 Bxf2+ 6.Kxf2 Nxe4+ White's king is in the open.",
-      "Running back home with 7.Ke1?? is the losing move: 7...Qh4+ and Black's queen and knight tear the king's cover apart.",
+      "Black ignores the threat to f7 and plays 4...Bc5. After 5.Nxf7 Bxf2+ 6.Kxf2 Nxe4+ White’s king is in the open.",
+      "Running back home with 7.Ke1?? is the losing move: 7...Qh4+ and Black’s queen and knight tear the king’s cover apart.",
       "Go to g1 (7.Kg1!) — the king hides behind its pawns and White keeps the extra piece. When the king is checked, compare every square it can go to.",
     ],
     sign: 'A sacrifice on f2 with check, and a knight ready to take on e4 with check.',
@@ -112,7 +112,7 @@ export const TRAPS: Trap[] = [
     critical: 9,
     good: ['dxe5'],
     text: [
-      "White's knight takes on e5 and seems to leave the queen hanging to your bishop on g4.",
+      "White’s knight takes on e5 and seems to leave the queen hanging to your bishop on g4.",
       "Grabbing the queen (5...Bxd1) loses on the spot: 6.Bxf7+ Ke7 7.Nd5 is checkmate by three minor pieces.",
       'When a stronger piece is offered for free, look for checks first. Take back on e5 with the pawn — you lose only a pawn.',
     ],
@@ -129,7 +129,7 @@ export const TRAPS: Trap[] = [
     text: [
       "Black plays the odd-looking 3...Nd4, seemingly leaving the e5 pawn for free.",
       "Taking it (4.Nxe5?) is exactly what Black wants: 4...Qg5! attacks your knight and g2, and greed after that ends in a smothered mate.",
-      "Don't take the bait: 4.Nxd4 exd4 5.O-O, or simply castle. You're better without touching e5.",
+      "Don’t take the bait: 4.Nxd4 exd4 5.O-O, or simply castle. You’re better without touching e5.",
     ],
     sign: 'A free central pawn after a strange knight jump to d4.',
   },
@@ -157,8 +157,8 @@ export const TRAPS: Trap[] = [
     critical: 10,
     good: ['d4', 'c3', 'Bxc6', 'd3'],
     text: [
-      "Black puts a knight on g4 next to your castled king — the bait — and backs it up with ...h5.",
-      'Taking the knight (6.hxg4?) opens the h-file for Black\'s rook: after ...hxg4 and ...Qh4 the mate on h2 or h1 cannot be stopped.',
+      "Black puts a knight on g4 next to your castled king as bait and backs it up with …h5.",
+      'Taking the knight (6.hxg4?) opens the h-file for Black’s rook: after ...hxg4 and ...Qh4 the mate on h2 or h1 cannot be stopped.',
       "Leave the knight alone and play in the centre (6.d4 or 6.c3). The knight on g4 is doing nothing by itself.",
     ],
     sign: 'A "free" knight next to your castled king with a rook behind its h-pawn.',
@@ -187,8 +187,8 @@ export const TRAPS: Trap[] = [
     critical: 14,
     good: ['Bd5', 'c3'],
     text: [
-      "Black's queenside pawns march forward: ...a6, ...b5, and later ...c5 and ...c4 can trap your bishop on b3.",
-      "Taking back with the queen (8.Qxd4?) runs into 8...c5! — the queen has to move and ...c4 traps the bishop like animals in Noah's ark.",
+      "Black’s queenside pawns march forward: ...a6, ...b5, and later ...c5 and ...c4 can trap your bishop on b3.",
+      "Taking back with the queen (8.Qxd4?) runs into 8...c5! — the queen has to move and ...c4 traps the bishop like animals in Noah’s ark.",
       "Give the bishop room first: 8.Bd5 or 8.c3. Watch for pawns that can lock a bishop in.",
     ],
     sign: 'Your bishop on b3 with black pawns on a6, b5 and one ready for ...c5–c4.',
@@ -202,7 +202,7 @@ export const TRAPS: Trap[] = [
     critical: 10,
     good: ['fxe3'],
     text: [
-      "Black's pawn on d4 is a thorn. After 4.e3 Bb4+ 5.Bd2 dxe3 the bishop on b4 looks free.",
+      "Black’s pawn on d4 is a thorn. After 4.e3 Bb4+ 5.Bd2 dxe3 the bishop on b4 looks free.",
       "6.Bxb4?? exf2+ 7.Ke2 fxg1=N+! — the pawn becomes a knight with check, and Black wins material back with interest.",
       'Take the pawn first: 6.fxe3. Every pawn that reaches your 2nd rank deserves attention.',
     ],
@@ -236,7 +236,7 @@ export const TRAPS: Trap[] = [
       'Moving it away (4...Nf6??) allows 5.Nc6+, a discovered check that wins your queen.',
       "Play 4...Qe7: block the file and keep the material balanced. Never step off a file your king and their queen share.",
     ],
-    sign: "Your king and the opponent's queen on the same open file.",
+    sign: "Your king and the opponent’s queen on the same open file.",
   },
   {
     id: 'caro-smothered',
@@ -247,8 +247,8 @@ export const TRAPS: Trap[] = [
     critical: 9,
     good: ['e6', 'Ndf6'],
     text: [
-      "White's queen on e2 stares down the e-file at your king, and the knight on e4 is ready to jump.",
-      "Natural 5...Ngf6?? blocks your own king in: 6.Nd6 is a smothered mate — the e7 pawn can't take because it's pinned.",
+      "White’s queen on e2 stares down the e-file at your king, and the knight on e4 is ready to jump.",
+      "Natural 5...Ngf6?? blocks your own king in: 6.Nd6 is a smothered mate — the e7 pawn can’t take because it’s pinned.",
       'Play 5...Ndf6 or ...e6 first. When your king and their queen share a file, the pawn in front of your king is pinned.',
     ],
     sign: 'A queen on e2 against your king on e8, with their knight on e4.',

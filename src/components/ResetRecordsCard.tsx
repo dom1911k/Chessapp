@@ -29,7 +29,7 @@ export function ResetRecordsCard() {
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Fresh start against the bots?">
         <div className="space-y-3 text-body">
-          <p>Every bot's wins, draws, losses, badges and special challenges are cleared, and only the first three opponents are open again.</p>
+          <p>Every bot’s wins, draws, losses, badges and special challenges are cleared, and only the first three opponents are open again.</p>
           <label className="flex items-center gap-2 font-semibold">
             <input type="checkbox" checked={rating} onChange={(e) => setRating(e.target.checked)} className="h-5 w-5 accent-brand-600" />
             Also restart my rating at {START}

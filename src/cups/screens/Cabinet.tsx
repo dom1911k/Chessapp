@@ -49,7 +49,7 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
               ))}
             </div>
           ) : (
-            <p className="card !p-3.5 text-body text-stone-600 dark:text-stone-300">Your cups will be listed here once you've played one.</p>
+            <p className="card !p-3.5 text-body text-stone-600 dark:text-stone-300">Your cups will be listed here once you’ve played one.</p>
           )}
         </section>
 
@@ -78,7 +78,7 @@ export function Cabinet({ onBack }: { onBack: () => void }) {
         )}
 
         <section data-testid="cabinet-styles">
-          <SectionHead title="Styles you've beaten" right={`${beaten} of ${QUIRKS.length}`} />
+          <SectionHead title="Styles you’ve beaten" right={`${beaten} of ${QUIRKS.length}`} />
           <div className="card flex flex-wrap gap-1.5 !p-3">
             {QUIRKS.map((q) => {
               const on = (meta.codex[q.id]?.beaten ?? 0) > 0;

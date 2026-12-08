@@ -304,7 +304,7 @@ export function explainInDepth(o: ExplainInput): DeepExplanation {
     const playedLine = [uci, ...reply].slice(0, 9);
     lines.push({
       id: 'played',
-      label: bad ? (isUser ? `After ${san}` : `Punish ${san}`) : `${san} →`,
+      label: bad ? (isUser ? `After ${san}` : `Punish ${san}`) : `Play out ${san}`,
       fen: fenBefore,
       uci: playedLine,
       san: sanLine(fenBefore, playedLine),

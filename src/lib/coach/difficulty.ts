@@ -26,13 +26,13 @@ export function shareText(share: number): string {
 /** The verdict sentence for the best move (and the played one, when different). */
 export function difficultySentence(o: { bestSan: string; bestShare: number; playedSan: string; playedShare: number; rating: number; isUser: boolean; same: boolean }): string[] {
   const at = `players around ${o.rating}`;
-  const out = [`${o.bestSan}: ${shareText(o.bestShare)} of ${at} find it — ${DIFFICULTY_LABEL[difficultyOf(o.bestShare)].toLowerCase()}.`];
+  const out = [`${o.bestSan}: ${shareText(o.bestShare)} of ${at} find it. ${DIFFICULTY_LABEL[difficultyOf(o.bestShare)]}.`];
   if (!o.same) out.push(`${o.playedSan}${o.isUser ? ' (your move)' : ' (their move)'}: ${shareText(o.playedShare)} of ${at} would play it.`);
   const d = difficultyOf(o.bestShare);
   if (o.isUser && !o.same)
     out.push(
       d === 'easy' || d === 'moderate'
-        ? 'Most players at your level find the right move here — this one is worth drilling.'
+        ? 'Most players at your level find the right move here. This one is worth drilling.'
         : 'A tough one: most players at your level miss it too. Learn the pattern, but don’t be hard on yourself.',
     );
   return out;

@@ -62,9 +62,9 @@ export function samLine(fen: string, uci: string, o: SamOpts = {}): SamLine | nu
   // 1. Threats (one move deep): mate next move, check, a fork or a new attack on your pieces.
   const mates = mateThreats(c.fen(), sam);
   if (!c.inCheck() && mates.length) {
-    if (o.hideThreat) return { text: `${plain} Look closely at what I'm threatening.`, kind: 'threat' };
+    if (o.hideThreat) return { text: `${plain} Look closely at what I’m threatening.`, kind: 'threat' };
     const san = sanFor(c.fen(), mates[0], sam);
-    return { text: san ? `Now I'm threatening ${san.replace('#', '')} mate. Can you stop it?` : "Now I'm threatening mate. Can you stop it?", kind: 'threat' };
+    return { text: san ? `Now I’m threatening ${san.replace('#', '')} mate. Can you stop it?` : "Now I’m threatening mate. Can you stop it?", kind: 'threat' };
   }
   if (c.inCheck()) return { text: `Check — your king has to deal with my ${piece} first.`, kind: 'threat' };
   // A capture is about the capture (a trade, taking back, winning material), not what it now eyes.
@@ -73,15 +73,15 @@ export function samLine(fen: string, uci: string, o: SamOpts = {}): SamLine | nu
       const lead = materialBalance(before, sam);
       const even = VALUE[m.captured as PieceType] === VALUE[m.piece as PieceType] && m.piece !== 'p';
       if (o.lastUci && o.lastUci.slice(2, 4) === m.to) return { text: `Taking back on ${m.to}.`, kind: 'idea' };
-      if (even && lead >= 1) return { text: `I'm ${up(lead)} up, so I'm happy to trade ${plural(m.piece as PieceType)}.`, kind: 'idea' };
-      if (motifs.some((x) => x.kind === 'freeCapture')) return { text: `I'll take your ${name(m.captured as PieceType)} — it wasn't defended.`, kind: 'idea' };
+      if (even && lead >= 1) return { text: `I’m ${up(lead)} up, so I’m happy to trade ${plural(m.piece as PieceType)}.`, kind: 'idea' };
+      if (motifs.some((x) => x.kind === 'freeCapture')) return { text: `I’ll take your ${name(m.captured as PieceType)} — it wasn’t defended.`, kind: 'idea' };
       if (motifs.some((x) => x.kind === 'winningCapture')) return { text: `Taking your ${name(m.captured as PieceType)} wins material.`, kind: 'idea' };
       if (even) return { text: `Trading ${plural(m.piece as PieceType)}.`, kind: 'idea' };
     }
   }
   const fork = motifs.find((x) => x.kind === 'fork');
   if (fork && fork.kind === 'fork') {
-    if (o.hideThreat) return { text: `${plain} Look closely at what I'm threatening.`, kind: 'threat' };
+    if (o.hideThreat) return { text: `${plain} Look closely at what I’m threatening.`, kind: 'threat' };
     const [a, b] = fork.fork.targets.map((s) => name(after[s]?.type));
     return { text: `My ${piece} attacks your ${a} and your ${b} at once.`, kind: 'threat' };
   }
@@ -89,7 +89,7 @@ export function samLine(fen: string, uci: string, o: SamOpts = {}): SamLine | nu
   const wasHanging = new Set(hangingPieces(before, you).map((h) => h.sq));
   const fresh = hangingPieces(after, you).filter((h) => !wasHanging.has(h.sq) && after[h.sq]?.type !== 'p');
   if (fresh.length) {
-    if (o.hideThreat) return { text: `${plain} Look closely at what I'm threatening.`, kind: 'threat' };
+    if (o.hideThreat) return { text: `${plain} Look closely at what I’m threatening.`, kind: 'threat' };
     const h = fresh[0];
     const byMe = attackersOf(after, h.sq, sam).includes(to);
     const target = name(after[h.sq]?.type);
