@@ -215,23 +215,24 @@ body {
 /* Press and disabled (round 11). Every button scales to 0.97 and darkens while pressed (data-down
    holds it 80 ms after a quick tap, see lib/press.ts); a list row (`press`) or a card (`tile`)
    tints instead, and never scales. Reduced motion keeps the darken and drops the scale. Disabled is
-   40% everywhere. In the base layer, so a control's own utilities still win. */
+   40% everywhere. In the base layer, so a control's own utilities still win. The board's pieces are
+   dnd-kit draggables (role="button" with an aria-roledescription): they keep their own look. */
 @layer base {
-  :where(button, [role='button']) {
+  :where(button, [role='button']:not([aria-roledescription])) {
     transition-property: scale, filter, background-color, color, box-shadow, translate, opacity;
     transition-duration: 80ms;
     transition-timing-function: ease-out;
   }
-  :where(button, [role='button']):where(:not(:disabled, [aria-disabled='true'], .press, .tile, [data-no-press])):is(:active, [data-down]) {
+  :where(button, [role='button']:not([aria-roledescription])):where(:not(:disabled, [aria-disabled='true'], .press, .tile, [data-no-press])):is(:active, [data-down]) {
     scale: 0.97;
     filter: brightness(0.9);
   }
-  :where(button, [role='button']):where(:disabled, [aria-disabled='true']) {
+  :where(button, [role='button']:not([aria-roledescription])):where(:disabled, [aria-disabled='true']) {
     opacity: 0.4;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(button, [role='button']):is(:active, [data-down]) { scale: none !important; }
+  :where(button, [role='button']:not([aria-roledescription])):is(:active, [data-down]) { scale: none !important; }
 }
 
 /* Keyboard focus: a clear brand ring, never on touch. */

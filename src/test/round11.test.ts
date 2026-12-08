@@ -187,13 +187,13 @@ describe('round 11 · 4 touch and feedback', async () => {
   const css = readFileSync(join(SRC, 'index.css'), 'utf8');
   const { PRESS_SEL } = await import('../lib/press');
   it('every button holds its press for a quick tap, rows and cards too', () => {
-    for (const sel of ['button', '[role="button"]', '.press', '.tile']) expect(PRESS_SEL.split(',').map((x) => x.trim())).toContain(sel);
+    for (const sel of ['button', '[role="button"]:not([aria-roledescription])', '.press', '.tile']) expect(PRESS_SEL.split(',').map((x) => x.trim())).toContain(sel);
   });
   it('buttons scale to 0.97 and darken; rows and cards tint instead; reduced motion keeps only the darken', () => {
-    const rule = css.match(/:where\(:not\(:disabled, \[aria-disabled='true'\], \.press, \.tile, \[data-no-press\]\)\):is\(:active, \[data-down\]\) \{([^}]*)\}/);
+    const rule = css.match(/:where\(button, \[role='button'\]:not\(\[aria-roledescription\]\)\):where\(:not\(:disabled, \[aria-disabled='true'\], \.press, \.tile, \[data-no-press\]\)\):is\(:active, \[data-down\]\) \{([^}]*)\}/);
     expect(rule?.[1]).toMatch(/scale: 0\.97/);
     expect(rule?.[1]).toMatch(/filter: brightness\(0\.9\)/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*:where\(button, \[role='button'\]\):is\(:active, \[data-down\]\) \{ scale: none !important; \}/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*:where\(button, \[role='button'\]:not\(\[aria-roledescription\]\)\):is\(:active, \[data-down\]\) \{ scale: none !important; \}/);
   });
   it('no control brings its own press scale', () => {
     expect(SOURCES.filter(({ s }) => /active:scale-/.test(s)).map(({ f }) => f)).toEqual([]);
@@ -215,5 +215,25 @@ describe('round 11 · 4 touch and feedback', async () => {
     expect(readFileSync(join(SRC, 'screens/play/SetupView.tsx'), 'utf8')).toMatch(/hit-y-3 [^"]*" onClick=\{onOptions\}>Options/);
     expect(readFileSync(join(SRC, 'components/RewardsOverlay.tsx'), 'utf8')).toMatch(/hit-2 absolute top-1\.5 right-1\.5.*aria-label="Close"/);
     expect(readFileSync(join(SRC, 'screens/review/StepView.tsx'), 'utf8')).toMatch(/hit-y-2 flex min-w-11 shrink-0/);
+    // The game's move strip too: a 44 px strip, each move at least 44 wide.
+    const strip = readFileSync(join(SRC, 'components/MoveList.tsx'), 'utf8');
+    expect(strip).toMatch(/no-scrollbar flex h-11 shrink-0/);
+    expect(strip).toMatch(/hit-y-2 flex min-w-11 items-center justify-center/);
+  });
+  it('react-chessboard’s pieces (dnd-kit draggables) are not buttons to the press and disabled rules', () => {
+    // A piece you can’t move has aria-disabled: it must not dim to 40%, and a dragged piece must not shrink.
+    expect(css).not.toMatch(/:where\(button, \[role='button'\]\)/);
+    expect(PRESS_SEL).not.toMatch(/\[role="button"\](?!:not\(\[aria-roledescription\]\))/);
+  });
+  it('cards and rows that open something tint when pressed (tile / press), never a bare button', () => {
+    const tiles: [string, RegExp][] = [
+      ['components/path/SkillStrip.tsx', /<button className="tile /],
+      ['cups/screens/CupsTab.tsx', /<button className="card tile [^"]*" onClick=\{\(\) => cups\.setView\('cabinet'\)\}/],
+      ['cups/ui/CupCard.tsx', /<button className="tile relative/],
+      ['screens/PuzzlesScreen.tsx', /role="button" tabIndex=\{0\} className="tile /],
+      ['screens/LearnScreen.tsx', /className="press [^"]*" onClick=\{\(\) => push\(\{ name: 'placement' \}\)\}/],
+      ['screens/MistakesScreen.tsx', /<button className="press [^"]*" onClick=\{onToggle\}>/],
+    ];
+    for (const [f, re] of tiles) expect(readFileSync(join(SRC, f), 'utf8'), f).toMatch(re);
   });
 });

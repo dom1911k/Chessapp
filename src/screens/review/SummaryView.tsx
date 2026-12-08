@@ -277,7 +277,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                 const q = g.plies[m.ply];
                 const line = q.isUser ? (q.comment?.bestSan ? `${q.comment.bestSan} was the move` : RC[r.plies[m.ply].cls].label) : slipCardLine(g.plies, m.ply) ?? RC[r.plies[m.ply].cls].label;
                 return (
-                  <button key={m.ply} className="card w-[148px] shrink-0 snap-start !p-2 text-left transition-[filter] active:brightness-95" onClick={() => onStart(m.ply)}>
+                  <button key={m.ply} className="card tile w-[148px] shrink-0 snap-start !p-2 text-left" onClick={() => onStart(m.ply)}>
                     <div className="relative">
                       <Board fen={q.fenAfter} orientation={meWhite ? 'white' : 'black'} movable={null} lastMove={{ from: q.uci.slice(0, 2), to: q.uci.slice(2, 4) }} showCoordinates={false} />
                       <SquareIcon sq={q.uci.slice(2, 4)} cls={r.plies[m.ply].cls} orientation={meWhite ? 'white' : 'black'} small />
@@ -335,7 +335,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                 ))}
               </div>
               {rows.length < REVIEW_ORDER.length || allRows ? (
-                <button className="mt-1 w-full py-1.5 text-meta font-semibold text-stone-500 active:text-stone-800" onClick={() => setAllRows(!allRows)}>
+                <button className="hit-y-2 mt-1 w-full py-1.5 text-meta font-semibold text-stone-500 active:text-stone-800" onClick={() => setAllRows(!allRows)}>
                   {allRows ? 'Show fewer' : 'Show all move types'}
                 </button>
               ) : null}

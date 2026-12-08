@@ -71,7 +71,7 @@ function CupList({ notice }: { notice: string[] }) {
         {c && <CupCard c={c} onOpen={() => cups.setView('hub')} />}
 
         {/* The trophy shelf */}
-        <button className="card block w-full !p-3.5 text-left" onClick={() => cups.setView('cabinet')} data-testid="cups-shelf">
+        <button className="card tile block w-full !p-3.5 text-left" onClick={() => cups.setView('cabinet')} data-testid="cups-shelf">
           <div className="flex items-end justify-between gap-1 border-b-[3px] border-stone-200 pb-1 dark:border-white/10">
             {TIERS.map((t) => {
               const n = cups.trophies[t] ?? 0;

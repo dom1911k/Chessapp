@@ -26,6 +26,7 @@ export const ALLOW = [
   { kind: 'contrast', scene: /opponent-picker/, why: 'the neighbouring cards peek in dimmed; the centred card is full strength' },
   { kind: 'target', where: /^opponent-dots$/, why: 'the carousel’s page dots: 44 px tall and as wide as ten fit in the row; swiping is the main way through' },
   { kind: 'target', text: /^Cancel promotion$/, why: 'chess.com’s half-square ×; a tap anywhere off the strip also cancels' },
+  { kind: 'muted', scene: /opponent-picker|opponents?$/, why: 'the neighbouring cards peek in dimmed; the centred card is full strength' },
   { kind: 'target', scene: /analys/, text: /^(\d+(\.|…)\s?)?[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=[QRBN])?[+#]?$|^O-O(-O)?[+#]?$/, why: 'analysis notation is running text: each move is a word in a line, as on chess.com; the arrows under the board step through it' },
 ];
 
@@ -190,6 +191,8 @@ export function audit(scale) {
   const targets = document.querySelectorAll('button, a[href], [role="button"], [role="tab"], [role="switch"], [role="radio"], [role="checkbox"], [role="link"], select, input:not([type="hidden"])');
   for (const el of targets) {
     if (el.disabled || el.closest('[data-quality-skip]')) continue;
+    // The board's pieces are dnd-kit draggables (role="button"): the square is the target.
+    if (el.matches('[aria-roledescription]')) continue;
     if (el.parentElement?.closest('button, a[href], [role="button"]')) continue;
     if (!onScreen(el)) continue;
     // A switch inside its <label> takes taps anywhere on the label's row.

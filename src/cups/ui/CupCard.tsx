@@ -22,7 +22,7 @@ export function CupCard({ c, onOpen }: { c: CupState; onOpen?: () => void }) {
   return (
     <div className="card relative overflow-hidden !p-0 ring-1 ring-[#f2b51c]/45 dark:ring-[#f2b51c]/30" data-testid="cup-card">
       <div aria-hidden className="pointer-events-none absolute -top-10 -left-8 h-36 w-36 rounded-full" style={{ background: 'radial-gradient(circle, rgba(242,181,28,.22), transparent 70%)' }} />
-      <button className="relative flex w-full items-center gap-3.5 px-3.5 pt-3.5 pb-3 text-left" onClick={onOpen ?? go}>
+      <button className="tile relative flex w-full items-center gap-3.5 px-3.5 pt-3.5 pb-3 text-left" onClick={onOpen ?? go}>
         <CupTrophy tier={c.tier} size={58} className="shrink-0 drop-shadow-[0_3px_6px_rgba(0,0,0,.25)]" />
         <span className="min-w-0 flex-1">
           <GoldLabel>Your cup</GoldLabel>

@@ -126,7 +126,7 @@ export function VersusIntro({ opponentId, stranger, elo, userColor, line, onDone
 
   const sl = slashAt(typeof innerWidth === 'number' ? innerWidth : 390, typeof innerHeight === 'number' ? innerHeight : 844);
   return (
-    <button ref={root} aria-label="Start the game" onClick={() => leaveRef.current()} className="fixed inset-0 z-50 overflow-hidden text-white" style={{ background: '#262421' }} data-testid="versus">
+    <button ref={root} aria-label="Start the game" onClick={() => leaveRef.current()} className="fixed inset-0 z-50 overflow-hidden text-white" style={{ background: '#262421' }} data-testid="versus" data-no-press>
       {/* Two charcoal halves sweep in from opposite corners, split by a green slash. */}
       <div ref={ref('half1')} className="absolute inset-0" style={{ background: 'linear-gradient(160deg, #262421 0%, #262421 60%, transparent 60%)' }} />
       <div ref={ref('half2')} className="absolute inset-0" style={{ background: 'linear-gradient(160deg, transparent 60%, #3c3a37 60%, #3c3a37 100%)' }} />

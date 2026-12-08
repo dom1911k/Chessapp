@@ -72,7 +72,7 @@ export function HomeHero({ right }: { right?: ReactNode }) {
     <div className="safe-top shrink-0 bg-stone-100 dark:bg-stone-950">
       {/* A flat header in the page colour: you, your rating, your streak. */}
       <div className="mx-auto flex max-w-md items-center gap-3 px-4 pt-3 pb-2">
-        <button className="relative shrink-0 active:brightness-95" aria-label="Your profile" onClick={() => push({ name: 'profile' })}>
+        <button className="relative shrink-0" aria-label="Your profile" onClick={() => push({ name: 'profile' })}>
           <UserAvatar size={40} />
         </button>
         <div className="min-w-0 flex-1 leading-tight">
@@ -120,7 +120,7 @@ export function HomeHero({ right }: { right?: ReactNode }) {
       </div>
       {streak > 0 && !doneToday && (
         <button
-          className="animate-fade-in mx-auto mb-2 flex w-[calc(100%-2rem)] max-w-md items-center gap-2 rounded-[10px] bg-white px-3 py-2 text-left text-small ring-1 ring-black/[0.06] active:brightness-95 dark:bg-stone-900 dark:ring-0"
+          className="tile animate-fade-in mx-auto mb-2 flex w-[calc(100%-2rem)] max-w-md items-center gap-2 rounded-[10px] bg-white px-3 py-2 text-left text-small ring-1 ring-black/[0.06] dark:bg-stone-900 dark:ring-0"
           onClick={() => push({ name: 'puzzle', mode: { kind: 'rated' } })}
         >
           <Flame size={16} className="animate-flame-breathe shrink-0 fill-hue-orange-400 text-hue-orange-500" />

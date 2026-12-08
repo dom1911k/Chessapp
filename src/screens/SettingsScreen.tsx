@@ -47,7 +47,7 @@ export function SettingsScreen() {
               { value: 'dark', label: 'Dark' },
             ]}
           />
-          <button className="mt-3 flex w-full items-center gap-3 rounded-[10px] bg-stone-100 p-3 text-left active:brightness-95 dark:bg-stone-800" onClick={() => push({ name: 'collection' })}>
+          <button className="tile mt-3 flex w-full items-center gap-3 rounded-[10px] bg-stone-100 p-3 text-left dark:bg-stone-800" onClick={() => push({ name: 'collection' })}>
             <LookPreview size={52} />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Boards, pieces & effects</span>

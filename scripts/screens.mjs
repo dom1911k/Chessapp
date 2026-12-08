@@ -2436,7 +2436,7 @@ async function run([W, H], scheme) {
     await p.locator('[data-testid="quick-play"]').click();
     await p.waitForTimeout(450);
     const pairing = await p.locator('[data-testid="pairing"]').textContent().catch(() => null);
-    if (!/Finding an opponent….*15 \| 10 · Rated/.test(pairing ?? '')) errors.push(`quick-pairing: the pairing screen reads ${pairing}`);
+    if (!/Finding an opponent….*15\s?\|\s?10 · Rated/.test(pairing ?? '')) errors.push(`quick-pairing: the pairing screen reads ${pairing}`);
     await shot('r7-quick-pairing');
     // The versus card: username, avatar and rating; no types.
     await p.waitForSelector('[data-testid="versus-name"]', { timeout: 8000 }).catch(() => {});
@@ -2450,7 +2450,7 @@ async function run([W, H], scheme) {
     await waitFor(p, ['userTurn', 'botThinking'], 60000);
     await p.waitForTimeout(900);
     const top = await p.evaluate(() => ({ title: document.querySelector('[data-testid="game-title"]')?.textContent, sub: document.querySelector('[data-testid="game-title"]')?.nextElementSibling?.textContent }));
-    if (top.title !== 'Quick match' || top.sub !== 'Rated · 15 | 10') errors.push(`quick-game: the top bar reads ${JSON.stringify(top)}`);
+    if (top.title !== 'Quick match' || !/^Rated · 15\s?\|\s?10$/.test(top.sub)) errors.push(`quick-game: the top bar reads ${JSON.stringify(top)}`);
     const bar = await p.evaluate((name) => document.body.textContent.includes(name), g.name);
     if (!bar) errors.push('quick-game: the player bar has no username');
     if (await p.evaluate(() => /You[’']re playing|You have the (white|black) pieces/.test(document.body.textContent))) errors.push('quick-game: Sam opens the game');
@@ -2980,18 +2980,18 @@ async function run([W, H], scheme) {
     // home-cup-card with Black (round 11): the line reads "vs NAME (R) · Black" and wraps, never cut.
     if (T('home-cup-card')) {
       await toCups();
-      let black = false;
-      for (let seed = 1; seed < 40 && !black; seed++) {
-        await p.evaluate(() => window.__cup.getState().close());
-        await p.evaluate((sd) => window.__cup.getState().enter('bronze', sd), seed);
-        await p.waitForTimeout(250);
-        black = await p.evaluate(async () => {
-          const find = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n) && !x.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n));
-          const { yourColor } = await import(find('/src/cups/cup.ts'));
-          const c = window.__cup.getState().cup;
-          return !!c && yourColor(c) === 'b';
-        });
-      }
+      // A cup's first round is always White and the semi-final always Black (ladder.defaultColor):
+      // win the quarter-final to reach a Black round.
+      await p.evaluate(() => window.__cup.getState().close());
+      await p.evaluate(() => window.__cup.getState().enter('bronze', 1));
+      await p.evaluate(() => window.__cup.getState().dev.result('win', 84));
+      await p.waitForTimeout(250);
+      const black = await p.evaluate(async () => {
+        const find = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n) && !x.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n));
+        const { yourColor } = await import(find('/src/cups/cup.ts'));
+        const c = window.__cup.getState().cup;
+        return !!c && !c.place && yourColor(c) === 'b';
+      });
       await p.evaluate(() => window.__nav.getState().setTab('play'));
       await p.waitForTimeout(1000);
       const line = await p.evaluate(() => {

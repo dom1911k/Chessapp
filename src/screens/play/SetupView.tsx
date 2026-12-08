@@ -135,7 +135,7 @@ export function SetupView() {
           ) : (
           <>
           <button
-            className="relative flex w-full items-center gap-3.5 px-3.5 pt-3.5 pb-3 text-left transition-[filter] duration-100 active:brightness-95"
+            className="tile relative flex w-full items-center gap-3.5 px-3.5 pt-3.5 pb-3 text-left"
             style={{ background: opp ? `linear-gradient(115deg, color-mix(in srgb, ${portraitColors(opp.id)[1]} 12%, transparent), transparent 70%)` : undefined }}
             onClick={() => setSheet('opponent')}
           >

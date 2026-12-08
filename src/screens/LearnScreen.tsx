@@ -122,7 +122,7 @@ export function LearnScreen() {
           </div>
           {placement === 'card' && (
             <div className="card tile flex w-full items-center gap-1 !p-0" data-testid="placement-card">
-              <button className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left" onClick={() => push({ name: 'placement' })}>
+              <button className="press flex min-w-0 flex-1 items-center gap-3 rounded-[inherit] p-3 text-left" onClick={() => push({ name: 'placement' })}>
                 <Medallion name="map" tint="gold" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-balance">Not a beginner? Find your level</span>
@@ -167,7 +167,7 @@ export function LearnScreen() {
             <p className="mt-1 mb-3 px-1 text-body text-stone-600 dark:text-stone-400">{STAGES[shown].intro}</p>
             <CoursePath stage={shown} state={st} />
             {placement === 'row' && (
-              <button className="mt-3 flex w-full items-center gap-3 rounded-[10px] px-3 py-3 text-left text-body text-stone-600 active:bg-black/5 dark:text-stone-300 dark:active:bg-white/10" onClick={() => push({ name: 'placement' })} data-testid="find-level-row">
+              <button className="mt-3 flex w-full items-center gap-3 press rounded-[10px] px-3 py-3 text-left text-body text-stone-600 dark:text-stone-300" onClick={() => push({ name: 'placement' })} data-testid="find-level-row">
                 <MapIcon size={18} className="shrink-0 text-stone-500" />
                 <span className="flex-1 font-semibold">Find your level</span>
                 <ChevronRight size={18} className="text-stone-400" />

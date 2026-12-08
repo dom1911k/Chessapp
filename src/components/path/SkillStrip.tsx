@@ -31,7 +31,7 @@ export function SkillStrip({ themes }: { themes: string[] }) {
   const before = s.tier === 3 ? 1 : Math.max(0, Math.min(1, (s.points - 1 - lo) / (hi - lo)));
   const tierUp = s.tier > 0 && s.points - 1 < lo;
   return (
-    <button className="animate-reveal mt-3 flex w-full items-center gap-2.5 rounded-[10px] bg-stone-100 px-2.5 py-2 text-left dark:bg-white/[0.05]" onClick={() => push({ name: 'skills' })} data-testid="skill-strip">
+    <button className="tile animate-reveal mt-3 flex w-full items-center gap-2.5 rounded-[10px] bg-stone-100 px-2.5 py-2 text-left dark:bg-white/[0.05]" onClick={() => push({ name: 'skills' })} data-testid="skill-strip">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-stone-700 dark:bg-white/10 dark:text-stone-200">
         <Glyph name={skill.icon} size={20} />
       </span>

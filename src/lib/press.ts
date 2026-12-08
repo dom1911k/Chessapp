@@ -1,7 +1,7 @@
 // Press states that a quick tap still shows. Every button scales to 0.97 and darkens (big ones also
 // sink into their lip), list rows and cards tint (CSS :active, round 11); `data-down` holds that
 // state for 80ms after the finger lifts, and drops it at once when the touch turns into a scroll.
-export const PRESS_SEL = '.press, .tile, button, [role="button"], [data-lip]';
+export const PRESS_SEL = '.press, .tile, button, [role="button"]:not([aria-roledescription]), [data-lip]';
 export const PRESS_HOLD = 80;
 const SCROLL_SLOP = 10;
 

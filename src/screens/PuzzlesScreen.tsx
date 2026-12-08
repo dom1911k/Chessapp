@@ -179,7 +179,7 @@ function PathHubCard({ d, onOpen, onSolve }: { d: HubData | null; onOpen: () => 
   const daily = p && p.dailyDay === today() ? p.dailyCount : 0;
   return (
     <div className="card !p-4" data-testid="hub-path">
-      <div role="button" tabIndex={0} className="flex cursor-pointer gap-3" onClick={onOpen} onKeyDown={(e) => e.key === 'Enter' && onOpen()} aria-label="Open the puzzle path">
+      <div role="button" tabIndex={0} className="tile flex cursor-pointer gap-3" onClick={onOpen} onKeyDown={(e) => e.key === 'Enter' && onOpen()} aria-label="Open the puzzle path">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-3">
             <span className="relative">

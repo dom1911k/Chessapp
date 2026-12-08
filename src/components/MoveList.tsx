@@ -26,7 +26,7 @@ export function MoveList({ plies, startFen, current, onSelect }: { plies: PlyRec
   return (
     <div
       ref={ref}
-      className="no-scrollbar flex h-9 shrink-0 items-center gap-0.5 overflow-x-auto px-3 text-body whitespace-nowrap [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]"
+      className="no-scrollbar flex h-11 shrink-0 items-center gap-0.5 overflow-x-auto px-3 text-body whitespace-nowrap [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)]"
     >
       {plies.length === 0 && <span className="px-1 text-small text-stone-500">No moves yet</span>}
       {plies.map((p, i) => {
@@ -42,7 +42,7 @@ export function MoveList({ plies, startFen, current, onSelect }: { plies: PlyRec
             <button
               data-active={viewed || latest}
               onClick={() => onSelect?.(i)}
-              className={`flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 font-semibold transition-colors ${
+              className={`hit-y-2 flex min-w-11 items-center justify-center gap-1 rounded-[4px] px-1.5 py-1 font-semibold transition-colors ${
                 viewed
                   ? 'bg-brand-700 font-bold text-white'
                   : latest

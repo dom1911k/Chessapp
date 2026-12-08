@@ -106,7 +106,7 @@ function ThemeRow({ t, total, max, open, onToggle }: { t: MistakeTheme; total: n
   const info = THEMES[t.theme];
   return (
     <div className="card !p-3">
-      <button className="flex w-full items-center gap-2 text-left" onClick={onToggle}>
+      <button className="press -m-3 flex w-[calc(100%+1.5rem)] items-center gap-2 rounded-[inherit] p-3 text-left" onClick={onToggle}>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 font-semibold">
             {info.label}

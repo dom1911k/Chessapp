@@ -128,7 +128,7 @@ export function HistoryScreen() {
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
-      className={`hit-y-2 shrink-0 rounded-full px-2.5 py-1.5 text-small font-semibold whitespace-nowrap transition-colors ${on ? 'bg-stone-800 text-white dark:bg-white dark:text-stone-900' : 'bg-stone-200 text-stone-700 dark:bg-white/[0.08] dark:text-stone-300'}`}
+      className={`hit-y-2 min-w-11 shrink-0 rounded-full px-2.5 py-1.5 text-small font-semibold whitespace-nowrap transition-colors ${on ? 'bg-stone-800 text-white dark:bg-white dark:text-stone-900' : 'bg-stone-200 text-stone-700 dark:bg-white/[0.08] dark:text-stone-300'}`}
       onClick={onClick}
       aria-pressed={on}
       data-on={on || undefined}
