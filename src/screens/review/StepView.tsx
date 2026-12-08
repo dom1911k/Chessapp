@@ -329,7 +329,7 @@ export function StepView({ g, r, start, onSummary, fix }: { g: AnyGame; r: Revie
                   onClick={() => go(k)}
                   className={`flex shrink-0 items-center gap-1 rounded-[4px] px-1.5 py-0.5 whitespace-nowrap transition-colors ${k === i ? 'bg-black/[0.08] font-bold text-stone-900 dark:bg-white/[0.12] dark:text-white' : 'font-semibold text-stone-700 active:bg-black/5 dark:text-stone-300 dark:active:bg-white/5'}`}
                 >
-                  {q.color === 'w' && <span className="text-meta font-semibold text-stone-500 tabular-nums">{moveNo(g.plies, k)}</span>}
+                  {q.color === 'w' && <span className={`text-meta font-semibold tabular-nums ${k === i ? 'text-stone-600 dark:text-stone-300' : 'text-stone-500'}`}>{moveNo(g.plies, k)}</span>}
                   {showIcon && <ReviewIcon cls={c} size={14} />}
                   <span>{q.san}</span>
                 </button>

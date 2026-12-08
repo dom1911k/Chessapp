@@ -1,7 +1,7 @@
 // The Puzzle Path's small pieces, used everywhere: the level badge (chess.com's tilted puzzle
 // piece in the board's material), the Daily Solver dots, the streak flame and the path card
 // (total points, the orange bar with the next level's badge, "Wood · Level 4  170 / 175").
-import { forwardRef, useContext, useEffect, useId, useRef, type ReactNode } from 'react';
+import { forwardRef, useContext, useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { odo, reg, usePathUi } from '../../lib/puzzles/pathUi';
 import { boardName, levelAt } from '../../lib/puzzles/path';
 import { PuzzleTimer } from '../PuzzleProgress';
@@ -66,6 +66,8 @@ export function SolverDots({ count }: { count: number }) {
 
 /** Flame colour by streak: grey, then yellow, orange and pink. */
 export const flameColor = (streak: number) => (streak >= 10 ? '#e8459a' : streak >= 5 ? '#f0782a' : streak >= 1 ? '#f7c045' : '#8b8987');
+/** The streak number on a light surface: the same hue, deep enough to read (4.5:1). */
+export const flameInk = (streak: number) => (streak >= 10 ? '#b01f6c' : streak >= 5 ? '#b2500f' : '#8a6416');
 
 export const StreakFlame = forwardRef<HTMLSpanElement, { streak: number; size?: number; className?: string }>(function StreakFlame({ streak, size = 20, className = '' }, ref) {
   const c = flameColor(streak);
@@ -75,7 +77,7 @@ export const StreakFlame = forwardRef<HTMLSpanElement, { streak: number; size?: 
         <path d="M12 2.5c.8 3.2 3.6 4.8 4.9 7.6 1.6 3.4.2 8.6-4.9 9.4-4.6.7-7.6-2.6-7.2-6.6.2-2.2 1.4-3.5 2.4-4.6.2 1.7 1 2.8 2.1 3.2-.6-3.4.6-6.8 2.7-9z" fill={c} />
         <path d="M12.2 11.2c.5 1.6 2 2.4 2.3 4 .4 2-1 3.6-2.6 3.6-1.8 0-3-1.5-2.7-3.1.2-1 .8-1.6 1.3-2.1.1.8.5 1.2 1 1.4-.2-1.5.1-2.8.7-3.8z" fill="#fff" opacity=".55" />
       </svg>
-      <span className="text-item font-extrabold tabular-nums" style={{ color: streak ? c : undefined }}>
+      <span className={`text-item font-extrabold tabular-nums ${streak ? 'text-[var(--ink)] dark:text-[var(--c)]' : ''}`} style={streak ? ({ '--ink': flameInk(streak), '--c': c } as CSSProperties) : undefined}>
         {streak}
       </span>
     </span>
@@ -91,7 +93,7 @@ export function PathCard({ points, gain, streak, rating, ratingDelta, extra }: {
     <div className="px-1" data-testid="path-card">
       <div className="flex items-baseline gap-2">
         <span className="text-num-l leading-none font-extrabold tabular-nums">{points.toLocaleString('en-US')}</span>
-        {gain ? <span className="text-body font-extrabold text-[#81b64c] tabular-nums">+{gain}</span> : null}
+        {gain ? <span className="text-body font-extrabold text-brand-700 tabular-nums dark:text-brand-500">+{gain}</span> : null}
         <StreakFlame streak={streak} size={15} className="self-center" />
         <span className="ml-auto flex items-center gap-3 self-center">
           {rating != null && (
@@ -183,7 +185,7 @@ export function LivePathCard({ rating, ratingDelta, onTap, extra }: { rating?: n
           className="odo inline-block origin-left text-num-l leading-none font-extrabold tabular-nums"
           data-testid="path-total"
         />
-        <span ref={reg('gain')} className={`inline-block text-body font-extrabold text-[#81b64c] tabular-nums ${gain ? '' : 'opacity-0'}`} data-testid="path-gain">
+        <span ref={reg('gain')} className={`inline-block text-body font-extrabold text-brand-700 tabular-nums dark:text-brand-500 ${gain ? '' : 'opacity-0'}`} data-testid="path-gain">
           +{gain}
         </span>
         <span className="self-center">

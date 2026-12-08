@@ -21,6 +21,7 @@ export function ReviewIcon({ cls, size = 18, className = '', ring = false }: { c
     <span
       title={m.label}
       aria-label={m.label}
+      data-art
       className={`inline-flex shrink-0 items-center justify-center rounded-full leading-none font-extrabold text-white shadow-[0_1px_2px_rgba(0,0,0,.3)] ${ring ? 'ring-2 ring-white/90' : ''} ${className}`}
       style={{ width: size, height: size, background: m.color, fontSize: two ? size * 0.52 : size * 0.64, letterSpacing: two ? '-0.08em' : undefined }}
     >

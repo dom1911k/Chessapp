@@ -386,7 +386,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
               <span className="w-full truncate text-center text-meta font-semibold text-stone-600 dark:text-stone-300">{myName}</span>
             </div>
             <div className="relative min-w-0 flex-1 text-center">
-              <div ref={ref('title')} className="pp-hide flex items-center justify-center gap-1.5 text-[clamp(21px,6.6vw,26px)] leading-tight font-extrabold tracking-[-0.02em] whitespace-nowrap opacity-0" data-testid="results-title">
+              <div ref={ref('title')} className="pp-hide flex items-center justify-center gap-1.5 text-h1 leading-tight font-extrabold tracking-[-0.02em] whitespace-nowrap opacity-0" data-testid="results-title">
                 {/* The trophy only where there's room for it beside the title (not on a 360px phone). */}
                 {won && !cup && <Trophy size={20} className="shrink-0 fill-[#f7c631] text-[#e0a800] max-[380px]:hidden" />}
                 {r.userResult === 'win' ? 'You won' : r.userResult === 'draw' ? 'Draw' : 'You lost'}
@@ -433,7 +433,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
                   ) : (
                     <span className="flex items-center gap-1">
                       Rating
-                      <span ref={ref('delta')} className={`${hide} font-bold tabular-nums`} style={{ color: delta > 0 ? '#5f9a2e' : delta < 0 ? '#e07b6c' : undefined }}>
+                      <span ref={ref('delta')} className={`${hide} font-bold tabular-nums ${delta > 0 ? 'text-brand-700 dark:text-brand-500' : delta < 0 ? 'text-danger-700 dark:text-danger-300' : ''}`}>
                         {delta > 0 ? '+' : delta < 0 ? '−' : '±'}
                         {Math.abs(delta)}
                       </span>

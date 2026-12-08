@@ -320,7 +320,7 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
   }, [done]);
   const fmt = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   const timer = (
-    <span className={`flex items-center gap-1 text-small font-semibold tabular-nums ${done && lightning ? 'text-hue-sky-600' : 'text-stone-500'}`} data-testid="puzzle-timer">
+    <span className={`flex items-center gap-1 text-small font-semibold tabular-nums ${done && lightning ? 'text-hue-sky-700 dark:text-hue-sky-300' : 'text-stone-500'}`} data-testid="puzzle-timer">
       <Timer size={13} /> {fmt(secs)}
     </span>
   );

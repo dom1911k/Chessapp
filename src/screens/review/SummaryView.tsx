@@ -323,14 +323,14 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
                 {rows.map((c) => (
                   <div key={c} data-rv-row={c} data-n={r.me.counts[c] + r.them.counts[c]} className={`relative grid grid-cols-[2.5rem_1fr_2.5rem] items-center overflow-hidden rounded-[6px] py-1.5 text-body ${rvDone ? '' : 'opacity-30'}`}>
                     <span className="rv-shine pointer-events-none absolute inset-y-0 -left-1/4 w-1/6 skew-x-[-20deg] bg-white/40 opacity-0" />
-                    <span className={`text-center font-bold tabular-nums ${r.me.counts[c] ? classInk(c).className : 'opacity-25'}`} style={r.me.counts[c] ? classInk(c).style : undefined}>{r.me.counts[c]}</span>
+                    <span className={`text-center font-bold tabular-nums ${r.me.counts[c] ? classInk(c).className : 'font-semibold text-stone-500'}`} style={r.me.counts[c] ? classInk(c).style : undefined}>{r.me.counts[c]}</span>
                     <span className="flex items-center justify-center gap-2">
                       <span className="rv-ic inline-flex">
                         <ReviewIcon cls={c} size={18} />
                       </span>
                       <span className="w-24">{RC[c].label}</span>
                     </span>
-                    <span className={`text-center font-bold tabular-nums ${r.them.counts[c] ? classInk(c).className : 'opacity-25'}`} style={r.them.counts[c] ? classInk(c).style : undefined}>{r.them.counts[c]}</span>
+                    <span className={`text-center font-bold tabular-nums ${r.them.counts[c] ? classInk(c).className : 'font-semibold text-stone-500'}`} style={r.them.counts[c] ? classInk(c).style : undefined}>{r.them.counts[c]}</span>
                   </div>
                 ))}
               </div>

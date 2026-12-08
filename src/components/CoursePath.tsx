@@ -75,7 +75,7 @@ export function CoursePath({ stage, state }: { stage: number; state?: CourseStat
               >
                 <Medallion name={isOpen ? ch.icon : 'trap'} tint={isDone ? 'green' : 'gold'} muted={!isOpen} />
                 <span className="flex-1">
-                  <span className={`block text-label font-bold uppercase ${isDone ? 'text-brand-700 dark:text-brand-500' : i === current ? 'text-hue-amber-600 dark:text-hue-amber-400' : 'text-stone-500'}`}>Level {i + 1}{isDone ? ' · complete' : i === current ? ' · you are here' : ''}</span>
+                  <span className={`block text-label font-bold uppercase ${isDone ? 'text-brand-700 dark:text-brand-500' : i === current ? 'text-hue-amber-700 dark:text-hue-amber-400' : 'text-stone-500'}`}>Level {i + 1}{isDone ? ' · complete' : i === current ? ' · you are here' : ''}</span>
                   <span className={`block font-semibold leading-tight ${isOpen ? '' : 'text-stone-600 dark:text-stone-300'}`}>{ch.title}</span>
                   <span className="block text-meta text-stone-500">{isOpen ? ch.intro : `Opens when you finish level ${i}.`}</span>
                   {/* One tick per step: lessons, puzzles, drills and games to tick off. */}

@@ -18,7 +18,7 @@ export const ALLOW = [
   { kind: 'cut', text: /./, scene: /bracket|cup-hub/, why: 'the bracket’s narrow columns cut long names at 12 characters by design' },
   { kind: 'cut', scene: /review|report/, text: /./, where: /move-list|moves/, why: 'the move list scrolls sideways' },
   { kind: 'cut', where: /chat|coach-line/, why: 'chat lines fade out as they scroll' },
-  { kind: 'cut', where: /why-clamp/, why: '“Why it works” opens to the full text on tap' },
+  { kind: 'cut', where: /why-clamp|why-line/, why: '“Why it works” opens to the full text on tap' },
 ];
 
 /** In the page: the findings for what is on screen now. */
@@ -167,6 +167,8 @@ export function audit(scale) {
     if (!WEIGHTS.has(fw)) out.push({ kind: 'weight', text, value: String(fw), where: w });
     if (cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color && /transparent|rgba\(0, 0, 0, 0\)/.test(cs.webkitTextFillColor)) continue;
     if (animating(el)) continue;
+    // An inactive control (disabled) is exempt from contrast, as in WCAG.
+    if (el.closest('button:disabled, [aria-disabled="true"], fieldset:disabled')) continue;
     const { fg, bg, unknown } = colours(el);
     if (unknown) continue;
     const r = ratio(fg, bg);

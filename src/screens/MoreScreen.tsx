@@ -144,7 +144,7 @@ function Row({ item, onClick, tint = 'stone' }: { item: Item; onClick: () => voi
       <span className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[32%] ${TINT[tint]}`}>{item.icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold leading-tight">{item.label}</span>
-        {item.sub && <span className="mt-0.5 block truncate text-meta text-stone-500">{item.sub}</span>}
+        {item.sub && <span className="mt-0.5 block text-meta text-stone-500">{item.sub}</span>}
       </span>
       <ChevronRight size={17} className="shrink-0 text-stone-400" />
     </button>

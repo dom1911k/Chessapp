@@ -95,7 +95,7 @@ export function LearnScreen() {
             <div className="flex items-center gap-3.5 bg-brand-700 px-4 py-4 text-white">
               <LevelBadge level={lv?.level ?? 1} tier={cur} pips={0} size={62} className="drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]" />
               <div className="min-w-0 flex-1">
-                <div className="text-label font-bold text-white/70 uppercase">{RANKS[cur]} · level {lv?.level ?? <SkelText w="1.2em" className="skel-light" />} of {lv?.total ?? <SkelText w="1.6em" className="skel-light" />}</div>
+                <div className="text-label font-bold text-white uppercase">{RANKS[cur]} · level {lv?.level ?? <SkelText w="1.2em" className="skel-light" />} of {lv?.total ?? <SkelText w="1.6em" className="skel-light" />}</div>
                 <div className="truncate font-display text-h2 font-semibold"><Arrive inline className="max-w-full truncate align-bottom" ready={!!lv} skeleton={<SkelText w="9em" className="skel-light" />}>{lv ? (lv.finished ? 'Course complete' : lv.chapter.title) : null}</Arrive></div>
                 {lv && !lv.finished && (
                   <div className="mt-2 flex items-center gap-1.5">
@@ -104,7 +104,7 @@ export function LearnScreen() {
                         {st!.done[s.id] && <Check size={12} strokeWidth={4} />}
                       </span>
                     ))}
-                    <span className="ml-1 text-meta font-semibold text-white/85 tabular-nums">{lv.stepsDone}/{lv.steps}</span>
+                    <span className="ml-1 text-meta font-semibold text-white tabular-nums">{lv.stepsDone}/{lv.steps}</span>
                   </div>
                 )}
               </div>
@@ -112,7 +112,7 @@ export function LearnScreen() {
             <div className="flex items-center gap-3 p-3">
               <span className="min-w-0 flex-1">
                 <span className="block text-label font-bold text-stone-500 uppercase">Up next</span>
-                <span className="block truncate font-semibold"><Arrive inline className="max-w-full truncate align-bottom" ready={!!st} skeleton={<SkelText w="11em" />}>{nextStep ? nextStep.label : 'Everything is ticked off — well done!'}</Arrive></span>
+                <span className="block leading-snug font-semibold text-balance"><Arrive inline className="max-w-full align-bottom" ready={!!st} skeleton={<SkelText w="11em" />}>{nextStep ? nextStep.label : 'Everything is ticked off — well done!'}</Arrive></span>
               </span>
               {nextStep && <button className="btn-primary !px-5" onClick={openNext}>{nextStep.kind === 'game' ? 'Show' : 'Continue'}</button>}
             </div>
@@ -137,11 +137,11 @@ export function LearnScreen() {
                 return (
                   <button key={sg.id} data-stage={k} onClick={() => setStage(k)} className={`tile relative w-[132px] shrink-0 snap-center rounded-[10px] p-3 text-left ring-1 transition-colors ${on ? 'bg-brand-700 text-white ring-brand-700' : 'bg-white ring-black/[0.06] dark:bg-stone-900 dark:ring-0'}`}>
                     <span className="flex items-center justify-between">
-                      <span className={`flex h-7 w-7 items-center justify-center rounded-full text-meta font-extrabold ${complete ? 'bg-hue-amber-400 text-hue-amber-950' : on ? 'bg-white/20' : 'bg-stone-100 text-stone-600 dark:bg-white/10 dark:text-stone-300'}`}>{complete ? <Check size={14} strokeWidth={3.5} /> : k + 1}</span>
-                      {k === cur && !complete && <span className={`rounded-full px-1.5 py-px text-label font-bold uppercase ${on ? 'bg-white/20' : 'bg-hue-amber-100 text-hue-amber-800 dark:bg-hue-amber-500/20 dark:text-hue-amber-300'}`}>You</span>}
+                      <span className={`flex h-7 w-7 items-center justify-center rounded-full text-meta font-extrabold ${complete ? 'bg-hue-amber-400 text-hue-amber-950' : on ? 'bg-black/25' : 'bg-stone-100 text-stone-600 dark:bg-white/10 dark:text-stone-300'}`}>{complete ? <Check size={14} strokeWidth={3.5} /> : k + 1}</span>
+                      {k === cur && !complete && <span className={`rounded-full px-1.5 py-px text-label font-bold uppercase ${on ? 'bg-black/25' : 'bg-hue-amber-100 text-hue-amber-800 dark:bg-hue-amber-500/20 dark:text-hue-amber-300'}`}>You</span>}
                     </span>
                     <span className="mt-2 block text-item leading-tight font-semibold">{sg.title}</span>
-                    <span className={`block text-meta ${on ? 'text-white/80' : 'text-stone-500 dark:text-stone-400'}`}>{sg.range}</span>
+                    <span className={`block text-meta ${on ? 'text-white' : 'text-stone-500 dark:text-stone-400'}`}>{sg.range}</span>
                     <span className={`mt-2 block h-1.5 overflow-hidden rounded-full ${on ? 'bg-black/25' : 'bg-stone-200 dark:bg-white/10'}`}>
                       <span className={`block h-full rounded-full ${on ? 'bg-hue-amber-300' : 'bg-brand-500'}`} style={{ width: `${(p.done / p.total) * 100}%` }} />
                     </span>

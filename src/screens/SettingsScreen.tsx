@@ -51,7 +51,7 @@ export function SettingsScreen() {
             <LookPreview size={52} />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">Boards, pieces & effects</span>
-              <span className="block truncate text-meta text-stone-500">{look} — change it in the Collection</span>
+              <span className="block text-meta text-stone-500">{look} — change it in the Collection</span>
             </span>
             <ChevronRight size={18} className="text-stone-400" />
           </button>

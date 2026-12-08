@@ -29,8 +29,8 @@
   --color-brand-100: #dcecc5;
   --color-brand-500: #81b64c;
   --color-brand-600: #6e9f3f;
-  /* Text and small white labels: 4.5:1 on the page, 5:1 for white on it. */
-  --color-brand-700: #477a30;
+  /* Text and small white labels: 4.5:1 on the page and on brand-100 pills, 5.5:1 for white on it. */
+  --color-brand-700: #42702c;
   --color-brand-800: #45753c;
   --color-gold-300: #ecd08a;
   --color-gold-400: #dcb55a;

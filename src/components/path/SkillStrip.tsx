@@ -38,10 +38,10 @@ export function SkillStrip({ themes }: { themes: string[] }) {
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-1.5 text-small">
           <b className="truncate">{skill.name}</b>
-          <span className={`text-meta font-bold ${tierUp ? 'animate-pop' : ''}`} style={{ color: TIERS[s.tier].color }}>
+          <span className={`text-meta font-bold ${s.tier === 0 ? 'text-stone-500 dark:text-stone-400' : ''} ${tierUp ? 'animate-pop' : ''}`} style={s.tier ? { color: TIERS[s.tier].color } : undefined}>
             {s.tier === 0 ? 'Getting started' : TIERS[s.tier].name}
           </span>
-          <span className="ml-auto shrink-0 text-meta font-extrabold text-[#81b64c]">+1</span>
+          <span className="ml-auto shrink-0 text-meta font-extrabold text-brand-700 dark:text-brand-500">+1</span>
         </span>
         <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-stone-200 dark:bg-white/10">
           <span className="block h-full rounded-full transition-[width] duration-700 ease-out" style={{ width: `${Math.max(3, (grown ? s.toNext : before) * 100)}%`, background: TIERS[Math.min(3, s.tier + 1) as Tier].color }} />
