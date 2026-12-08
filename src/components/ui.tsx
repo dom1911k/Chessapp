@@ -16,7 +16,7 @@ export function useBackHandler(fn: () => boolean | void, active = true) {
 export function Dialog({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode }) {
   // A bottom sheet (centred on tablets): springs up, drags by its handle, and every close slides it away.
   return (
-    <Sheet open={open} onClose={onClose} panelClass="card safe-bottom w-full max-w-md !rounded-t-[14px] !rounded-b-none !px-5 !pt-0 !pb-5 sm:!rounded-[14px]">
+    <Sheet open={open} onClose={onClose} panelClass="card !safe-pb-5 w-full max-w-md !rounded-t-[14px] !rounded-b-none !px-5 !pt-0 sm:!rounded-[14px]">
       <GrabHandle className="-mx-5 mb-1" />
       {title && <h2 className="mb-3 text-xl font-extrabold tracking-[-0.01em]">{title}</h2>}
       {children}

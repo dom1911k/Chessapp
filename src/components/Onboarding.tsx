@@ -46,7 +46,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="animate-fade-in fixed inset-0 z-[60] flex flex-col bg-stone-100 dark:bg-stone-950">
-      <div className="safe-top mx-auto flex w-full max-w-md items-center gap-2 px-3 pt-2">
+      <div className="safe-pt-2 mx-auto flex w-full max-w-md items-center gap-2 px-3">
         <button className={`flex h-10 w-10 items-center justify-center rounded-full text-stone-600 active:bg-stone-200 dark:text-stone-300 dark:active:bg-stone-800 ${step === 0 ? 'invisible' : ''}`} aria-label="Back" onClick={() => setStep(step - 1)}>
           <ChevronLeft size={24} />
         </button>
@@ -147,7 +147,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         )}
       </div>
 
-      <div className="safe-bottom mx-auto w-full max-w-md px-6 pt-1 pb-4">
+      <div className="safe-pb-4 mx-auto w-full max-w-md px-6 pt-1">
         {step < STEPS - 1 ? (
           <button className="btn-primary w-full !rounded-[10px] !py-4 font-display text-lg" onClick={next}>{step === 0 ? 'Let’s go' : 'Continue'}</button>
         ) : (

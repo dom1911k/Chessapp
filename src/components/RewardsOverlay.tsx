@@ -588,7 +588,7 @@ export function RewardsOverlay({ r, onClose, onReport, onRematch, onNewOpponent,
 
       {/* A group's list, over the results (its own taps and drags stay inside it). */}
       <div onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
-        <Sheet open={!!detail} onClose={() => setDetail(null)} z={60} panelClass="card safe-bottom w-full max-w-md !rounded-t-[14px] !rounded-b-none !px-5 !pt-0 !pb-5 sm:!rounded-[14px]" testId="results-detail">
+        <Sheet open={!!detail} onClose={() => setDetail(null)} z={60} panelClass="card !safe-pb-5 w-full max-w-md !rounded-t-[14px] !rounded-b-none !px-5 !pt-0 sm:!rounded-[14px]" testId="results-detail">
           {(closeDetail) => (
             <>
               <div data-sheet-handle className="-mx-5 mb-1 flex cursor-grab touch-none justify-center pt-2 pb-3" aria-hidden>

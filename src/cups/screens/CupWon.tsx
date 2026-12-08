@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Share2, Star } from 'lucide-react';
 import { CupTrophy } from '../../components/CupTrophy';
 import { AvatarImg, useMyName } from '../../components/UserAvatar';
+import { WearFrame } from '../../components/WearFrame';
 import { BOUNCE, POP, SOFT, animate, buzz, reduced } from '../../lib/motion';
 import { confettiRain, emit } from '../../lib/fx';
 import { sfx } from '../../lib/sfx';
@@ -81,7 +82,7 @@ export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boo
     <div ref={root} className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-[#17140f] text-white" onClick={finish} data-testid="cup-won" data-settled={settled || undefined}>
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 26%, rgba(242,181,28,.42), rgba(242,181,28,.08) 45%, transparent 70%)' }} />
       <div aria-hidden className={`cw-rays pointer-events-none absolute top-[24%] left-1/2 h-[640px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full ${hide}`} style={{ background: 'repeating-conic-gradient(rgba(255,226,140,.22) 0 7deg, transparent 7deg 18deg)', WebkitMask: 'radial-gradient(circle,#000 14%,transparent 64%)', mask: 'radial-gradient(circle,#000 14%,transparent 64%)', animation: 'ppspin 40s linear infinite', opacity: settled ? 0.5 : undefined }} />
-      <div className="safe-top relative mx-auto flex w-full max-w-md flex-1 flex-col items-center px-5 pt-12 pb-6 text-center">
+      <div className="safe-pt-12 relative mx-auto flex w-full max-w-md flex-1 flex-col items-center px-5 pb-6 text-center">
         <div className={`cw-trophy ${hide}`}>
           <CupTrophy tier={c.tier} size={168} className="drop-shadow-[0_10px_24px_rgba(0,0,0,.5)]" />
         </div>
@@ -124,9 +125,10 @@ export function CupWon({ c, animate: play, onDone }: { c: CupState; animate: boo
           <div className={`cw-card mt-2 flex w-full items-center gap-3 rounded-[12px] bg-white/[0.07] px-3.5 py-3 text-left ring-1 ring-white/10 ${hide}`} data-testid="cup-won-frame">
             <AvatarImg id={avatar} frame={frame} size={52} />
             <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-white/85">
-              <b className="block text-white">New frame: {frame.name}</b>
-              Yours to wear (Profile → your avatar).
+              <b className="block text-white">New frame</b>
+              {frame.name}
             </span>
+            <WearFrame id={frame.id} onDark />
           </div>
         )}
         <div className={`cw-btns mt-auto flex w-full gap-2 pt-6 ${hide}`}>

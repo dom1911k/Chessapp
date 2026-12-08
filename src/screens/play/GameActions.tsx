@@ -76,7 +76,7 @@ export function GameActions({ kind, onMore, onBackToCup }: { kind: ActionKind; o
     );
   }
   return (
-    <div className="safe-bottom z-10 shrink-0 border-t border-black/[0.08] bg-white px-3 pt-2 pb-1.5 dark:border-white/[0.06] dark:bg-stone-900" data-testid="game-actions">
+    <div className="safe-pb-1.5 z-10 shrink-0 border-t border-black/[0.08] bg-white px-3 pt-2 dark:border-white/[0.06] dark:bg-stone-900" data-testid="game-actions">
       {body}
     </div>
   );

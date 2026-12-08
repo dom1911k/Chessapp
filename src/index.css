@@ -169,11 +169,21 @@ time {
   font-variant-numeric: tabular-nums;
 }
 
-.safe-top {
+/* The notch and the gesture bar. `safe-top` / `safe-bottom` are the inset alone; an element that
+   also wants its own padding uses `safe-pt-N` / `safe-pb-N` (N on the spacing scale), which ADD
+   the inset to it. Never put `safe-top` next to a `pt-*`: it would replace that padding (a test
+   checks). */
+@utility safe-top {
   padding-top: env(safe-area-inset-top);
 }
-.safe-bottom {
+@utility safe-bottom {
   padding-bottom: env(safe-area-inset-bottom);
+}
+@utility safe-pt-* {
+  padding-top: calc(var(--spacing) * --value(number) + env(safe-area-inset-top));
+}
+@utility safe-pb-* {
+  padding-bottom: calc(var(--spacing) * --value(number) + env(safe-area-inset-bottom));
 }
 
 @utility btn {

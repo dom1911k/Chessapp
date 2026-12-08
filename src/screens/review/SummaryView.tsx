@@ -431,7 +431,7 @@ export function SummaryView({ g, r, trap, onStart, fix }: { g: AnyGame; r: Revie
           </div>
         )}
       </div>
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-black/[0.08] bg-white px-4 pt-2.5 pb-2 dark:border-white/[0.06] dark:bg-stone-900" data-testid="review-startbar">
+      <div className="safe-pb-2 fixed inset-x-0 bottom-0 z-20 border-t border-black/[0.08] bg-white px-4 pt-2.5 dark:border-white/[0.06] dark:bg-stone-900" data-testid="review-startbar">
         <div className="mx-auto flex max-w-xl gap-2">
           <button className="btn-primary !min-h-14 flex-1 text-[17px] !font-extrabold" onClick={go(() => onStart(-1))} data-testid="start-review">
             <Sparkles size={18} /> Start Review

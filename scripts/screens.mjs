@@ -37,6 +37,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { audit, found, report, SCALE } from './quality.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, def) => {
@@ -193,6 +194,9 @@ async function run([W, H], scheme) {
   const tag = `${W}x${H}-${scheme}`;
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: W < 700, hasTouch: true, colorScheme: scheme });
+  // The store imports find modules by their resource-timing entries; the default buffer (250) fills
+  // up in dev mode, after which later modules (the Cups store…) can't be found.
+  await ctx.addInitScript(() => performance.setResourceTimingBufferSize?.(20000));
   if (SEED)
     await ctx.addInitScript((seed) => {
       let a = Number(seed) >>> 0 || 1;
@@ -212,6 +216,8 @@ async function run([W, H], scheme) {
     const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     if (wide > 0) errors.push(`${name}: page ${wide}px wider than the screen`);
     await p.screenshot({ path: join(OUT, `${tag}-${name}.png`) });
+    // Round 11: the quality sweep (cut text, off-scale type, contrast, small targets) on phones.
+    if (W < 700) for (const f of await p.evaluate(audit, SCALE).catch(() => [])) found.push({ tag, scene: name, ...f });
     process.stdout.write('.');
   };
   const push = (sc) => p.evaluate((sc) => window.__nav.getState().push(sc), sc);
@@ -305,6 +311,9 @@ async function run([W, H], scheme) {
   if (want('review') && gameId) {
     await push({ name: 'report', gameId });
     await p.waitForTimeout(2500);
+    // Round 11: the review bar keeps its own bottom padding next to the safe-area inset.
+    const barPad = await p.evaluate(() => { const e = document.querySelector('[data-testid="review-startbar"]'); return e ? parseFloat(getComputedStyle(e).paddingBottom) : null; });
+    if (barPad !== null && !(barPad >= 8)) errors.push(`review-summary: the review bar's bottom padding is ${barPad}px`);
     await shot('review-summary');
     await home();
     await push({ name: 'review', gameId, ply: blunderPly });
@@ -747,6 +756,38 @@ async function run([W, H], scheme) {
     }
     await home();
     await p.waitForTimeout(400);
+  }
+  if (P('puzzle-row-steady')) {
+    // Round 11: the score row under the coach card never moves, solve → Next → solve, in rated
+    // puzzles and in Daily training (the card keeps the solved state's three-line height).
+    const top = () => p.evaluate(() => Math.round([...document.querySelectorAll('[data-testid="path-card"]')].filter((e) => e.offsetParent && !e.closest('[data-slide-ghost]')).pop()?.getBoundingClientRect().top ?? -1));
+    const next = () => p.evaluate(() => [...document.querySelectorAll('[data-dock] button')].find((b) => /Next puzzle/.test(b.textContent) && !b.disabled)?.click());
+    for (const where of ['rated', 'daily']) {
+      await setPath({ at: [0, 3, 0] });
+      if (where === 'rated') await push({ name: 'puzzle', mode: { kind: 'rated' } });
+      else {
+        await push({ name: 'daily' });
+        await p.waitForTimeout(2000);
+        await p.locator('button:has-text("Start training"), button:has-text("Train some more"), button:has-text("Continue session")').first().click();
+      }
+      await p.waitForTimeout(3500);
+      const tops = [];
+      for (let i = 0; i < 2; i++) {
+        tops.push(await top());
+        if (!(await solveOpen())) break;
+        await p.waitForTimeout(6500);
+        tops.push(await top());
+        if (i === 0) {
+          await next();
+          await p.waitForTimeout(2500);
+        }
+      }
+      console.log(`  row-steady ${where}: ${tops.join(' → ')}`);
+      if (tops.length < 4 || new Set(tops).size !== 1 || tops.includes(-1)) errors.push(`puzzle-row-steady (${where}): the score row's top went ${tops.join(' → ')}`);
+      if (where === 'rated') await shot('puzzle-row-steady');
+      await home();
+      await p.waitForTimeout(400);
+    }
   }
   if (P('path-clouds') || P('path-jump')) {
     // Locked boards under clouds that drift slower than the path; ↓ brings your level back.
@@ -2851,7 +2892,7 @@ async function run([W, H], scheme) {
 
   // ---- Round 10 QA: Cups as real tournaments (opt-in: --only=cups, or any of these names) ----
   const T = (k) => !!ONLY && (ONLY.includes(k) || ONLY.includes('cups'));
-  const CUP_SCENES = ['cups-notice', 'cups-tab', 'cups-tab-inprogress', 'cup-hub', 'cup-hub-advance', 'cup-prematch', 'cup-game', 'cup-result-through', 'cup-won', 'cup-out-report', 'cup-cabinet', 'home-cup-card', 'cup-busy-sheet'];
+  const CUP_SCENES = ['cups-notice', 'cups-tab', 'cups-tab-inprogress', 'cup-hub', 'cup-hub-advance', 'cup-prematch', 'cup-game', 'cup-result-through', 'cup-won', 'cup-out-report', 'cup-cabinet', 'home-cup-card', 'cup-busy-sheet', 'cup-won-wear'];
   if (CUP_SCENES.some(T)) {
     await p.evaluate(async () => {
       const find = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n) && !x.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n));
@@ -2929,14 +2970,43 @@ async function run([W, H], scheme) {
       if (!tags.level || !tags.challenge) errors.push(`cups-tab: tags ${JSON.stringify(tags)}`);
       await shot('cups-tab');
     }
+    // home-cup-card with Black (round 11): the line reads "vs NAME (R) · Black" and wraps, never cut.
+    if (T('home-cup-card')) {
+      await toCups();
+      let black = false;
+      for (let seed = 1; seed < 40 && !black; seed++) {
+        await p.evaluate(() => window.__cup.getState().close());
+        await p.evaluate((sd) => window.__cup.getState().enter('bronze', sd), seed);
+        await p.waitForTimeout(250);
+        black = await p.evaluate(async () => {
+          const find = (n) => performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n) && !x.includes('?t=')) ?? performance.getEntriesByType('resource').map((e) => e.name).find((x) => x.includes(n));
+          const { yourColor } = await import(find('/src/cups/cup.ts'));
+          const c = window.__cup.getState().cup;
+          return !!c && yourColor(c) === 'b';
+        });
+      }
+      await p.evaluate(() => window.__nav.getState().setTab('play'));
+      await p.waitForTimeout(1000);
+      const line = await p.evaluate(() => {
+        const e = document.querySelector('[data-testid="cup-card-opp"]');
+        return e && { text: e.textContent, cut: e.scrollHeight > e.clientHeight + 1 };
+      });
+      if (!black || !line || !/^vs .+ \(\d+\) · Black$/.test(line.text) || line.cut) errors.push(`home-cup-card (Black): ${JSON.stringify(line)}`);
+      await shot('home-cup-card-black');
+      await p.evaluate(() => window.__cup.getState().close());
+      await p.waitForTimeout(400);
+    }
     // cup-hub, cup-prematch, cup-game, cup-result-through, cup-hub-advance, cup-won, cup-cabinet: a cup won.
-    if (['cup-hub', 'cup-prematch', 'cup-game', 'cup-result-through', 'cup-hub-advance', 'cup-won', 'cup-cabinet', 'home-cup-card'].some(T)) {
+    if (['cup-hub', 'cup-prematch', 'cup-game', 'cup-result-through', 'cup-hub-advance', 'cup-won', 'cup-cabinet', 'home-cup-card', 'cup-won-wear'].some(T)) {
       await toCups();
       // An odd seed: you have White in the final too (the seed decides it).
       await p.evaluate(() => window.__cup.getState().enter('bronze', 9));
       await p.waitForTimeout(900);
       const hub = await p.evaluate(() => ({ next: document.querySelector('[data-testid="cup-next-name"]')?.textContent ?? '', lily: [...document.querySelectorAll('[data-col="0"] [data-player]')].findIndex((e) => e.getAttribute('data-player') === 'lily') }));
       if (!hub.next || hub.lily < 4) errors.push(`cup-hub: ${JSON.stringify(hub)}`);
+      // Round 11: the current round's column shows its names in full (the other columns narrow).
+      const br = await p.evaluate(() => ({ cur: document.querySelector('[data-testid="cup-bracket"]')?.getAttribute('data-current'), cut: [...document.querySelectorAll('[data-col="0"] [data-player] span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }));
+      if (br.cur !== '0' || br.cut.length) errors.push(`cup-hub: bracket ${JSON.stringify(br)}`);
       await shot('cup-hub');
       if (T('home-cup-card')) {
         await p.evaluate(() => window.__nav.getState().setTab('play'));
@@ -2958,6 +3028,9 @@ async function run([W, H], scheme) {
       await p.waitForTimeout(500);
       const head = await p.evaluate(() => ({ title: document.querySelector('[data-testid="game-title"]')?.textContent ?? '', cup: document.querySelector('[data-testid="game-cup"]')?.textContent ?? '', tabBar: !!document.querySelector('[data-testid="tab-bar"]') }));
       if (!/^vs /.test(head.title) || head.cup !== 'Bronze Cup · Quarter-final' || head.tabBar) errors.push(`cup-game: ${JSON.stringify(head)}`);
+      // Round 11: the game dock keeps its own bottom padding next to the safe-area inset.
+      const dockPad = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-testid="game-actions"]')).paddingBottom));
+      if (!(dockPad >= 6)) errors.push(`cup-game: the game dock's bottom padding is ${dockPad}px`);
       await shot('cup-game');
       await mateIn1();
       await p.waitForSelector('[data-testid="results-sheet"]', { timeout: 15000 }).catch(() => errors.push('cup-result-through: no result sheet'));
@@ -2983,7 +3056,22 @@ async function run([W, H], scheme) {
       await p.waitForTimeout(2600);
       const won = await p.evaluate(() => ({ title: document.querySelector('[data-testid="cup-won-title"]')?.textContent ?? '', frame: !!document.querySelector('[data-testid="cup-won-frame"]'), sheet: !!document.querySelector('[data-testid="results-sheet"]') }));
       if (won.title !== 'Champion' || won.sheet) errors.push(`cup-won: ${JSON.stringify(won)}`);
+      // Round 11: the trophy starts well below the top (its padding is no longer wiped by the inset).
+      const trophyTop = await p.evaluate(() => Math.round(document.querySelector('.cw-trophy')?.getBoundingClientRect().top ?? -1));
+      if (trophyTop < 40) errors.push(`cup-won: the trophy's top is at ${trophyTop}px`);
       await shot('cup-won');
+      if (T('cup-won-wear')) {
+        // Wear the new frame from here: the button turns into "Wearing" and the frame is on.
+        const wear = p.locator('[data-testid="wear-frame"]');
+        if (!won.frame || !(await wear.count())) errors.push(`cup-won-wear: no Wear it button (frame card ${won.frame})`);
+        else {
+          await wear.click();
+          await p.waitForTimeout(300);
+          const r = await p.evaluate(() => ({ worn: document.querySelector('[data-testid="wear-frame-worn"]')?.textContent?.trim() ?? null, frame: window.__settings.getState().avatarFrame }));
+          if (r.worn !== 'Wearing' || r.frame === 'none') errors.push(`cup-won-wear: ${JSON.stringify(r)}`);
+          await shot('cup-won-wear');
+        }
+      }
       await p.locator('[data-testid="cup-won-back"]').click();
       await p.waitForTimeout(800);
       if (await cupState()) errors.push('cup-won: the cup is still open after Back to the cups');
@@ -3084,5 +3172,9 @@ for (const size of SIZES)
       }
     }
   }
+if (found.length || SIZES.some(([w]) => w < 700)) {
+  const q = report(OUT);
+  console.log(`Quality: ${q.open} open (${q.summary}), ${q.allowed} allowed → ${join(OUT, 'quality.txt')}`);
+}
 stop();
 process.exit(bad ? 1 : 0);

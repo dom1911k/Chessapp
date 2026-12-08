@@ -2,6 +2,8 @@
 // winners bold, losers faded and struck through, you in green. The Final column shows the trophy
 // (unlit until it's yours) and "Win 3 to lift it". After a won round your name slides into the
 // next column (SOFT, 400 ms) as the beaten names fade and strike; each round plays once.
+// Round 11: the current round's column takes the room its names need (full names up to 14
+// characters); the other columns share what is left. A longer name is cut at 12 with "…".
 import { useLayoutEffect, useRef } from 'react';
 import { CupTrophy } from '../../components/CupTrophy';
 import { SOFT, animate, reduced } from '../../lib/motion';
@@ -12,6 +14,9 @@ import { PlayerAvatar } from './bits';
 const COLS = ['Quarter', 'Semi', 'Final'];
 const SIZES = [8, 4, 2];
 const seenKey = (id: string) => `cupBracketSeen:${id}`;
+
+/** A bracket name: in full up to 14 characters, else the first 12 and "…". */
+export const bracketName = (n: string) => (n.length > 14 ? `${n.slice(0, 12).trimEnd()}…` : n);
 
 function readSeen(id: string): number {
   try {
@@ -44,8 +49,10 @@ export function Bracket({ c }: { c: CupState }) {
       void animate(n.querySelector('.br-strike'), [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { d: 320, delay: 160, e: 'ease-out' });
     });
   }, [c.id, c.rounds.length]);
+  const cur = Math.max(0, Math.min(2, c.rounds.length - 1));
+  const cols = COLS.map((_, i) => (i === cur ? 'max-content' : 'minmax(0, 1fr)')).join(' ');
   return (
-    <div ref={box} className="grid grid-cols-3 gap-1.5" data-testid="cup-bracket">
+    <div ref={box} className="grid gap-1.5" style={{ gridTemplateColumns: cols }} data-testid="cup-bracket" data-current={cur}>
       {COLS.map((label, col) => {
         const players = c.rounds[col] ?? [];
         const next = c.rounds[col + 1];
@@ -69,7 +76,7 @@ export function Bracket({ c }: { c: CupState }) {
                   >
                     <PlayerAvatar c={c} id={id} size={18} className="shrink-0 rounded-[4px]" />
                     <span className={`relative min-w-0 truncate text-[12px] ${win || (col === 2 && champ === id) ? 'font-extrabold' : 'font-medium'} ${you ? 'text-brand-700 dark:text-brand-500' : ''}`}>
-                      {nameOf(c, id)}
+                      {bracketName(nameOf(c, id))}
                       {out && <i aria-hidden className="br-strike absolute inset-x-0 top-1/2 h-px origin-left bg-current" />}
                     </span>
                   </div>

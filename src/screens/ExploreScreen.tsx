@@ -208,7 +208,7 @@ export function ExploreScreen({ fen, orientation: startOrientation, title, line 
           </div>
 
           {/* Navigation */}
-          <div className="safe-bottom grid shrink-0 grid-cols-4 gap-1.5 pb-2">
+          <div className="safe-pb-2 grid shrink-0 grid-cols-4 gap-1.5">
             <Nav label="First move" onClick={() => setTree(toStart(tree))} disabled={tree.current === tree.root}><ChevronFirst size={21} /></Nav>
             <Nav label="Previous move" onClick={() => setTree(back(tree))} disabled={tree.current === tree.root}><ChevronLeft size={24} /></Nav>
             <Nav label="Next move" onClick={() => setTree(forward(tree))} disabled={!node.children.length} primary><ChevronRight size={24} /></Nav>

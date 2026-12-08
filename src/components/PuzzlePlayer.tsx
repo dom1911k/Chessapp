@@ -381,13 +381,15 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
         </>
       ) : (
         <div className="space-y-2.5 px-3 pt-2.5">
-          {/* Coach Sam: whose move, then the verdict. Steady height so nothing jumps. */}
+          {/* Coach Sam: whose move, then the verdict. Steady height so nothing jumps: on the path the
+              card is always the solved state's three lines tall (a two-line prompt, or the verdict
+              plus a one-line "Why it works"), so the score row under it never moves (round 11). */}
           <div data-slide="card" className={`transition-opacity duration-200 ${dim ? 'opacity-50' : ''}`}>
           <CoachBubble
             key={pathMode ? 'coach' : bubble.head}
             round={pathMode}
             mood={bubble.tone === 'bad' ? 'concerned' : bubble.tone === 'neutral' && state !== 'solving' ? 'thinking' : 'happy'}
-            className={`min-h-[72px] !py-2.5 ${bubble.tone === 'good' && !pathMode ? '!ring-2 !ring-brand-500/50' : bubble.tone === 'bad' && !pathMode ? '!ring-2 !ring-danger-500/50' : ''}`}
+            className={`${pathMode ? 'min-h-[86px]' : 'min-h-[72px]'} !py-2.5 ${bubble.tone === 'good' && !pathMode ? '!ring-2 !ring-brand-500/50' : bubble.tone === 'bad' && !pathMode ? '!ring-2 !ring-danger-500/50' : ''}`}
           >
             {/* Path mode, chess.com style (round 10): the old message greys and lifts away as the
                 new one fades in from grey in the same place. Never an empty card. */}
@@ -408,7 +410,7 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
               {hint && state === 'solving' && <span className="ml-auto text-xs font-semibold text-[#946a00]">{hintLabel}</span>}
             </p>
             <p className="text-[14.5px] leading-snug text-stone-700">{bubble.text}</p>
-            {done && explanation && <WhyLine text={explanation.text.join(' ')} open={why} onToggle={() => setWhy(!why)} />}
+            {done && explanation && <WhyLine text={explanation.text.join(' ')} open={why} onToggle={() => setWhy(!why)} lines={pathMode ? 1 : 2} />}
             {why && spec.kind === 'mistake' && spec.explanation?.length ? <p className="mt-1 text-[13px] text-stone-500">In the game: {spec.explanation[0]}</p> : null}
             </Crossfade>
             {footer}
@@ -464,10 +466,10 @@ export function PuzzlePlayer({ spec, onFinish, onNext, nextLabel = 'Next puzzle'
 }
 
 /**
- * "Why it works ›" and the whole explanation, clamped to two lines by CSS (no cut mid-word). Only
+ * "Why it works ›" and the whole explanation, clamped by CSS to two lines (one in path mode, so the coach card keeps its height) (no cut mid-word). Only
  * when the clamp actually cuts is it a button that opens the rest.
  */
-function WhyLine({ text, open, onToggle }: { text: string; open: boolean; onToggle: () => void }) {
+function WhyLine({ text, open, onToggle, lines = 2 }: { text: string; open: boolean; onToggle: () => void; lines?: 1 | 2 }) {
   const box = useRef<HTMLParagraphElement>(null);
   const [cut, setCut] = useState(false);
   useLayoutEffect(() => {
@@ -475,7 +477,7 @@ function WhyLine({ text, open, onToggle }: { text: string; open: boolean; onTogg
     if (el && !open) setCut(el.scrollHeight > el.clientHeight + 1);
   }, [text, open]);
   const body = (
-    <p ref={box} className={`mt-1 text-left text-[13px] leading-snug text-stone-600 ${open ? '' : 'line-clamp-2'}`} data-testid="why-line">
+    <p ref={box} className={`mt-1 text-left text-[13px] leading-snug text-stone-600 ${open ? '' : lines === 1 ? 'line-clamp-1' : 'line-clamp-2'}`} data-testid="why-line">
       <span className="font-semibold text-brand-700">Why it works{cut ? ' ›' : ''}</span> <span className="text-stone-500">{text}</span>
     </p>
   );

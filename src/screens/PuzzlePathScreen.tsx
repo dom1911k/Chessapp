@@ -189,7 +189,7 @@ export function PuzzlePathScreen() {
       {trophy && st && <TrophyCard board={trophy.board} x={trophy.x} y={trophy.y} record={st.boards?.[trophy.board]} onClose={() => setTrophy(null)} />}
       {/* Sticky bottom bar */}
       {pos && st && (
-        <div className="safe-bottom flex items-center gap-3 border-t border-black/5 bg-white px-4 py-2.5 dark:border-white/5 dark:bg-[#262522]" data-testid="path-bar">
+        <div className="safe-pb-2.5 flex items-center gap-3 border-t border-black/5 bg-white px-4 pt-2.5 dark:border-white/5 dark:bg-[#262522]" data-testid="path-bar">
           <div className="min-w-0 flex-1 text-[13px]">
             <div>
               <b>{boardName(pos.board)}</b> <span className="text-stone-500">· Level {pos.level} · {pos.into.toLocaleString('en-US')} / {pos.cost.toLocaleString('en-US')}</span>

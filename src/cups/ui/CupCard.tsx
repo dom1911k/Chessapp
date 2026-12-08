@@ -30,8 +30,8 @@ export function CupCard({ c, onOpen }: { c: CupState; onOpen?: () => void }) {
             {tierName(c.tier)} · {c.place ? PLACE_LINE[c.place] : roundName(c)}
           </span>
           {opp && (
-            <span className="mt-0.5 block truncate text-[13px] text-stone-600 dark:text-stone-400" data-testid="cup-card-opp">
-              vs {nameOf(c, opp)} ({playRating(c, opp)}) · you have {yourColor(c) === 'w' ? 'White' : 'Black'}
+            <span className="mt-0.5 line-clamp-2 block text-[13px] text-stone-600 dark:text-stone-400" data-testid="cup-card-opp">
+              vs {nameOf(c, opp)} ({playRating(c, opp)}) · {yourColor(c) === 'w' ? 'White' : 'Black'}
             </span>
           )}
         </span>
