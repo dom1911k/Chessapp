@@ -15,7 +15,7 @@ import { TRAPS } from './traps';
  */
 export const TYPE_TUNING = {
   speedster: { think: 0.5, temp: 0.1, realTemp: 0, pressure: 1.8 },
-  timeTrouble: { openingMoves: 12, think: 2.6, lowMs: 60_000, lowTemp: 0.6, pressure: 1.4, forget: 3 },
+  timeTrouble: { openingMoves: 12, think: 1.6, lowMs: 60_000, lowTemp: 0.6, pressure: 1.4, forget: 3 },
   gambiteer: { offerMaxMove: 6, openingMoves: 12, openingElo: 0, realPlanChance: 0.5 },
   earlyQueen: { untilMove: 10, weight: 5, oppo: -60, realPlanChance: 0.3, realWeight: 1.5 },
   turtle: { tradeWeight: 2.2, realTradeWeight: 1.5, checkWeight: 0.6, temp: -0.15, realTemp: 0, think: 1.2 },
@@ -178,9 +178,9 @@ export const QUIRKS: Quirk[] = [
     acted: (c) => c.moveNo === 1 || c.moveNo % 10 === 0,
   },
   {
-    id: 'timeTrouble', name: 'Time Trouble', glyph: 'hourglass', tip: 'Keep it complicated: their clock runs low by the middlegame, and they crack under a minute.', act: 'Time Trouble: thinking… and thinking',
-    text: 'Thinks for ages in the opening, so the clock often runs low and nerves crack under a minute.',
-    type: 'Spends ages on the opening, then panics and plays fast and loose when the clock runs low.',
+    id: 'timeTrouble', name: 'Time Trouble', glyph: 'hourglass', tip: 'Keep it complicated: they take their time early, and they crack when their clock runs low.', act: 'Time Trouble: thinking… and thinking',
+    text: 'Takes longer over the opening than most, and nerves crack under a minute.',
+    type: 'Takes longer over the opening, then panics and plays fast and loose when the clock runs low.',
     think: (c) => (opening(c, Q.timeTrouble.openingMoves) ? Q.timeTrouble.think : 1),
     temp: (c) => (c.botLeftMs < Q.timeTrouble.lowMs ? Q.timeTrouble.lowTemp : 0),
     pressure: Q.timeTrouble.pressure,

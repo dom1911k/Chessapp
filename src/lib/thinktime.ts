@@ -129,6 +129,15 @@ export const THINK = {
   gamePace: [0.55, 1.8] as [number, number],
 };
 
+/**
+ * The pace opponents play at in the app (Dec 2026). THINK above is fitted to real people, and a real
+ * 600 thinks 9 s a move in the opening at 10+0 and now and then over 30 s: true to life, but slow to
+ * play against on a phone. In games every think is this share of the human one (the shape stays:
+ * quick obvious moves, longer critical ones, faster in time trouble) and never longer than `maxMs`.
+ * The Bot-vs-Human benchmark still compares the human-fitted times.
+ */
+export const APP_PACE = { factor: 0.55, maxMs: 30_000 };
+
 /** A time control's budget against 10+0's: base plus `incMoves` increments. */
 export function budgetRatio(tc: string): number {
   const { base, inc } = parseTc(tc);

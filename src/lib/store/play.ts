@@ -47,7 +47,7 @@ import { checkAchievements } from '../progress/achievements';
 import { setPlayActiveCheck } from '../chesscom/store';
 import { aidsFor } from '../coach/level';
 import { flagResult, lowTime as isLowTime, newClock, pressClock, timeLeft } from '../clock';
-import { botThinkMs, drawPace, positionInfo, pressureParams, swingTracker, timePressure } from '../thinktime';
+import { APP_PACE, botThinkMs, drawPace, positionInfo, pressureParams, swingTracker, timePressure } from '../thinktime';
 import { evalHistory, shouldResign } from '../resign';
 import { phaseOf } from '../benchmark/profile';
 
@@ -146,6 +146,13 @@ export function currentFen(g: SavedGame | null): string {
 export function turnOf(fen: string): Color {
   return fen.split(' ')[1] as Color;
 }
+
+/**
+ * Lines in the opponent's quick look at its position (chooseHumanMove weighs what each move costs).
+ * Grading your move searches that same position with as many lines, so the opponent's look is a cache
+ * hit instead of a second search (it was the longest wait in the opening).
+ */
+export const BOT_LOOK_LINES = 8;
 
 async function analyze(fen: string, multipv = 3, depth?: number): Promise<AnalysisResult> {
   const l = analysisLimits();
@@ -358,7 +365,9 @@ export const usePlay = create<PlayStore>((set, get) => {
       const gameOver = !!gameOverInfo(ply.fenAfter);
       // Does this move end the game (mate, stalemate, repetition…)? Then the coach says one thing: the result.
       const ends = !!gameOverInfo(ply.fenAfter, [g.startFen, ...g.plies.slice(0, i + 1).map((p) => p.fenAfter)]);
-      const after = gameOver ? null : await analyze(ply.fenAfter, params.multipv, depth);
+      // As many lines as the opponent's look below (one search, cached), graded on the usual number.
+      const look = gameOver ? null : await analyze(ply.fenAfter, BOT_LOOK_LINES, depth);
+      const after = look && { ...look, lines: look.lines.slice(0, params.multipv) };
       if (my !== token) return;
       const history = g.plies.slice(0, i).map((p) => p.uci);
       const told = explainMove({
@@ -518,7 +527,7 @@ export const usePlay = create<PlayStore>((set, get) => {
           // so howlers become rare and small inaccuracies stay common (see chooseHumanMove).
           const [logits, a] = await Promise.all([
             maiaLogits(fens, playElo, getPlayerRating() + mods.oppo),
-            analyze(fen, 8, Math.max(analysisLimits().depth, params.depth)).catch(() => null),
+            analyze(fen, BOT_LOOK_LINES, Math.max(analysisLimits().depth, params.depth)).catch(() => null),
           ]);
           const candidates = a ? new Map(a.lines.filter((l) => l.pv.length).map((l) => [l.pv[0], scoreToCp(povScore(l.score, turn))])) : undefined;
           // Now it knows how it stands (Comeback Kid, Endgame Grinder need that).
@@ -568,7 +577,7 @@ export const usePlay = create<PlayStore>((set, get) => {
       if (gc.clock && gc.timeControl) {
         const turn = turnOf(fen);
         const info = uci ? positionInfo(seen.logits, seen.candidates, uci, gc.plies[gc.plies.length - 1]) : {};
-        const target = botThinkMs({
+        const target = Math.min(APP_PACE.maxMs, botThinkMs({
           elo: g.elo,
           moveNo: Math.floor(gc.plies.length / 2) + 1,
           leftMs: timeLeft(gc.clock, turn, turn, gc.clock.turnStart),
@@ -581,9 +590,9 @@ export const usePlay = create<PlayStore>((set, get) => {
           // Time Trouble forgets the clock more often (below 800 anyone might).
           forget: ids.includes('timeTrouble') ? TYPE_TUNING.timeTrouble.forget : 1,
           pace: g.pace,
-          // Its types' think factor, inside the time cap.
-          mult: mods.think,
-        });
+          // Its types' think factor and the app's pace, inside the time cap.
+          mult: mods.think * APP_PACE.factor,
+        }));
         await sleep(Math.max(0, target - (Date.now() - gc.clock.turnStart)));
       } else await sleep(Math.max(0, (g.coach ? 800 + Math.random() * 1200 : book ? 700 : 600) - (Date.now() - started)));
       if (my !== token || !uci) return;

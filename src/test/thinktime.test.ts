@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { botThinkMs, critical, difficulty, isRecapture, pressureParams, tcStretch, THINK, timePressure, type ThinkInput } from '../lib/thinktime';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { APP_PACE, botThinkMs, critical, difficulty, isRecapture, pressureParams, tcStretch, THINK, timePressure, type ThinkInput } from '../lib/thinktime';
+import { TYPE_TUNING } from '../lib/playerTypes';
 
 function seeded(seed: number) {
   let t = seed;
@@ -176,5 +179,31 @@ describe('think time across time controls (round 7)', () => {
     // Stronger players forget less often (fitted to people's games lost on time per band).
     expect(long(sample({ ...pressed, elo: 1600 }))).toBeLessThan(long(sample(pressed)));
     expect(long(sample({ ...pressed, forget: 0 }))).toBe(0);
+  });
+});
+
+describe('opponents in the app play at a quicker pace (Dec 2026)', () => {
+  // Maya: 600 with Time Trouble (longer over her first 12 moves), at 10+0, as play.ts asks.
+  const maya = (moveNo: number, app: boolean): ThinkInput => ({ elo: 600, moveNo, leftMs: 560_000, tc: '600+0', topProb: 0.45, sensible: 3, best: 20, second: -20, swing: 20, mult: TYPE_TUNING.timeTrouble.think * (app ? APP_PACE.factor : 1) });
+  const inApp = (o: ThinkInput) => sample(o).map((x) => Math.min(APP_PACE.maxMs, x));
+  it('Maya’s opening moves take a few seconds, not ten', () => {
+    // A move with no obvious choice (obvious and book moves come at once): about 10 s before, under 6 s now.
+    const now = inApp(maya(6, true));
+    expect(pct(now, 0.5)).toBeLessThan(6000);
+    expect(pct(now, 0.9)).toBeLessThan(15_000);
+    expect(pct(now, 0.5)).toBeLessThan(pct(sample(maya(6, false)), 0.5) * 0.6);
+  });
+  it('no think in a game runs past half a minute, and the human-fitted model is unchanged', () => {
+    expect(Math.max(...inApp({ ...mid, second: -400, leftMs: 900_000, tc: '1800+0', mult: APP_PACE.factor }))).toBeLessThanOrEqual(APP_PACE.maxMs);
+    expect(THINK.maxMs).toBe(90_000);
+    expect(TYPE_TUNING.timeTrouble.think).toBeLessThan(2);
+  });
+  it('the opponent’s look at its position is the search that graded your move (one search, cached)', () => {
+    const src = readFileSync(join(__dirname, '../lib/store/play.ts'), 'utf8');
+    expect(src).toMatch(/await analyze\(ply\.fenAfter, BOT_LOOK_LINES, depth\)/);
+    expect(src).toMatch(/analyze\(fen, BOT_LOOK_LINES, Math\.max\(analysisLimits\(\)\.depth, params\.depth\)\)/);
+    // In reviewUserMove `depth` is that same Math.max, so the cache key matches.
+    expect(src).toMatch(/const depth = Math\.max\(analysisLimits\(\)\.depth, params\.depth\);/);
+    expect(src).toMatch(/mult: mods\.think \* APP_PACE\.factor/);
   });
 });
