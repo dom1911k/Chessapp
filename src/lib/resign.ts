@@ -1,4 +1,6 @@
-// When a human-like opponent resigns (pure).
+// When a human-like opponent resigns (pure). Games no longer use it: opponents in the app never
+// resign (Dec 2026). The tuning scripts (scripts/maia3/thinkfit.mts, charplay.mts, maia/quirks.mts)
+// still use it to model how real people's games end; `evalHistory` is used by games.
 // Fitted to how people's chess.com games end (round 7, scripts/maia3/humanends.mts): the share of
 // games that end in resignation grows from about 30% at 100–300 to about 60% from 900, and people
 // resign when the engine has them several pawns down (about −7 to −9 below 1000, sooner above).

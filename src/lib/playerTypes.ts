@@ -1,8 +1,8 @@
 // Player types, shared by the characters, Quick match opponents and Cups (round 7; they began as
 // Cups' opponent quirks). A type changes how an opponent plays — the rating it plays at in each
-// phase (Maia-3 SelfElo), how strong it thinks you are (OppoElo), its think-time habits, when it
-// resigns, opening plans and move preferences — never the rules, and (calibrated) not its overall
-// strength. Add a type by adding an entry to QUIRKS (and its numbers to TYPE_TUNING).
+// phase (Maia-3 SelfElo), how strong it thinks you are (OppoElo), its think-time habits, opening
+// plans and move preferences — never the rules, and (calibrated) not its overall strength. `resign`
+// is only for the tuning scripts: in the app no opponent resigns. Add a type by adding an entry to QUIRKS (and its numbers to TYPE_TUNING).
 import { Chess, type Move } from 'chess.js';
 import type { Color } from './chess/pos';
 import { TRAPS } from './traps';
@@ -205,7 +205,7 @@ export const QUIRKS: Quirk[] = [
   {
     id: 'earlyQueen', name: 'Overconfident', glyph: 'crown', tip: 'Their queen comes out early: develop by attacking it, and don’t chase it with your own.', act: 'Overconfident: out comes the queen',
     text: 'Underrates you: brings the queen out early and goes for quick wins.',
-    type: 'Thinks you are weaker than you are, brings the queen out early, takes risks, and resigns in a huff once clearly lost.',
+    type: 'Thinks you are weaker than you are, brings the queen out early and takes risks.',
     // In real games the queen sortie is part of some games, not all of them (people vary).
     opening: (c, r) => (c.fromStart && goesForPlan(c, Q.earlyQueen.realPlanChance) ? lineMove(EARLY_QUEEN[c.bot], c.sans, c.fen, r) : null),
     weight: (c, m) => (m.piece === 'q' && c.moveNo <= Q.earlyQueen.untilMove ? (c.plan === undefined ? Q.earlyQueen.weight : goesForPlan(c, Q.earlyQueen.realPlanChance) ? Q.earlyQueen.realWeight : 1) : 1),
@@ -216,7 +216,7 @@ export const QUIRKS: Quirk[] = [
   {
     id: 'turtle', name: 'Turtle', glyph: 'shield', tip: 'They’ll offer trades and sit tight: keep pieces on and make a plan. Patience wins.', act: 'Turtle: offers a trade',
     text: 'Plays solid, likes even trades and is happy with a draw.',
-    type: 'Solid and careful, trades whenever it can and never resigns. It plays on hoping for stalemate.',
+    type: 'Solid and careful, trades whenever it can, and plays on hoping for stalemate.',
     // In real games the Turtle plays at its rating's usual temperature and trades a little less
     // eagerly (both made it cleaner than people at its rating).
     temp: (c) => (real(c) ? Q.turtle.realTemp : Q.turtle.temp),
@@ -228,7 +228,7 @@ export const QUIRKS: Quirk[] = [
   {
     id: 'tilter', name: 'Tilter', glyph: 'flame', tip: 'Win material and keep it simple; after a loss they rush and give more.', act: 'Tilter: on tilt after losing material',
     text: 'After losing material, plays fast and reckless for a while.',
-    type: 'Fine until it loses material. Then it plays fast and badly for a few moves, and resigns early when it is lost.',
+    type: 'Fine until it loses material. Then it plays fast and badly for a few moves.',
     elo: (c) => ((c.state.tilt ?? 0) > 0 ? (real(c) ? Q.tilter.realElo : Q.tilter.elo) : 0),
     think: (c) => ((c.state.tilt ?? 0) > 0 ? Q.tilter.think : 1),
     // In real games it takes a real loss to set it off (a piece, the exchange or two pawns), not a pawn.

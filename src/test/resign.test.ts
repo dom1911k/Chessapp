@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { QUIRKS } from '../lib/playerTypes';
 import { evalHistory, RESIGN, shouldResign } from '../lib/resign';
 
 const always = () => 0;
@@ -59,5 +62,19 @@ describe('resign temperament (Cups player types)', () => {
     expect(shouldResign({ elo: 400, moveNo: 20, evals: [-800, -800, -800], temperament: 'proud' }, always)).toBe(true);
     expect(shouldResign({ elo: 400, moveNo: 20, evals: [-300, -800, -800], temperament: 'proud' }, always)).toBe(false);
     expect(shouldResign({ elo: 400, moveNo: 19, evals: [-900, -900], temperament: 'proud', cupFinal: true }, always)).toBe(false);
+  });
+});
+
+describe('opponents in the app never resign (Dec 2026)', () => {
+  const play = readFileSync(join(__dirname, '../lib/store/play.ts'), 'utf8');
+  it('the game asks no resign model, and only your own resign ends a game by resignation', () => {
+    expect(play).not.toMatch(/shouldResign/);
+    expect(play.match(/endGame\([^)]*'resignation'\)/g)).toEqual(["endGame(g.userColor === 'w' ? '0-1' : '1-0', 'resignation')"]);
+  });
+  it('still records its evaluation each move (draw offers and types read it)', () => {
+    expect(play).toMatch(/evalsOf\(gc\.startedAt, bestNow\);/);
+  });
+  it('no type description says it resigns', () => {
+    for (const q of QUIRKS) expect(`${q.text} ${q.type}`).not.toMatch(/resign/i);
   });
 });

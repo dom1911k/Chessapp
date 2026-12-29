@@ -48,7 +48,7 @@ import { setPlayActiveCheck } from '../chesscom/store';
 import { aidsFor } from '../coach/level';
 import { flagResult, lowTime as isLowTime, newClock, pressClock, timeLeft } from '../clock';
 import { APP_PACE, botThinkMs, drawPace, positionInfo, pressureParams, swingTracker, timePressure } from '../thinktime';
-import { evalHistory, shouldResign } from '../resign';
+import { evalHistory } from '../resign';
 import { phaseOf } from '../benchmark/profile';
 
 /** Your finished games, for the start message's tap hint (first three games only). */
@@ -553,7 +553,6 @@ export const usePlay = create<PlayStore>((set, get) => {
         seen = { candidates: new Map(a.lines.filter((l) => l.pv.length).map((l) => [l.pv[0], scoreToCp(povScore(l.score, turnOf(fen)))])) };
       }
       const gc = get().game!;
-      // A clearly lost opponent may resign instead of moving (strong ones do, beginners play on).
       const bestNow = seen.candidates?.size ? Math.max(...seen.candidates.values()) : undefined;
       // Your draw offer: answered on its next move.
       if (gc.draws?.pending === 'user') {
@@ -567,12 +566,9 @@ export const usePlay = create<PlayStore>((set, get) => {
         update((gg) => void (gg.draws = { ...gg.draws, pending: undefined }));
         set({ drawDeclined: Date.now() });
       }
-      if (!book && shouldResign({ elo: g.elo, moveNo: Math.floor(gc.plies.length / 2) + 1, evals: evalsOf(gc.startedAt, bestNow), temperament: opponentById(g.opponentId)?.resign ?? mods.resign })) {
-        await sleep(1200 + 1500 * Math.random());
-        if (my !== token) return;
-        await endGame(g.userColor === 'w' ? '1-0' : '0-1', 'resignation');
-        return;
-      }
+      // Opponents never resign (Dec 2026): a lost game is played out to mate, stalemate or a draw.
+      // Its evaluation still goes into the history its draw offers and types read.
+      evalsOf(gc.startedAt, bestNow);
       // With a clock the opponent thinks like a person; otherwise a short pause.
       if (gc.clock && gc.timeControl) {
         const turn = turnOf(fen);
